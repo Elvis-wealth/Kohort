@@ -1,8 +1,6 @@
 .container {
-  width: 100%;
-  max-width: var(--container-max);
+  width: min(calc(100% - var(--page-gutter-mobile) * 2), var(--container-max));
   margin-inline: auto;
-  padding-inline: var(--space-4);
 }
 
 .containerNarrow {
@@ -86,6 +84,18 @@
 
 @media (min-width: 768px) {
   .container {
-    padding-inline: var(--space-6);
+    width: min(
+      calc(100% - var(--page-gutter-tablet) * 2),
+      var(--container-max)
+    );
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    width: min(
+      calc(100% - var(--page-gutter-desktop) * 2),
+      var(--container-max)
+    );
   }
 }

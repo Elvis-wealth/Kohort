@@ -2,6 +2,44 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5e: Centered nav links, 200px desktop margins (1200px max-width), and auto-height header
+
+- **Feature ID:** Scaffold — Piece 5e (Owner-requested layout refinement: centered nav links, 200px side margins with 1200px max-width, header height auto with 12px vertical padding)
+- **Files changed:** `src/design-system/token.css`, `src/components/primitives.module.css`, `src/components/marketing-header.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 1288ms`, `Finished TypeScript in 9.7s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (31.6s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Nav links sit centered in the middle of the header on `768 px`+ screens.
+  - `PageContainer` keeps a `1200 px` (`75rem`) max-width while applying `200 px` (`12.5rem`) side margins on desktop (`1024 px`+), preserving mobile (`16 px`) and tablet (`24 px`) gutters so zero horizontal scroll occurs at any PRD width.
+  - Header uses `height: auto` with `12 px` (`var(--space-3)`) top and bottom padding.
+  - All new spacing/layout values live in `src/design-system/token.css`.
+- **Open issues:** None.
+- **Next piece proposed:** Ready for Piece 5 (Auth pages `/login` and `/signup`) whenever you say "go".
+
+## 2026-11-29 — Piece 5d: Center the nav links in the header
+
+- **Feature ID:** Scaffold — Piece 5d (Owner-requested: move the nav links to the middle of the header)
+- **Files changed:** `src/components/marketing-header.tsx`, `src/components/marketing-header.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 2.3s`, `Finished TypeScript in 7.8s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (32.3s)` across all 4 widths
+- **Done when statements covered:**
+  - Desktop header is now a 3-column grid (`1fr auto 1fr`): logo left, nav links centered, "Log in"/"Sign up" right.
+  - Mobile menu behavior unchanged (nav links + actions collapse behind the "Menu" button).
+  - Zero axe violations at all 4 widths (the `display: contents` desktop layout stays accessible).
+- **Open issues:**
+  - Centering is a visual change; verified by the e2e/axe suite, with a manual visual check remaining on the owner's side.
+- **Next piece proposed:** Piece 6 — Auth pages (`/login` and `/signup` screens only).
+
 ## 2026-11-25 — Piece 5c: Single-page marketing with conditional nav views
 
 - **Feature ID:** Scaffold — Piece 5c (Owner-requested: keep only the home page and render Pricing/Testimonials/About/FAQ as conditional views; URL always stays at `/`)

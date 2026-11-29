@@ -56,9 +56,12 @@
 
   /* Sizing and layout */
   --tap-min: 2.75rem;
-  --container-max: 72rem;
+  --container-max: 75rem;
   --container-narrow: 42rem;
   --container-auth: 26rem;
+  --page-gutter-mobile: 1rem;
+  --page-gutter-tablet: 1.5rem;
+  --page-gutter-desktop: 12.5rem;
   --header-height: 4rem;
   --sidebar-width: 15rem;
 }
