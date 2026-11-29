@@ -2,6 +2,104 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5: Auth pages (screens only, no sign-in logic)
+
+- **Feature ID:** Scaffold — Piece 5 (Auth screens `/login` and `/signup`; PRD F1, F12, F42, PRD 3.4 Screens 6 & 16, PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/app/(auth)/auth.module.css`, `src/app/(auth)/layout.tsx`, `src/components/auth-code-form.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/(auth)/signup/page.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.1s`, `Finished TypeScript in 13.2s`, static pages `(8/8)` including `/login` and `/signup`
+  - `pnpm test:e2e` (`playwright test`): `36 passed (1.5m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/login` and `/signup` render in a plain centred `(auth)` layout with the `"Kohorts"` text logo linking to `/` and no marketing header.
+  - Both pages show an email step and a 6-digit one-time code step (PRD F1, F12) with visible labels, buttons, and links between `/login` and `/signup`.
+  - `/signup` shows the tutor consent checkbox from PRD F42 (`"I agree to the Terms and Privacy Policy"`, with no 18+ line).
+  - `/forgot-password` and `/reset-password` were left out per owner's Piece 0 decision.
+  - Submitting does nothing yet (screens only; no sign-in logic).
+  - Playwright passed across all 4 PRD widths with no horizontal scroll, keyboard reach, labelled inputs, `/login` ↔ `/signup` navigation, and zero axe violations.
+- **Open issues:**
+  - Auth forms are UI-only; submitting does not send codes or sign users in yet.
+  - `/forgot-password` and `/reset-password` remain deferred until owner decides.
+- **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar holding `"Kohorts"` logo, `"Dashboard"` link, and `"Log out"` button linking to `/login`; responsive top bar + keyboard-accessible menu below 768 px; empty main area with `"Dashboard"` title + `tests/e2e/dashboard.spec.ts`).
+
+## 2026-11-29 — Piece 5n: Subtle hairline footer top border
+
+- **Feature ID:** Scaffold — Piece 5n (Owner-requested: footer top border stays a hairline and becomes a subtle, almost-white gray)
+- **Files changed:** `src/design-system/token.css`, `src/components/marketing-footer.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 1353ms`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `24 passed (57.1s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Added `--color-border-subtle` token (`color-mix` of the one grey at 8% into white, ≈ #EDEDED) in `token.css`.
+  - Footer top border uses `var(--color-border-subtle)` while keeping the `var(--border-width-thin)` hairline width.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login`, `/signup`) whenever you reply "go".
+
+## 2026-11-29 — Piece 5m: Footer policy links as in-place views (revert separate pages)
+
+- **Feature ID:** Scaffold — Piece 5m (Owner-requested: the footer links must not be pages — render Privacy/Terms/Refund as in-place views on the homepage, switched the same way as the header nav, and conditionally hide the active view's link)
+- **Files changed:** `src/components/marketing/nav.ts`, `src/components/marketing/views.tsx`, `src/components/marketing-footer.tsx`, `src/components/marketing-footer.module.css`, `src/app/page.tsx`, `tests/e2e/marketing.spec.ts`, `docs/progress-log.md`; deleted `src/app/privacy/`, `src/app/terms/`, `src/app/refund-policy/`, `src/components/policy-page.tsx`, `src/components/policy-page.module.css`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors) — after `pnpm build` regenerated `.next/types` (stale `validator.ts` still referenced the deleted routes)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first)
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.9s`, static pages `(6/6)` (policy routes gone)
+  - `pnpm test:e2e` (`playwright test`): `24 passed (1.0m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `MarketingViewId` extended with `privacy`, `terms`, `refund`; titles added; `MARKETING_FOOTER_ITEMS` list added alongside `MARKETING_NAV_ITEMS`.
+  - `PrivacyView`, `TermsView`, `RefundView` added to `views.tsx` reusing the existing section/stack/heading/card styles.
+  - `MarketingFooter` now takes `activeView` + `onNavigate` and renders the links as buttons that switch views in place (same mechanism as the header nav), conditionally hiding the currently-active view's link.
+  - Removed the separate policy routes and the back-to-home chevron (header logo already returns home).
+  - e2e test asserts footer links switch policy views in place without a URL change, hide the active link, keep the others visible, with no horizontal scroll and zero axe violations at all 4 PRD widths.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login`, `/signup`) whenever you reply "go".
+
+## 2026-11-29 — Piece 5l: Policy pages, right-aligned conditional footer, back-to-home chevron
+
+- **Feature ID:** Scaffold — Piece 5l (Owner-requested: build `/privacy`, `/terms`, `/refund-policy`; right-align footer links; render footer links conditionally so each hides on its own page; back-to-home is a left chevron in a black rounded box)
+- **Files changed:** `src/components/marketing-footer.tsx`, `src/components/marketing-footer.module.css`, `src/components/policy-page.tsx` (new), `src/components/policy-page.module.css` (new), `src/app/privacy/page.tsx` (new), `src/app/terms/page.tsx` (new), `src/app/refund-policy/page.tsx` (new), `tests/e2e/marketing.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first to fix the test file)
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.7s`, `Finished TypeScript in 9.1s`, static pages `(9/9)` including `/privacy`, `/terms`, `/refund-policy`
+  - `pnpm test:e2e` (`playwright test`): `36 passed (52.3s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Three policy pages render PRD-backed policy text with correct `metadata` titles (`Privacy Policy | Kohorts`, etc.).
+  - Back-to-home control is a left-facing chevron in a black rounded box (`Link aria-label="Back to home"`, `href="/"`), inverting to white fill with black chevron on hover.
+  - Footer links are right-aligned (`justify-content: flex-end`).
+  - Footer links render conditionally via `usePathname()`: each link is hidden while on its own page.
+  - e2e tests assert each policy page's heading, back-to-home chevron, hidden own-link and visible sibling links, no horizontal scroll and zero axe violations at all 4 PRD widths.
+- **Open issues:** `llms.txt` still describes the site as a single root page and does not list the policy pages. Policy copy is concise and PRD-derived; owner may want to expand or finalise wording.
+- **Next piece proposed:** Auth pages (`/login`, `/signup`) or finalising the policy copy, whenever you reply "go".
+
+## 2026-11-29 — Piece 5k: Marketing footer with policy links
+
+- **Feature ID:** Scaffold — Piece 5k (Owner-requested: simple functional footer with links to Privacy Policy, Terms of Service and Refund Policy, using a mild hover effect distinct from the nav links)
+- **Files changed:** `src/components/marketing-footer.tsx` (new), `src/components/marketing-footer.module.css` (new), `src/app/page.tsx`, `tests/e2e/marketing.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.1s`, `Finished TypeScript in 13.6s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `24 passed (40.5s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Homepage renders a `<footer role="contentinfo">` with three links: Privacy Policy, Terms of Service, Refund Policy.
+  - Footer link hover is a mild colour shift (`--color-text-muted` → `--color-text`) with no background pill, distinct from the nav-link `--color-nav-hover-bg` hover.
+  - Added an e2e test asserting the three links (names + `href`s), no horizontal scroll and zero axe violations; passes at all 4 PRD widths.
+- **Open issues:** Footer links point to `/privacy`, `/terms` and `/refund-policy`, which do not exist yet and will 404 until those pages are built.
+- **Next piece proposed:** Build the three policy pages (`/privacy`, `/terms`, `/refund-policy`), or continue with the auth pages, whenever you reply "go".
+
 ## 2026-11-29 — Piece 5j: Shorten hero display text and set 16px copy gap
 
 - **Feature ID:** Scaffold — Piece 5j (Owner-requested hero polish: shorten display text to "Run paid cohorts." and set 16px gap between display text and description)
