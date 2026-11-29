@@ -15,6 +15,14 @@
   --color-secondary-text: var(--color-black);
   --color-secondary-border: var(--color-black);
   --color-focus: var(--color-black);
+  --color-nav-hover-bg: color-mix(
+    in srgb,
+    var(--color-grey) 12%,
+    var(--color-white)
+  );
+  --color-nav-active-bg: var(--color-primary-bg);
+  --color-nav-active-text: var(--color-primary-text);
+  --transition-fast: 150ms ease;
 
   /* Typography: system font stack only */
   --font-sans:

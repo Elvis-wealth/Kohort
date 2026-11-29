@@ -2,6 +2,25 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5f: Nav link hover and active pill interactions
+
+- **Feature ID:** Scaffold — Piece 5f (Owner-requested interaction design: subtle grey rounded hover box and black rounded active box with white text on nav links only)
+- **Files changed:** `src/design-system/token.css`, `src/components/marketing-header.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.1s`, `Finished TypeScript in 10.8s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (57.5s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Hovering over a nav link shows a subtle grey rounded box derived from existing palette tokens (`color-mix(in srgb, var(--color-grey) 12%, var(--color-white))`) with zero new hex colours.
+  - Active nav link shows a black rounded box with white text (and stays black on hover).
+  - Applied strictly to `.navLink` / `.navLinkActive` in `marketing-header.module.css`, leaving buttons and logo untouched.
+  - All 20 Playwright tests pass across all 4 widths with zero axe violations.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login` and `/signup` screens only, no sign-in logic) whenever you reply "go".
+
 ## 2026-11-29 — Piece 5e: Centered nav links, 200px desktop margins (1200px max-width), and auto-height header
 
 - **Feature ID:** Scaffold — Piece 5e (Owner-requested layout refinement: centered nav links, 200px side margins with 1200px max-width, header height auto with 12px vertical padding)
