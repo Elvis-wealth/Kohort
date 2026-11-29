@@ -2,6 +2,25 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5h: CTA hover invert, borderless header, and DM Sans typography
+
+- **Feature ID:** Scaffold — Piece 5h (Owner-requested interaction & typography update: primary CTA white fill with black text on hover, remove header bottom border, switch entire app to DM Sans with -0.35px letter spacing)
+- **Files changed:** `src/app/layout.tsx`, `src/app/globals.css`, `src/design-system/token.css`, `src/components/primitives.module.css`, `src/components/marketing-header.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 2.3s`, `Finished TypeScript in 7.1s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (49.7s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Primary CTA buttons invert to a white fill with black text and black border on hover (`@media (hover: hover)`).
+  - Header bottom border removed.
+  - Entire app uses `DM Sans` via `next/font/google` (self-hosted at build time) with `-0.35px` letter spacing defined in `token.css` and applied globally in `globals.css`.
+  - All 5 checks and 20 Playwright tests pass across all 4 PRD widths.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login` and `/signup` screens only, no sign-in logic) whenever you reply "go".
+
 ## 2026-11-29 — Piece 5g: Collapse header buttons into "Get Started"
 
 - **Feature ID:** Scaffold — Piece 5g (Owner-requested header change: collapse Log in and Sign up buttons into a single "Get Started" button)

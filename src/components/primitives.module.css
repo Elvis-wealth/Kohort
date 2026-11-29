@@ -32,6 +32,17 @@
   background-color: var(--color-primary-bg);
   color: var(--color-primary-text);
   border-color: var(--color-primary-bg);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .buttonPrimary:hover:not(:disabled) {
+    background-color: var(--color-secondary-bg);
+    color: var(--color-secondary-text);
+    border-color: var(--color-secondary-border);
+  }
 }
 
 .buttonSecondary {
