@@ -21,13 +21,14 @@ function HomeHero() {
     <section className={styles.hero}>
       <PageContainer>
         <div className={styles.heroContent}>
-          <h1 className={styles.headline}>
-            Sell, run and certify paid cohorts.
-          </h1>
-          <p className={styles.supporting}>
-            Track learner progress weekly and issue verified certificates
-            automatically.
-          </p>
+          <div className={styles.heroCopy}>
+            <h1 className={styles.headline}>Run paid cohorts.</h1>
+            <p className={styles.supporting}>
+              Track learner progress weekly,
+              <br />
+              issue verified certificates automatically.
+            </p>
+          </div>
           <Button href="/signup" variant="primary">
             Get Started
           </Button>
@@ -43,12 +44,10 @@ export default function HomePage() {
   useEffect(() => {
     const title = MARKETING_VIEW_TITLES[view];
     document.title = title;
-    const titleEl = document.querySelector("title");
-    if (!titleEl) return;
     const observer = new MutationObserver(() => {
       if (document.title !== title) document.title = title;
     });
-    observer.observe(titleEl, { childList: true });
+    observer.observe(document.head, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [view]);
 

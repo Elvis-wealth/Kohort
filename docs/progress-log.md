@@ -2,6 +2,25 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5j: Shorten hero display text and set 16px copy gap
+
+- **Feature ID:** Scaffold — Piece 5j (Owner-requested hero polish: shorten display text to "Run paid cohorts." and set 16px gap between display text and description)
+- **Files changed:** `src/app/page.tsx`, `src/app/page.module.css`, `tests/e2e/marketing.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 1407ms`, `Finished TypeScript in 8.6s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (35.9s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Hero display headline shortened to `"Run paid cohorts."` (3 words, from PRD 1.1).
+  - Gap between display text and description set to `16 px` (`var(--space-4)`) via `.heroCopy`, keeping `24 px` (`var(--space-6)`) above the CTA button.
+  - Updated `document.head` observer in `HomePage` so streaming `<title>` insertions never overwrite the active view title.
+  - All 5 checks and 20 Playwright tests pass across all 4 PRD widths.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login` and `/signup` screens only, no sign-in logic) whenever you reply "go".
+
 ## 2026-11-29 — Piece 5i: Summarize hero headline and description
 
 - **Feature ID:** Scaffold — Piece 5i (Owner-requested copy edit: shorten hero display headline and supporting description while staying strictly true to PRD 1.1)
