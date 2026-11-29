@@ -2,6 +2,23 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5g: Collapse header buttons into "Get Started"
+
+- **Feature ID:** Scaffold — Piece 5g (Owner-requested header change: collapse Log in and Sign up buttons into a single "Get Started" button)
+- **Files changed:** `src/components/marketing-header.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 1818ms`, `Finished TypeScript in 10.6s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (49.2s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Header action area now renders a single primary black `"Get Started"` button linking to `/signup`.
+  - All 5 checks and 20 Playwright tests pass across all 4 PRD widths.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login` and `/signup` screens only, no sign-in logic) whenever you reply "go".
+
 ## 2026-11-29 — Piece 5f: Nav link hover and active pill interactions
 
 - **Feature ID:** Scaffold — Piece 5f (Owner-requested interaction design: subtle grey rounded hover box and black rounded active box with white text on nav links only)

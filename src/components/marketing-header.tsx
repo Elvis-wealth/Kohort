@@ -15,54 +15,52 @@ interface MarketingHeaderProps {
   onNavigate: (view: MarketingViewId) => void;
 }
 
-interface NavPanelProps {
+interface MarketingMenuProps {
   open: boolean;
   activeView: MarketingViewId;
   onNavigate: (view: MarketingViewId) => void;
   onClose: () => void;
 }
 
-function MarketingNavPanel({
+function MarketingMenu({
   open,
   activeView,
   onNavigate,
   onClose,
-}: NavPanelProps) {
+}: MarketingMenuProps) {
   return (
-    <nav
+    <div
       id="marketing-nav"
-      aria-label="Main navigation"
-      className={`${styles.navPanel} ${open ? styles.navPanelOpen : ""}`}
+      className={`${styles.menu} ${open ? styles.menuOpen : ""}`}
     >
-      <ul className={styles.navList}>
-        {MARKETING_NAV_ITEMS.map((item) => {
-          const active = activeView === item.id;
-          return (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
-                aria-current={active ? "true" : undefined}
-                onClick={() => {
-                  onNavigate(item.id);
-                  onClose();
-                }}
-              >
-                {item.label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <nav className={styles.nav} aria-label="Main navigation">
+        <ul className={styles.navList}>
+          {MARKETING_NAV_ITEMS.map((item) => {
+            const active = activeView === item.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => {
+                    onNavigate(item.id);
+                    onClose();
+                  }}
+                >
+                  {item.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
       <div className={styles.actions}>
-        <Button href="/login" variant="secondary">
-          Log in
-        </Button>
         <Button href="/signup" variant="primary">
-          Sign up
+          Get Started
         </Button>
       </div>
-    </nav>
+    </div>
   );
 }
 
@@ -103,7 +101,7 @@ export function MarketingHeader({
               {menuOpen ? "Close" : "Menu"}
             </button>
           </div>
-          <MarketingNavPanel
+          <MarketingMenu
             open={menuOpen}
             activeView={activeView}
             onNavigate={onNavigate}
