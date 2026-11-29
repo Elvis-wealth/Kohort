@@ -22,15 +22,14 @@ function HomeHero() {
       <PageContainer>
         <div className={styles.heroContent}>
           <h1 className={styles.headline}>
-            Sell, run and certify paid cohorts in one place.
+            Sell, run and certify paid cohorts.
           </h1>
           <p className={styles.supporting}>
-            See who is falling behind every week, and issue verified
-            certificates automatically—replacing forms, spreadsheets and
-            scattered links.
+            Track learner progress weekly and issue verified certificates
+            automatically.
           </p>
           <Button href="/signup" variant="primary">
-            Sign up
+            Get Started
           </Button>
         </div>
       </PageContainer>
@@ -42,7 +41,15 @@ export default function HomePage() {
   const [view, setView] = useState<MarketingViewId>("home");
 
   useEffect(() => {
-    document.title = MARKETING_VIEW_TITLES[view];
+    const title = MARKETING_VIEW_TITLES[view];
+    document.title = title;
+    const titleEl = document.querySelector("title");
+    if (!titleEl) return;
+    const observer = new MutationObserver(() => {
+      if (document.title !== title) document.title = title;
+    });
+    observer.observe(titleEl, { childList: true });
+    return () => observer.disconnect();
   }, [view]);
 
   return (

@@ -28,7 +28,7 @@ test.describe("Scaffold single-page marketing site", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Sell, run and certify paid cohorts in one place.",
+        name: "Sell, run and certify paid cohorts.",
       })
     ).toBeVisible();
 

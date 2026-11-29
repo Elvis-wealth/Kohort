@@ -2,6 +2,25 @@
 
 Newest entries appear at the top.
 
+## 2026-11-29 — Piece 5i: Summarize hero headline and description
+
+- **Feature ID:** Scaffold — Piece 5i (Owner-requested copy edit: shorten hero display headline and supporting description while staying strictly true to PRD 1.1)
+- **Files changed:** `src/app/page.tsx`, `tests/e2e/marketing.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 2.6s`, `Finished TypeScript in 11.1s`, static pages `(6/6)`
+  - `pnpm test:e2e` (`playwright test`): `20 passed (34.1s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Hero headline shortened to `"Sell, run and certify paid cohorts."` (PRD 1.1 Description).
+  - Hero description shortened to `"Track learner progress weekly and issue verified certificates automatically."` (PRD 1.1 Core bet).
+  - Also fixed a Next.js 16 streaming-metadata race in `HomePage` so switching nav views keeps `document.title` synchronized reliably.
+  - All 5 checks and 20 Playwright tests pass across all 4 PRD widths.
+- **Open issues:** None.
+- **Next piece proposed:** Auth pages (`/login` and `/signup` screens only, no sign-in logic) whenever you reply "go".
+
 ## 2026-11-29 — Piece 5h: CTA hover invert, borderless header, and DM Sans typography
 
 - **Feature ID:** Scaffold — Piece 5h (Owner-requested interaction & typography update: primary CTA white fill with black text on hover, remove header bottom border, switch entire app to DM Sans with -0.35px letter spacing)
