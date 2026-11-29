@@ -9,6 +9,11 @@
   --color-text: var(--color-black);
   --color-text-muted: var(--color-grey);
   --color-border: var(--color-grey);
+  --color-border-subtle: color-mix(
+    in srgb,
+    var(--color-grey) 8%,
+    var(--color-white)
+  );
   --color-primary-bg: var(--color-black);
   --color-primary-text: var(--color-white);
   --color-secondary-bg: var(--color-white);

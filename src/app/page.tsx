@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
+import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
 import { PageContainer } from "@/components/page-container";
 import {
   AboutView,
   FaqView,
   PricingView,
+  PrivacyView,
+  RefundView,
+  TermsView,
   TestimonialsView,
 } from "@/components/marketing/views";
 import {
@@ -60,7 +64,11 @@ export default function HomePage() {
         {view === "testimonials" && <TestimonialsView />}
         {view === "about" && <AboutView />}
         {view === "faq" && <FaqView />}
+        {view === "privacy" && <PrivacyView />}
+        {view === "terms" && <TermsView />}
+        {view === "refund" && <RefundView />}
       </main>
+      <MarketingFooter activeView={view} onNavigate={setView} />
     </div>
   );
 }

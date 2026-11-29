@@ -16,6 +16,24 @@ const VIEWS = [
   },
 ] as const;
 
+const FOOTER_VIEWS = [
+  {
+    label: "Privacy Policy",
+    heading: "Privacy Policy",
+    title: "Privacy Policy | Kohorts",
+  },
+  {
+    label: "Terms of Service",
+    heading: "Terms of Service",
+    title: "Terms of Service | Kohorts",
+  },
+  {
+    label: "Refund Policy",
+    heading: "Refund Policy",
+    title: "Refund Policy | Kohorts",
+  },
+] as const;
+
 test.describe("Scaffold single-page marketing site", () => {
   test("home shows the hero with no horizontal scroll and zero axe violations", async ({
     page,
@@ -87,6 +105,52 @@ test.describe("Scaffold single-page marketing site", () => {
     await expect(
       page.getByRole("button", { name: "About", includeHidden: true })
     ).not.toHaveAttribute("aria-current", "true");
+  });
+
+  test("footer links switch policy views in place and hide the active link", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toBeVisible();
+
+    for (const item of FOOTER_VIEWS) {
+      await expect(
+        footer.getByRole("button", { name: item.label })
+      ).toBeVisible();
+    }
+
+    for (const item of FOOTER_VIEWS) {
+      await footer.getByRole("button", { name: item.label }).click();
+
+      await expect(
+        page.getByRole("heading", { level: 1, name: item.heading })
+      ).toBeVisible();
+      await expect(page).toHaveTitle(item.title);
+      await expect(page).toHaveURL(/\/$/);
+
+      await expect(
+        footer.getByRole("button", { name: item.label })
+      ).toHaveCount(0);
+
+      for (const other of FOOTER_VIEWS) {
+        if (other.label === item.label) continue;
+        await expect(
+          footer.getByRole("button", { name: other.label })
+        ).toBeVisible();
+      }
+
+      const hasHorizontalScroll = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth
+      );
+      expect(hasHorizontalScroll).toBe(false);
+
+      const axeResults = await new AxeBuilder({ page }).analyze();
+      expect(axeResults.violations).toEqual([]);
+    }
   });
 });
 

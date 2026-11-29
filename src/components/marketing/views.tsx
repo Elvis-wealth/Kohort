@@ -133,3 +133,128 @@ export function FaqView() {
     </section>
   );
 }
+
+export function PrivacyView() {
+  return (
+    <section className={styles.section}>
+      <PageContainer size="narrow">
+        <div className={styles.stack}>
+          <h1 className={styles.heading}>Privacy Policy</h1>
+          <p className={styles.lead}>
+            What data Kohorts collects and how it is handled, aligned with the
+            Nigeria Data Protection Act 2023.
+          </p>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>What we collect</h2>
+            <p className={styles.body}>
+              Learner: name, email, phone, submissions, attendance and login
+              times. Tutor: name, phone, email, ID document and bank account
+              details.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Who can see it</h2>
+            <p className={styles.body}>
+              A learner&apos;s data is visible to their tutor. Teaching
+              assistants see only what their role allows.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Retention and deletion</h2>
+            <p className={styles.body}>
+              Tutor ID images are deleted 30 days after the admin decision;
+              Kohorts keeps the decision, date and admin name. Learner data is
+              deleted 2 years after the cohort ends. Payment records are kept 6
+              years for tax, with personal fields removed on account deletion.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Your rights</h2>
+            <p className={styles.body}>
+              Consent is captured with the policy version. You can request
+              deletion, handled within 30 days. We notify the Nigeria Data
+              Protection Commission of any breach within 72 hours.
+            </p>
+          </div>
+        </div>
+      </PageContainer>
+    </section>
+  );
+}
+
+export function TermsView() {
+  return (
+    <section className={styles.section}>
+      <PageContainer size="narrow">
+        <div className={styles.stack}>
+          <h1 className={styles.heading}>Terms of Service</h1>
+          <p className={styles.lead}>These terms govern your use of Kohorts.</p>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Eligibility</h2>
+            <p className={styles.body}>
+              You must be 18 or older to use Kohorts.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Consent</h2>
+            <p className={styles.body}>
+              At checkout and sign-up you confirm you are 18 or older and accept
+              these terms and the Privacy Policy.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Payments</h2>
+            <p className={styles.body}>
+              Kohorts charges a 6.5% platform fee per sale, with VAT added on
+              top as a separate line. Flutterwave processing fees also apply.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Refunds</h2>
+            <p className={styles.body}>
+              There are no refunds after payment, except as described in the
+              Refund Policy.
+            </p>
+          </div>
+        </div>
+      </PageContainer>
+    </section>
+  );
+}
+
+export function RefundView() {
+  return (
+    <section className={styles.section}>
+      <PageContainer size="narrow">
+        <div className={styles.stack}>
+          <h1 className={styles.heading}>Refund Policy</h1>
+          <p className={styles.lead}>
+            There are no refunds after payment, except when a tutor cancels a
+            cohort.
+          </p>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Before the first class</h2>
+            <p className={styles.body}>
+              If a tutor cancels a cohort before the first class, every learner
+              gets a full refund.
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>After the first class</h2>
+            <p className={styles.body}>
+              Each learner gets back price × (classes not held ÷ classes
+              scheduled).
+            </p>
+          </div>
+          <div className={styles.card}>
+            <h2 className={styles.subheading}>Kohorts fee share</h2>
+            <p className={styles.body}>
+              Kohorts refunds its platform fee share in the same proportion as
+              the learner refund.
+            </p>
+          </div>
+        </div>
+      </PageContainer>
+    </section>
+  );
+}
