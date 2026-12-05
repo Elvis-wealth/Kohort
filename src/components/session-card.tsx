@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { Button } from "@/components/button";
+import { useEffect, useState } from "react";
+import { LogoutButton } from "@/components/logout-button";
 import { PageContainer } from "@/components/page-container";
-import {
-  getSignedInUserAction,
-  signOutAction,
-} from "@/features/onboarding/actions";
+import { getSignedInUserAction } from "@/features/onboarding/actions";
 import styles from "./session-card.module.css";
 
 interface SignedInUser {
@@ -16,7 +13,6 @@ interface SignedInUser {
 
 export function SessionCard() {
   const [user, setUser] = useState<SignedInUser | null>(null);
-  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     let active = true;
@@ -30,13 +26,6 @@ export function SessionCard() {
 
   if (!user) return null;
 
-  const handleLogout = () => {
-    startTransition(async () => {
-      await signOutAction();
-      setUser(null);
-    });
-  };
-
   return (
     <div className={styles.wrapper}>
       <PageContainer>
@@ -45,14 +34,7 @@ export function SessionCard() {
             Signed in as <strong>{user.email}</strong>{" "}
             <span className={styles.role}>({user.role})</span>
           </p>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={isPending}
-            onClick={handleLogout}
-          >
-            {isPending ? "Logging out..." : "Log out"}
-          </Button>
+          <LogoutButton variant="secondary" />
         </section>
       </PageContainer>
     </div>

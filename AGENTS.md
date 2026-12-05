@@ -147,6 +147,7 @@ Apply PRD 4.1 Security and Privacy to every feature. In addition:
 
 ## Learnings
 - 2026-11-25: After deleting route files, run `pnpm build` (or clear `.next`) before `pnpm typecheck` — the stale generated `.next/types/validator.ts` still references the removed routes and fails `tsc --noEmit`.
+- 2026-12-05: A route that reads `cookies()` (or other request data) during prerender fails `next build` with "uncached or runtime data during prerendering"; add `export const instant = false` to its page or layout to make it a blocking route (the `/auth` page already does this).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

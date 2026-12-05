@@ -68,13 +68,3 @@ export async function limitVerifyCode(
     secret
   );
 }
-
-export async function limitSignOut(secret: string): Promise<RateLimitDecision> {
-  if (process.env.RATE_LIMIT_DISABLED === "true") return { allowed: true };
-  const ip = await getRequestIp();
-  return checkRules(
-    prismaRateLimitStore,
-    [{ rule: AUTH_RATE_LIMITS.signOutIp, subject: ip }],
-    secret
-  );
-}

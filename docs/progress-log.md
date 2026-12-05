@@ -2,6 +2,83 @@
 
 Newest entries appear at the top.
 
+## 2026-12-05 — F1/F12: Logout → email-step login; consolidate auth session reader
+
+- **Feature ID:** F1, F12 (logout redirect target + `getCurrentUser` consolidation)
+- **Files changed:** `src/components/logout-button.tsx`, `src/components/dashboard-shell.tsx`, `src/components/session-card.tsx`, `src/features/onboarding/actions.ts`, `src/lib/auth/cookies.ts`, `src/app/dashboard/layout.tsx`, deleted `src/lib/auth/cookies.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 39 passed (39)`
+  - `pnpm build` (`next build`): `Compiled successfully`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (44.5s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Logout hard-reloads to `/auth?mode=login`, so the auth form always lands on the email step ("Log in to Kohorts") rather than restoring the cached "Enter your code" step; the session is still revoked server-side in `signOutAction`.
+  - Removed the duplicated `readSessionUser` from `cookies.ts` (+ its `cookies.test.ts`); `getSignedInUserAction` now uses `getCurrentUser()` from `src/lib/auth/guard.ts`.
+- **Open issues:**
+  - `getCurrentUser` (the session→user read) lost its dedicated unit test with the consolidation; `guard.test.ts` only covers `canAccessDashboard`. Add a `getCurrentUser` test if you want that read path covered.
+- **Next piece proposed:** Commit the auth + dashboard-protection pieces on branch `auth`.
+
+## 2026-12-05 — F12: Confirmed server-side `/dashboard` URL protection (unit + e2e)
+
+- **Feature ID:** F12 (Server-side session guard for `/dashboard`; PRD 4.1 Security)
+- **Files changed:** `src/lib/auth/guard.ts`, `src/lib/auth/guard.test.ts`, `src/app/dashboard/layout.tsx`, `src/components/dashboard-shell.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 42 passed (42)`
+  - `pnpm build` (`next build`): `Compiled successfully in 3.7s`, `Finished TypeScript in 5.7s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (1.1m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Direct visits to `/dashboard` without a valid session cookie or with a forged cookie are rejected on the server in `src/app/dashboard/layout.tsx` (`export const instant = false`) and redirected to `/auth?mode=login` without rendering any dashboard content.
+  - `DashboardShell` `"Log out"` revokes the DB session via `signOutAction()` before redirecting to `/auth?mode=login`.
+- **Open issues:** None.
+- **Next piece proposed:** Piece 8 (remaining Vitest unit tests for header nav + `/api/health`, plus `.github/workflows/ci.yml`).
+
+## 2026-12-05 — F1/F12: Auth-protect `/dashboard`, server-side logout, login → `/dashboard`
+
+- **Feature ID:** F1, F12 (auth protection, real server-side logout, post-login redirect)
+- **Files changed:** `src/lib/auth/cookies.ts`, `src/lib/auth/cookies.test.ts`, `src/features/onboarding/actions.ts`, `src/lib/auth/rate-limit.ts`, `src/lib/auth/rate-limit-prisma.ts`, `src/app/dashboard/layout.tsx`, `src/components/dashboard-shell.tsx`, `src/components/dashboard-shell.module.css`, `src/components/auth-code-form.tsx`, `src/components/session-card.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 40 passed (40)`
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(9/9)`; `/dashboard` is now dynamic (`ƒ`)
+  - `pnpm test:e2e` (`playwright test`): `48 passed (41.7s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/dashboard` is auth-protected: the layout reads the session server-side (`readSessionUser`) and `redirect("/auth?mode=login")` when there is no valid session; `export const instant = false` marks it a blocking route.
+  - Logout is fully server-side: `signOutAction` revokes the DB session + clears the cookie and `redirect()`s, wired via `<form action={signOutAction}>` in both the dashboard shell and the home `SessionCard`.
+  - Login success now routes to `/dashboard` (`router.push("/dashboard")`).
+  - `readSessionUser` unit-tested (null without a cookie, the user for a valid session, null for a missing user).
+- **Open issues:**
+  - Removed the sign-out rate limit (`signOutIp` 30/15 min + `limitSignOut`): it had no real value (you can only log yourself out) and is incompatible with a clean server-side redirect logout. Flag for review if you want it restored.
+  - Role-specific dashboard routing (tutor dashboard vs. learner "My Bootcamps", PRD F13 / screens 9 & 18) is not implemented yet — all signed-in users land on the single `/dashboard`.
+- **Next piece proposed:** Commit this piece, then start F13 role-based dashboards (or the remaining scaffold unit tests + CI workflow from Piece 6).
+
+## 2026-12-05 — Piece 6: Dashboard shell (`/dashboard`)
+
+- **Feature ID:** Scaffold — Piece 6 (Dashboard shell; PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/components/dashboard-shell.module.css`, `src/components/dashboard-shell.tsx`, `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 37 passed (37)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.6s`, `Finished TypeScript in 4.6s`, static pages `(9/9)` including `/dashboard`
+  - `pnpm test:e2e` (`playwright test`): `52 passed (55.1s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/dashboard` renders a left sidebar (`768 px`+) and an empty main area holding only `<h1>Dashboard</h1>`.
+  - Sidebar contains only the `"Kohorts"` text logo, `"Dashboard"` link (`aria-current="page"`), and `"Log out"` button linking to `/auth?mode=login` (consolidated login route).
+  - Below `768 px`, the sidebar collapses into a top bar with a keyboard-accessible `"Menu"` / `"Close"` button (`aria-expanded`, `aria-controls`, `Escape` close).
+  - All styles use strictly CSS variables from `src/design-system/token.css`.
+  - Playwright verifies no horizontal scroll, keyboard reach, zero axe violations, and `"Log out"` navigation at all 4 PRD widths.
+- **Open issues:**
+  - `/dashboard` is not auth-protected yet (scaffold shell only; server-side session & role checks will be wired next).
+- **Next piece proposed:** Piece 8 — Remaining unit tests (header link list + `/api/health` ok/error responses with a fake Prisma client) and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+
 ## 2026-12-05 — F1/F12: Check "email on file" at Send-code (both modes)
 
 - **Feature ID:** F1, F12 (Owner request: block login for unknown emails and signup for existing emails at the Send-code step)

@@ -183,7 +183,7 @@ export function AuthCodeForm({ mode }: AuthCodeFormProps) {
           isSignup ? consentAccepted : undefined
         );
         if (result.ok) {
-          router.push("/");
+          router.push("/dashboard");
         } else {
           setCodeError(
             messageFor(
