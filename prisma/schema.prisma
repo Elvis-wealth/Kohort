@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TUTOR
+  TA
+  LEARNER
+}
+
+model User {
+  id    String  @id @default(cuid())
+  email String  @unique
+  name  String?
+  phone String?
+  role  Role
+
+  /// F42: consent acceptance at sign-up — the policy version and the date/time it was accepted.
+  consentVersion String?
+  consentedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+}
+
+model SignInCode {
+  id    String @id @default(cuid())
+  email String @unique
+
+  /// Hash of the 6-digit code. The raw code is never stored.
+  codeHash String
+
+  /// UTC expiry, 10 minutes after the code was sent.
+  expiresAt DateTime
+
+  /// Failed-attempt counter behind the 5-try lockout.
+  attempts Int @default(0)
+
+  /// When the 15-minute lockout ends; null while not locked.
+  lockedUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Hash of the session token. The raw token is never stored.
+  tokenHash String @unique
+
+  /// UTC timestamps tracking login time, last activity, 30-day inactivity expiry (PRD 4.1), and logout.
+  createdAt    DateTime  @default(now())
+  lastActiveAt DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+
+  /// Optional browser/device header for F11 dispute evidence and PRD 5.1 R9 checks.
+  userAgent String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model RateLimit {
+  /// HMAC-SHA256 hash of bucket + IP or email. Raw IP addresses are never stored.
+  keyHash   String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}

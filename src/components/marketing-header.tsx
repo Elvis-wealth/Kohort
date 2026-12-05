@@ -56,7 +56,7 @@ function MarketingMenu({
         </ul>
       </nav>
       <div className={styles.actions}>
-        <Button href="/signup" variant="primary">
+        <Button href="/auth?mode=signup" variant="primary">
           Get Started
         </Button>
       </div>

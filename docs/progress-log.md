@@ -2,6 +2,290 @@
 
 Newest entries appear at the top.
 
+## 2026-12-05 — F1/F12: Check "email on file" at Send-code (both modes)
+
+- **Feature ID:** F1, F12 (Owner request: block login for unknown emails and signup for existing emails at the Send-code step)
+- **Files changed:** `src/lib/auth/codes.ts`, `src/lib/auth/codes.test.ts`, `src/features/onboarding/actions.ts`, `src/features/onboarding/schemas.ts`, `src/features/onboarding/schemas.test.ts`, `src/components/auth-code-form.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 37 passed (37)`
+  - `pnpm build` (`next build`): `Compiled successfully`, `Finished TypeScript in 6.7s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `44 passed (57.4s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `requestCode(email, mode, secret)` now queries `prisma.user.findUnique`: login with no user returns `"no-account"`; signup with an existing user returns `"already-exists"` — both before generating/emailing a code (`codes.test.ts` adds 2 cases, `upsert` never called).
+  - `requestCodeAction(email, mode)` threads mode through and extends `RequestCodeResult` with the two reasons; `requestCodeSchema` now requires `mode: z.enum(["login", "signup"])` (`schemas.test.ts` covers unknown/missing mode).
+  - `AuthCodeForm` passes `isSignup ? "signup" : "login"` on send and resend, and maps the reasons to "No account found for this email. Sign up first." and "An account already exists for this email. Log in instead."
+- **Open issues:**
+  - Account enumeration: an attempt now reveals whether an email is registered at the Send-code step (previously only after a correct code). This is the requested behaviour, but it is a privacy tradeoff worth noting for PRD 4.1.
+  - "Existing user logs in" has no e2e path (needs a seeded user); covered by unit tests only.
+- **Next piece proposed:** Commit this + prior auth pieces on branch `auth`, or move on to the next auth/onboarding item.
+
+## 2026-12-05 — F1/F12: 5-minute OTP expiry and live UI countdown timer
+
+- **Feature ID:** F1, F12 (Owner-requested tightening: 5-minute code expiry with live `M:SS` countdown timer across login and signup forms)
+- **Files changed:** `src/lib/auth/codes.ts`, `src/lib/auth/codes.test.ts`, `src/lib/auth/email.ts`, `src/lib/auth/email.test.ts`, `src/components/auth-code-form.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 34 passed (34)`
+  - `pnpm build` (`next build`): `Compiled successfully in 1264ms`, `Finished TypeScript in 5.4s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `44 passed (48.6s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Server-side `SignInCode.expiresAt` set to 5 minutes (`CODE_TTL_SECONDS = 300`), verified in `codes.test.ts`.
+  - Sign-in email text and HTML updated to `"5 minutes"`, verified in `email.test.ts`.
+  - `AuthCodeForm` displays a live `5:00` → `0:00` countdown timer on both login and signup code screens, resets to `5:00` on resend, shows `"This code has expired. Kindly resend code."` at `0:00`, and disables submit once expired.
+- **Open issues:**
+  - `docs/Kohorts_PRD_v1.3.md` Section 4.1 Security still reads "10 minutes" (left untouched per AGENTS Boundary 8; update when convenient).
+- **Next piece proposed:** Commit the auth hardening + rate limiting + 5-minute countdown changes on branch `auth`, or move on to the dashboard shell.
+
+## 2026-12-05 — F1/F42 Piece B: Server-enforced consent capture on signup
+
+- **Feature ID:** F1, F42 (Group A onboarding & NDPA 2023 consent capture — High Severity fix #4)
+- **Files changed:** `src/features/onboarding/schemas.ts`, `src/features/onboarding/schemas.test.ts`, `src/features/onboarding/actions.ts`, `src/components/auth-code-form.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 34 passed (34)` (added `F42 rejects signup when consent is missing or false`)
+  - `pnpm build` (`next build`): `Compiled successfully in 1488ms`, `Finished TypeScript in 3.7s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `44 passed (50.3s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/auth?mode=signup` requires ticking the accessible `"I agree to the Terms and Privacy Policy"` checkbox (no 18+ line) before `"Create account"` enables.
+  - `verifyCodeSchema` requires `consentAccepted: z.literal(true)` whenever `mode === "signup"` and rejects missing or `false` consent on the server.
+  - `tests/e2e/auth.spec.ts` uses per-test fake emails (`makeFakeEmail()`) so parallel runs never collide on the 5-attempt lockout, and verifies `"Create account"` stays disabled until consent is ticked.
+- **Open issues:**
+  - All 4 High Severity lapses from the login audit are now closed. Medium Severity items (Admin 2FA, sliding cookie `maxAge` + throttled `touchSession`, 3-device flagging R9, centralized `requireAccess` helper) remain for upcoming pieces.
+- **Next piece proposed:** Commit the auth security hardening + rate limiting changes on branch `auth`, or proceed to the dashboard shell / Medium Severity auth items.
+
+## 2026-12-05 — F1/F12 Piece A: OTP hardening (lockout, atomic single-use, email-bound HMAC)
+
+- **Feature ID:** F1, F12 (Group A auth security — High Severity fixes #1, #3, and Medium #6)
+- **Files changed:** `src/lib/auth/hash.ts`, `src/lib/auth/hash.test.ts`, `src/lib/auth/codes.ts`, `src/lib/auth/codes.test.ts`, `src/features/onboarding/actions.ts`, `src/components/auth-code-form.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 33 passed (33)` (3 new lockout/replay/email-binding tests added)
+  - `pnpm build` (`next build`): `Compiled successfully in 1364ms`, `Finished TypeScript in 5.7s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `44 passed (58.0s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `hashCode` and `codesMatch` bind the HMAC to `${normalizedEmail}:${code}`.
+  - `requestCode` refuses to issue a code while `lockedUntil > now` and preserves `attempts` on resend while an unexpired code is active (closes lockout bypass).
+  - `verifyCode` atomically increments `attempts` (`{ increment: 1 }`) on wrong codes and atomically consumes valid codes via `deleteMany` checking `count === 1` (closes concurrent replay race).
+  - `requestCodeAction` and `AuthCodeForm` surface the locked state without sending mail.
+- **Open issues:**
+  - Piece B (explicit PRD F42 Terms & Privacy Policy consent checkbox + server-side Zod enforcement on signup) is next.
+- **Next piece proposed:** Piece B — Server-enforced PRD F42 consent capture on `/auth?mode=signup`.
+
+## 2026-12-05 — F1/F12: IP and email rate limiting for all auth forms
+
+- **Feature ID:** F1, F12 (Group A auth security; PRD 4.1 Security, PRD 5.1 R14)
+- **Files changed:** `prisma/schema.prisma`, `src/lib/auth/rate-limit.ts`, `src/lib/auth/rate-limit-prisma.ts`, `src/lib/auth/rate-limit.test.ts`, `src/features/onboarding/actions.ts`, `src/components/auth-code-form.tsx`, `playwright.config.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm prisma validate`: `The schema at prisma\schema.prisma is valid 🚀`
+  - `pnpm prisma format`: `Formatted prisma\schema.prisma in 48ms 🚀`
+  - `pnpm prisma generate`: `Generated Prisma Client (v7.10.1)` in `201ms`
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 30 passed (30)` (including 6 new `F1 Auth IP rate limiting` tests)
+  - `pnpm build` (`next build`): `Compiled successfully in 4.7s`, `Finished TypeScript in 6.8s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `44 passed (54.5s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `RateLimit` table added to `prisma/schema.prisma` storing HMAC-SHA256 `keyHash` (never raw IPs), atomic `count`, and UTC `resetAt`.
+  - Send/Resend code (`requestCodeAction`): per-IP `10 / 10 min` and `30 / 24 h`; per-email `1 / 60 s` cooldown and `5 / 15 min`.
+  - Verify code (`verifyCodeAction`): per-IP `20 / 15 min`.
+  - Sign out (`signOutAction`): per-IP `30 / 15 min`.
+  - `AuthCodeForm` displays plain-English wait durations when rate-limited.
+- **Open issues:**
+  - **Owner action required (AGENTS Boundary 3):** Run `pnpm prisma migrate dev --name add-rate-limit-table` locally and restart `pnpm dev` so the `RateLimit` table is created in PostgreSQL.
+- **Next piece proposed:** Piece A of the login security audit (fix lockout bypass in `requestCode`, atomic single-use `verifyCode`, and email-bound code HMAC in `hash.ts`/`codes.ts`).
+
+## 2026-12-01 — F1: Fix sign-in code email send (SMTP port 465)
+
+- **Feature ID:** F1 (Group A onboarding, 6-digit one-time-code email) — bug fix: the sign-in code email stopped sending.
+- **Files changed:** `.env.local` (config only — no code): `SMTP_PORT` `587` → `465`, `SMTP_SECURE` `false` → `true`.
+- **Diagnosis and results:** `requestCodeAction` sends via `nodemailer` to `smtp.gmail.com`. The network blocks outbound ports 25 and 587 (TCP timeout), but allows 465 (implicit TLS) and 443. Confirmed with direct socket tests and a `nodemailer` `verify()` + real `sendMail()` through port 465/`secure:true`, which Gmail accepted (`250 2.0.0 OK`). Database side is healthy (`User`, `SignInCode`, `Session` tables present; migrations applied), so the email connection was the only break. No build commands run — config-only change.
+- **Done when statements covered:** F1 "receives a code within 60 seconds" — verified a real code email sends successfully over the corrected SMTP config.
+- **Open issues:**
+  - `requestCodeAction` returns `{ ok: false }` on any failure with no log, which hid this error. Left untouched (F1/F12, Group A — needs owner "go").
+  - Email provider is still raw Gmail SMTP; PRD 4.2 names Resend. Deferred to production review.
+- **Next piece proposed:** Wire `session-store.ts` into the sign-in/logout actions and `/auth` UI (resume after the owner runs any remaining migration, if needed).
+
+## 2026-11-30 — F1/F12: Add `Session` table and session tracking helpers
+
+- **Feature ID:** F1, F12 (Group A onboarding & 30-day session tracking; supports PRD 4.1 Security/Privacy, F11 login history, and PRD 5.1 R9)
+- **Files changed:** `prisma/schema.prisma`, `src/lib/auth/session-store.ts`, `src/lib/auth/session-store.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm prisma validate`: `The schema at prisma\schema.prisma is valid 🚀`
+  - `pnpm prisma format`: `Formatted prisma\schema.prisma in 24ms 🚀`
+  - `pnpm prisma generate`: `Generated Prisma Client (v7.10.1)` in `111ms`
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `4 passed (4)`, `20 passed (20)` (including 3 new `F12 Session tracking` tests)
+  - `pnpm build` (`next build`): `Compiled successfully in 598ms`, `Finished TypeScript in 4.4s`, static pages `(8/8)`
+- **Done when statements covered:**
+  - `Session` model added to `prisma/schema.prisma` (linked to `User` with `onDelete: Cascade`), storing `tokenHash` (never raw tokens), UTC `createdAt`, `lastActiveAt`, `expiresAt`, `revokedAt`, and optional `userAgent`, with indexes on `userId` and `expiresAt`.
+  - `src/lib/auth/session-store.ts` provides `hashSessionToken`, `createSessionRecord`, `touchSession`, `revokeSession`, and `isSessionActive` enforcing the 30-day inactivity expiry in UTC.
+  - Unit tests in `src/lib/auth/session-store.test.ts` verify token hashing, 30-day expiry, sliding activity updates, and logout revocation.
+- **Open issues:**
+  - Owner must run the migration locally: `pnpm prisma migrate dev --name add-session-table` (AGENTS Boundary 3).
+  - Wiring `createSessionRecord` / `touchSession` / `revokeSession` into the auth server actions (`src/features/onboarding/actions.ts`) is the next step once the migration is applied.
+- **Next piece proposed:** Wire `session-store.ts` into the sign-in/logout actions and `/auth` UI (after you run the migration).
+
+## 2026-11-30 — Phase B1: Auth server core (request/verify code + session)
+
+- **Feature ID:** F1 (tutor sign-up), F12 (one-time-code login), F42 (consent capture) — server-side auth logic; the `/auth` UI is not wired to it yet.
+- **Files changed:** `src/lib/auth/hash.ts`, `src/lib/auth/session.ts`, `src/lib/auth/cookies.ts`, `src/lib/auth/codes.ts`, `src/features/onboarding/actions.ts`, `src/lib/auth/hash.test.ts`, `src/lib/auth/session.test.ts`, `src/lib/auth/codes.test.ts`, `.env.example`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm test` (`vitest run`): `17 passed`
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first)
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(8/8)`
+- **Done when statements covered:**
+  - 6-digit code generated with `crypto.randomInt`; only its HMAC-SHA256 hash is stored (raw code never persisted).
+  - `requestCode` upserts one active code per email with a 10-minute `expiresAt`.
+  - `verifyCode` enforces no-code, the 15-minute lockout, the 10-minute expiry, and 5-try wrong-code counting; the code and email are checked together.
+  - Sign-up creates a `User` (role `TUTOR`) with F42 `consentVersion`/`consentedAt`; login requires an existing user.
+  - Session is a signed 30-day `httpOnly` cookie (HMAC-SHA256); tampered, wrong-secret and malformed tokens are rejected.
+  - `requestCodeAction` logs the code to the console for local testing (Resend email deferred).
+- **Open issues:**
+  - `AUTH_SECRET` must be set in `.env.local` (`openssl rand -base64 32`) before the UI is wired and e2e runs.
+  - `/auth` UI still shows the mock "expired" error; not yet connected to these actions.
+- **Next piece proposed:** Phase B2 — wire the `/auth` UI to `requestCodeAction`/`verifyCodeAction` (client calls the actions, maps reasons to messages, navigates on success), plus e2e coverage.
+
+## 2026-11-30 — Auth data model (User + SignInCode)
+
+- **Feature ID:** F1 (Group A onboarding), F12 (one-time-code login), F42 (consent capture) — schema only; no auth logic yet.
+- **Files changed:** `prisma/schema.prisma`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm prisma format`: `Formatted prisma\schema.prisma`
+  - `pnpm prisma validate`: `The schema at prisma\schema.prisma is valid 🚀`
+  - `pnpm prisma generate`: `Generated Prisma Client (v7.10.1)`
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(8/8)`
+- **Done when statements covered:**
+  - Added `Role` enum (`ADMIN`, `TUTOR`, `TA`, `LEARNER`), `User` model (`email` unique, `name`, `phone`, `role`, F42 `consentVersion`/`consentedAt`, timestamps) and `SignInCode` model (`email` unique, `codeHash`, `expiresAt` UTC, `attempts`, `lockedUntil`, timestamps).
+  - The raw 6-digit code is never stored — only its hash (`codeHash`); expiry and lockout fields are on the record.
+- **Migration command for owner (not run by agent):** `pnpm prisma migrate dev --name add_user_and_sign_in_code`
+- **Open issues:**
+  - Tables do not exist until the owner runs the migration above.
+  - Phase B (auth logic) not started.
+- **Next piece proposed:** Phase B — "request code" and "verify code" server actions (hash the code with Node `crypto`, console-log it for now, enforce 10-minute expiry and the 5-try/15-minute lockout), then the 30-day session cookie and wiring the `/auth` UI to the real actions.
+
+## 2026-11-30 — Piece 7: Database connection (Prisma 7 + `/api/health`)
+
+- **Feature ID:** Scaffold — Piece 7 (Database connection; PRD 4.2 PostgreSQL + Prisma, AGENTS 2.1, 2.2, Boundary 3)
+- **Files changed:** `prisma/schema.prisma`, `prisma.config.ts`, `src/lib/prisma.ts`, `src/lib/health.ts`, `src/app/api/health/route.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm prisma validate`: `The schema at prisma\schema.prisma is valid 🚀`
+  - `pnpm prisma format`: `Formatted prisma\schema.prisma in 16ms 🚀`
+  - `pnpm prisma generate`: `Generated Prisma Client (v7.10.1)` in 96ms
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 2.7s`, `Finished TypeScript in 4.3s`, dynamic route `ƒ /api/health` built cleanly
+- **Done when statements covered:**
+  - `prisma/schema.prisma` defines the PostgreSQL datasource and `prisma-client-js` generator with zero models.
+  - `prisma.config.ts` loads `.env.local` via `dotenv` for Prisma 7 CLI commands.
+  - `src/lib/prisma.ts` creates a singleton `PrismaClient` using `@prisma/adapter-pg` and reuses it on `globalThis` in development.
+  - `src/app/api/health/route.ts` returns `{ "database": "ok" }` (200) when reachable and `{ "database": "error" }` (503) when unreachable, never leaking error details or connection strings.
+  - No migrate, db push, seed, raw SQL, or `/api/health` call was executed by the agent (AGENTS Boundary 3).
+- **Open issues:**
+  - Owner to verify `/api/health` locally against PostgreSQL.
+  - Piece 7 changes are uncommitted on branch `auth` so the owner can choose which branch to commit them on.
+- **Next piece proposed:** Piece 6 (Dashboard shell `/dashboard`) or Piece 8 (Vitest unit tests + Playwright verification + GitHub Actions CI).
+
+## 2026-11-29 — Simplify code screen (remove expired screen, inline error + resend)
+
+- **Feature ID:** F1 (Group A onboarding) — Owner-requested: remove the "code expired" screen; the code screen now has only a "Resend code" link under the submit button, and an inline error ("This code has expired. Kindly resend code.") appears on submit.
+- **Files changed:** `src/components/auth-code-form.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first)
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully`, `/auth` dynamic (ƒ), `/` static (○)
+  - `pnpm test:e2e tests/e2e/auth.spec.ts` (`playwright test`): `20 passed` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - The "code expired" screen and the "Code expired?" link are removed.
+  - The code screen shows only a "Resend code" link under the submit button.
+  - Submitting the code shows an inline error "This code has expired. Kindly resend code." on the code field.
+  - Clicking "Resend code" clears the error and the entered code.
+- **Open issues:**
+  - The submit action always shows the "expired" error for now (UI-only scaffold; no backend validates the code yet).
+- **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar, responsive top bar below 768 px, empty main area, `tests/e2e/dashboard.spec.ts`).
+
+## 2026-11-29 — Single auth page (/auth) with mode query param
+
+- **Feature ID:** F1 (Group A onboarding) — Owner-requested: consolidate `/login` and `/signup` into one `/auth` page that switches login/signup via `?mode=`. "Get Started" from the marketing page lands on signup.
+- **Files changed:** `src/app/(auth)/auth/page.tsx` (new), `src/app/(auth)/login/page.tsx` (deleted), `src/app/(auth)/signup/page.tsx` (deleted), `src/components/auth-code-form.tsx`, `src/app/page.tsx`, `src/components/marketing-header.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm build` (`next build`): `Compiled successfully`; `/auth` is dynamic (ƒ), `/` static (○)
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm test:e2e` (`playwright test`): `44 passed` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - One `/auth` page renders login (default) and signup (`?mode=signup`) from the same component.
+  - The footer "Log in" / "Sign up" links switch modes via `/auth?mode=login` and `/auth?mode=signup`.
+  - Marketing "Get Started" buttons (home hero and header) link to `/auth?mode=signup`.
+  - `/login` and `/signup` routes removed; no remaining references to them in `src/`.
+  - `generateMetadata` sets the title to "Sign up" or "Log in" per mode.
+- **Open issues:**
+  - `/auth` sets `export const instant = false` because it reads `searchParams` at the page level; fine for now, could move the read into a `<Suspense>` boundary later.
+- **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar, responsive top bar below 768 px, empty main area, `tests/e2e/dashboard.spec.ts`).
+
+## 2026-11-29 — Auth code flow (email → code → expired)
+
+- **Feature ID:** F1 (Group A onboarding, tutor sign-up) — Owner-requested: split the auth forms into email → code steps, remove the step labels and helper text, and add "code sent" and "code expired" states.
+- **Files changed:** `src/components/auth-code-form.tsx`, `src/app/(auth)/auth.module.css`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first)
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(8/8)` including `/login` and `/signup`
+  - `pnpm test:e2e tests/e2e/auth.spec.ts` (`playwright test`): `20 passed` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Login shows only the email field and a "Send code" button first (no "We will send a 6-digit…" text, no "Step 1: Email" or "Step 2: 6-digit code" labels).
+  - Clicking "Send code" (login) or "Create account" (signup) swaps to the code screen showing "We sent a 6-digit code to {email}. It expires in 10 minutes." and a 6-digit input.
+  - The code screen has "Resend code" and "Code expired?" links; "Code expired?" shows the "Your code has expired" screen with "Send a new code" and "Use a different email".
+  - Playwright passes at all 4 PRD widths with no horizontal scroll and zero axe violations on the email, code and expired states.
+- **Open issues:**
+  - Forms remain UI-only (no real code is sent yet; "Resend code" is a placeholder button).
+- **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar, responsive top bar below 768 px, empty main area, `tests/e2e/dashboard.spec.ts`).
+
+## 2026-11-29 — Auth form UI refinements (placeholders, focus, signup consent text)
+
+- **Feature ID:** F1 (Group A onboarding), F42 (consent capture) — Owner-requested UI polish on the auth screens: remove input placeholders, set a 20 px gap between the footer and the submit button, use a stroke-only focus state on inputs, and replace the signup consent checkbox with implied-consent text.
+- **Files changed:** `src/components/auth-code-form.tsx`, `src/components/primitives.module.css`, `src/app/(auth)/auth.module.css`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(8/8)` including `/login` and `/signup`
+  - `pnpm test:e2e tests/e2e/auth.spec.ts` (`playwright test`): `12 passed`
+- **Done when statements covered:**
+  - Email and 6-digit code inputs render with no placeholder text.
+  - Footer sits 20 px below the submit button (login); the signup footer sits 16 px below the terms notice.
+  - Inputs show a 2 px black border (stroke) on focus and no outline.
+  - Signup form no longer shows the consent checkbox; it shows "By clicking on Create Account, you agree to our Terms and Conditions." 8 px below the Create Account button.
+- **Open issues:**
+  - PRD F42 still describes an explicit tick-box ("Sign-up cannot complete without the box ticked"); owner confirmed the implied-consent text is intended, so F42's "Done when" may need a later PRD update.
+- **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar, responsive top bar below 768 px, empty main area, `tests/e2e/dashboard.spec.ts`).
+
 ## 2026-11-29 — Piece 5: Auth pages (screens only, no sign-in logic)
 
 - **Feature ID:** Scaffold — Piece 5 (Auth screens `/login` and `/signup`; PRD F1, F12, F42, PRD 3.4 Screens 6 & 16, PRD 4.1 Accessibility & Responsiveness)
@@ -24,6 +308,25 @@ Newest entries appear at the top.
   - Auth forms are UI-only; submitting does not send codes or sign users in yet.
   - `/forgot-password` and `/reset-password` remain deferred until owner decides.
 - **Next piece proposed:** Piece 6 — Dashboard shell (`/dashboard` layout with left sidebar holding `"Kohorts"` logo, `"Dashboard"` link, and `"Log out"` button linking to `/login`; responsive top bar + keyboard-accessible menu below 768 px; empty main area with `"Dashboard"` title + `tests/e2e/dashboard.spec.ts`).
+
+## 2026-11-29 — Piece 5o: Simplify signup form (remove code step and step labels)
+
+- **Feature ID:** F1 (Group A onboarding) — Owner-requested: remove the "Step 2" 6-digit code step from the signup form, and remove the "Step 1: Email" legend and the "We will send a 6-digit sign-in code to your email." helper text. Login form unchanged.
+- **Files changed:** `src/components/auth-code-form.tsx`, `tests/e2e/auth.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!` (ran `pnpm format` first)
+  - `pnpm test` (`vitest run`): passed (`No test files found, exiting with code 0`)
+  - `pnpm build` (`next build`): `Compiled successfully in 3.2s`, static pages `(8/8)`
+  - `pnpm test:e2e` (`playwright test`): `36 passed (1.3m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Signup form now renders only a single email step: heading, "Email address" field, consent checkbox, and a "Create account" submit button.
+  - Removed from signup: the "Step 2: 6-digit code" fieldset (code input + button), the "Step 1: Email" legend, and the "We will send a 6-digit sign-in code to your email." subtext.
+  - Login form keeps the two-step email + 6-digit code flow with its legends and subtext.
+  - e2e: `auth.spec.ts` split into explicit login and signup tests asserting the signup form has no code input, no "Step 1: Email", and no "6-digit sign-in code" text; login keeps both steps.
+- **Open issues:** None.
+- **Next piece proposed:** Wire up real sign-in (6-digit code via Auth.js email provider) or continue the marketing/onboarding scaffolding, whenever you reply "go".
 
 ## 2026-11-29 — Piece 5n: Subtle hairline footer top border
 

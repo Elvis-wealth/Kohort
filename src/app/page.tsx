@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { MarketingFooter } from "@/components/marketing-footer";
 import { MarketingHeader } from "@/components/marketing-header";
 import { PageContainer } from "@/components/page-container";
+import { SessionCard } from "@/components/session-card";
 import {
   AboutView,
   FaqView,
@@ -33,7 +34,7 @@ function HomeHero() {
               issue verified certificates automatically.
             </p>
           </div>
-          <Button href="/signup" variant="primary">
+          <Button href="/auth?mode=signup" variant="primary">
             Get Started
           </Button>
         </div>
@@ -59,6 +60,7 @@ export default function HomePage() {
     <div className={styles.page}>
       <MarketingHeader activeView={view} onNavigate={setView} />
       <main className={styles.main}>
+        <SessionCard />
         {view === "home" && <HomeHero />}
         {view === "pricing" && <PricingView />}
         {view === "testimonials" && <TestimonialsView />}

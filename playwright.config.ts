@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3100",
     trace: "on-first-retry",
   },
   projects: [
@@ -41,8 +41,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node node_modules/next/dist/bin/next start",
-    url: "http://localhost:3000",
+    command: "node node_modules/next/dist/bin/next start -p 3100",
+    url: "http://localhost:3100",
     reuseExistingServer: !process.env.CI,
+    env: {
+      RATE_LIMIT_DISABLED: "true",
+    },
   },
 });

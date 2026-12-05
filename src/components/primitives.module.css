@@ -87,6 +87,12 @@
   line-height: var(--line-height-base);
 }
 
+.input:focus {
+  outline: none;
+  border-width: var(--border-width-focus);
+  border-color: var(--color-focus);
+}
+
 .error {
   font-size: var(--font-size-sm);
   color: var(--color-text);
