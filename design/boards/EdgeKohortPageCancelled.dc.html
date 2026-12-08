@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kohort Page states: cancelled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}body{margin:0} a{color:#0A0A0A}</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; min-height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-direction: column">
+<dc-import name="PhoneBar" menu="false" title="Cohort" back="Landing.dc.html" hint-size="390px,60px"></dc-import>
+<main style="padding: 24px 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ hasCtx }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #525252">{{ s.ctx }}</span></sc-if>
+<sc-if value="{{ hasTag }}" hint-placeholder-val="{{ true }}"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; border: 1px dashed #0A0A0A; font-size: 12px; font-weight: 600">{{ s.tag }}</span></sc-if>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700">{{ s.title }}</h1>
+<sc-if value="{{ hasBody }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #404040">{{ s.body }}</p></sc-if>
+<sc-if value="{{ hasField }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 500">{{ fl }}</span><div role="textbox" aria-invalid="true" aria-describedby="err" style="min-height: 48px; padding: 12px 14px; box-sizing: border-box; border: 2px solid #0A0A0A; border-radius: 10px; font-size: 16px; background: #FFFFFF">{{ fv }}</div><span id="err" role="alert" style="display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; font-weight: 600"><span aria-hidden="true" style="width: 18px; height: 18px; flex: none; border-radius: 50%; background: #0A0A0A; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">!</span>{{ fe }}</span></div></sc-if>
+<sc-if value="{{ hasFacts }}" hint-placeholder-val="{{ false }}"><ul style="margin: 0; padding: 14px 16px; border-radius: 12px; background: #F5F5F5; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="2"><li>{{ f }}</li></sc-for></ul></sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px"><a href="{{ s.p1h }}" style="height: 52px; padding: 0 20px; border-radius: 12px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ s.p1 }}</a>
+<sc-if value="{{ hasSecondary }}" hint-placeholder-val="{{ false }}"><a href="{{ s.p2h }}" style="height: 52px; padding: 0 20px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 12px; background: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ s.p2 }}</a></sc-if></div>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.5; color: #525252">{{ s.note }}</span></sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["enrolment closed", "sold out", "paused", "cancelled", "link not found"], "default": "cancelled"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+renderVals() {
+const all = {"enrolment closed": {"ctx": "UI/UX Bootcamp, Cohort 5", "tag": "Enrolment closed", "title": "Enrolment has closed", "body": "This cohort started on 12 Jan and is no longer taking learners. Tobi runs a new cohort every few months.", "primary": ["Tell me about the next cohort", "#"], "note": "We email you once when the next cohort opens. Nothing else."}, "sold out": {"ctx": "UI/UX Bootcamp, Cohort 5", "tag": "Full right now", "title": "This cohort is full right now", "body": "A seat may open in 12 minutes, if someone in checkout does not finish paying.", "facts": ["Tobi's other open cohort: Figma for Beginners, Cohort 2 · starts 14 Jan"], "primary": ["See Figma for Beginners", "#"], "secondary": ["Check again", "#"]}, "paused": {"ctx": "UI/UX Bootcamp, Cohort 5", "tag": "Paused", "title": "Enrolment is paused", "body": "The tutor has paused sign-ups for now. You cannot pay for this cohort until they open it again.", "primary": ["Back to Kohorts", "Landing.dc.html"]}, "cancelled": {"ctx": "UI/UX Bootcamp, Cohort 5", "tag": "Cancelled", "title": "This cohort was cancelled", "body": "The tutor cancelled this cohort. Anyone who paid gets a refund for the classes not held.", "primary": ["Back to Kohorts", "Landing.dc.html"]}, "link not found": {"tag": "Not found", "title": "We cannot find this page", "body": "The link may be mistyped, or the tutor may have changed it. Ask whoever shared it to send it again.", "primary": ["Go to Kohorts", "Landing.dc.html"]}};
+const s = all[this.props.state ?? 'enrolment closed'] ?? all['enrolment closed'];
+return { s: { ...s, p1: s.primary[0], p1h: s.primary[1], p2: s.secondary ? s.secondary[0] : '', p2h: s.secondary ? s.secondary[1] : '#' },
+  hasCtx: !!s.ctx, hasTag: !!s.tag, hasBody: !!s.body, hasField: !!s.field, hasFacts: !!s.facts, hasSecondary: !!s.secondary, hasNote: !!s.note,
+  fl: s.field ? s.field[0] : '', fv: s.field ? s.field[1] : '', fe: s.field ? s.field[2] : '', facts: s.facts || [] };
+}
+}
+</script>
+</body>
+</html>

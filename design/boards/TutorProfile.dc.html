@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tutor profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1120px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="none" hint-size="100%,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 36px; font-weight: 700; color: #0A0A0A">Profile and settings</h1><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 15px Inter, sans-serif">Save</button></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Public profile</h2>
+<div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap"><span style="width: 72px; height: 72px; border-radius: 50%; background: #E5E5E5; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600">TA</span><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Change photo</button><span style="font-size: 13px; color: #6B6B6B">JPG or PNG, resized to 1,200 px</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nm" style="font-size: 14px; font-weight: 500">Name shown to learners</label><input id="nm" value="Tobi Adeyemi" style="height: 44px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="bio" style="font-size: 14px; font-weight: 500">Bio</label><textarea id="bio" rows="4" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px/1.5 Inter, sans-serif">Senior product designer in Lagos. I have run UI/UX bootcamps since 2023 and teach the way I work: research first, then design.</textarea><span style="font-size: 13px; color: #6B6B6B; align-self: flex-end">131 of 500</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="ig" style="font-size: 14px; font-weight: 500">Instagram</label><input id="ig" value="instagram.com/tobidesigns" style="height: 44px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="li" style="font-size: 14px; font-weight: 500">LinkedIn</label><input id="li" value="linkedin.com/in/tobiadeyemi" style="height: 44px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif"></div>
+</div>
+</section>
+<aside style="flex: 2 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; color: #525252">How it looks on your Kohort Pages</span>
+<div style="display: flex; gap: 12px; align-items: center; padding: 16px; border: 1px solid #E5E5E5; border-radius: 12px"><span style="width: 48px; height: 48px; border-radius: 50%; background: #E5E5E5; display: inline-flex; align-items: center; justify-content: center; font-weight: 600">TA</span><div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Tobi Adeyemi</strong><span style="font-size: 13px; color: #525252">Senior product designer in Lagos…</span></div></div>
+<a href="KohortPage.dc.html" style="font-size: 14px; font-weight: 600">Open a Kohort Page</a>
+</aside>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Account</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center"><div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #525252">Sign-in email</span><span style="font-size: 15px; font-weight: 600">tobi@example.com</span></div><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Change email</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #EDEDED"><span style="font-size: 15px">Sign out of Kohorts on this device</span><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Sign out</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #EDEDED"><div style="display: flex; flex-direction: column; gap: 2px; max-width: 560px"><span style="font-size: 15px; font-weight: 600">Delete account</span><span style="font-size: 14px; color: #525252">Finish or cancel your 2 active cohorts first. After that, your data is erased within 30 days.</span></div><button type="button" disabled style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #E5E5E5; color: #6B6B6B; font: 600 14px Inter, sans-serif">Delete account</button></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

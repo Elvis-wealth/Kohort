@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cohort: assignments</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1080px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="cohorts" hint-size="100%,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="CohortHeader" active="assignments" hint-size="100%,200px"></dc-import>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section style="flex: 3 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<sc-for list="{{ items }}" as="a" hint-placeholder-count="5">
+<article style="{{ a.row }}">
+<div style="flex: 2 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">{{ a.title }}</span><span style="font-size: 13px; color: #6B6B6B">{{ a.due }}</span></div>
+<div style="flex: 2 1 220px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #404040">{{ a.sub }} submitted · {{ a.rev }} reviewed · {{ a.late }} late</span><div style="display: flex; height: 6px; border-radius: 999px; background: #EDEDED; overflow: hidden"><div style="{{ a.revBar }}"></div><div style="{{ a.subBar }}"></div></div></div>
+<a href="Submissions.dc.html" style="height: 36px; padding: 0 14px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 8px; color: #0A0A0A; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">{{ a.action }}</a>
+</article>
+</sc-for>
+<p style="margin: 0; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">Black is reviewed, grey is submitted but waiting. Certificates need 70% of these 5 reviewed.</p>
+</section>
+
+<aside style="flex: 2 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Post an assignment</h2>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="t" style="font-size: 14px; font-weight: 500">Title</label><input id="t" value="Week 6: Usability test report" style="height: 44px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="i" style="font-size: 14px; font-weight: 500">Instructions</label><textarea id="i" rows="5" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 14px/1.5 Inter, sans-serif">Test your prototype with 3 people. Share what they struggled with and 3 changes you would make. Send a Figma link, a PDF or photos.</textarea></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 500">Attachments</span><button type="button" style="height: 44px; border: 1px dashed #737373; border-radius: 10px; background: #FAFAFA; font: 500 14px Inter, sans-serif; color: #262626">Add a file (up to 10 MB)</button></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="due" style="font-size: 14px; font-weight: 500">Due</label><input id="due" type="datetime-local" value="2026-12-11T23:59" style="height: 44px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif"></div>
+<button type="button" style="height: 44px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 15px Inter, sans-serif">Post to 85 learners</button>
+<span style="font-size: 13px; color: #6B6B6B">Each learner sees it on their cohort page and gets an email within 5 minutes.</span>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+const data = [
+  ['Week 5: User flows', 'Due Tue 8 Dec, 11:59 PM', 49, 31, 0, 'Review'],
+  ['Week 4: Wireframes', 'Due Tue 1 Dec, 11:59 PM', 72, 62, 9, 'Review'],
+  ['Week 3: Journey map', 'Due Tue 24 Nov, 11:59 PM', 76, 76, 6, 'View'],
+  ['Week 2: Personas', 'Due Tue 17 Nov, 11:59 PM', 79, 79, 4, 'View'],
+  ['Week 1: Research plan', 'Due Tue 10 Nov, 11:59 PM', 81, 81, 2, 'View']
+];
+const items = data.map(([title, due, sub, rev, late, action], i) => ({
+  title, due, sub: sub + ' of 85', rev, late, action,
+  row: 'display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 18px 20px;' + (i ? ' border-top: 1px solid #EDEDED' : ''),
+  revBar: 'width: ' + Math.round(rev / 85 * 100) + '%; background: #0A0A0A',
+  subBar: 'width: ' + Math.round((sub - rev) / 85 * 100) + '%; background: #A3A3A3'
+}));
+return { items };
+}
+}
+</script>
+</body>
+</html>

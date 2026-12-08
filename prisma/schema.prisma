@@ -28,6 +28,80 @@ model User {
   updatedAt DateTime @updatedAt
 
   sessions Session[]
+  cohorts  Cohort[]
+}
+
+enum CohortStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  PAUSED
+  CANCELLED
+}
+
+enum VideoTool {
+  GOOGLE_MEET
+  ZOOM
+  TEAMS
+}
+
+model Cohort {
+  id      String @id @default(cuid())
+  tutorId String
+  tutor   User   @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  /// F5: unique URL segment per tutor for kohorts.app/[tutor]/[cohort].
+  slug              String
+  title             String
+  description       String
+  curriculumOutline String
+
+  /// F4 / AGENTS 3.1: stored in whole kobo (never float naira).
+  priceKobo      Int
+  capacity       Int
+  paidSeatsCount Int @default(0)
+
+  /// F4 / AGENTS 3.1: stored in UTC; displayed in WAT (Africa/Lagos).
+  startsAt DateTime
+  endsAt   DateTime
+  status   CohortStatus @default(DRAFT)
+
+  /// F5 / F7 / F17: optional cover image key, community link, and default class link.
+  coverImageKey    String?
+  communityLink    String?
+  defaultClassLink String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classes ClassSession[]
+
+  @@unique([tutorId, slug])
+  @@index([tutorId, status])
+}
+
+model ClassSession {
+  id       String @id @default(cuid())
+  cohortId String
+  cohort   Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+
+  title           String
+  /// F15 / AGENTS 3.1: stored in UTC; displayed in WAT (Africa/Lagos).
+  startsAt        DateTime
+  durationMinutes Int
+  videoTool       VideoTool
+
+  /// F17: optional per-class override; falls back to Cohort.defaultClassLink.
+  meetingLink  String?
+  /// F19 / F20: Drive file ID (F19) or pasted recording link (F20).
+  driveFileId  String?
+  recordingUrl String?
+  cancelledAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cohortId, startsAt])
 }
 
 model SignInCode {

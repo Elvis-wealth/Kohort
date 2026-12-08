@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout errors: already enrolled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}body{margin:0} a{color:#0A0A0A}</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; min-height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-direction: column">
+<dc-import name="PhoneBar" menu="false" title="Enrol" back="KohortPage.dc.html" hint-size="390px,60px"></dc-import>
+<main style="padding: 24px 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ hasCtx }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #525252">{{ s.ctx }}</span></sc-if>
+<sc-if value="{{ hasTag }}" hint-placeholder-val="{{ true }}"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; border: 1px dashed #0A0A0A; font-size: 12px; font-weight: 600">{{ s.tag }}</span></sc-if>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700">{{ s.title }}</h1>
+<sc-if value="{{ hasBody }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #404040">{{ s.body }}</p></sc-if>
+<sc-if value="{{ hasField }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 500">{{ fl }}</span><div role="textbox" aria-invalid="true" aria-describedby="err" style="min-height: 48px; padding: 12px 14px; box-sizing: border-box; border: 2px solid #0A0A0A; border-radius: 10px; font-size: 16px; background: #FFFFFF">{{ fv }}</div><span id="err" role="alert" style="display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; font-weight: 600"><span aria-hidden="true" style="width: 18px; height: 18px; flex: none; border-radius: 50%; background: #0A0A0A; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">!</span>{{ fe }}</span></div></sc-if>
+<sc-if value="{{ hasFacts }}" hint-placeholder-val="{{ false }}"><ul style="margin: 0; padding: 14px 16px; border-radius: 12px; background: #F5F5F5; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="2"><li>{{ f }}</li></sc-for></ul></sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px"><a href="{{ s.p1h }}" style="height: 52px; padding: 0 20px; border-radius: 12px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ s.p1 }}</a>
+<sc-if value="{{ hasSecondary }}" hint-placeholder-val="{{ false }}"><a href="{{ s.p2h }}" style="height: 52px; padding: 0 20px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 12px; background: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ s.p2 }}</a></sc-if></div>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.5; color: #525252">{{ s.note }}</span></sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["missing consent", "email typo", "already enrolled", "seat hold expired"], "default": "already enrolled"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+renderVals() {
+const all = {"missing consent": {"ctx": "UI/UX Bootcamp, Cohort 5 · ₦150,000", "title": "Your details", "field": ["Agreement", "I am 18 or older and agree to the Terms (no refunds)", "Tick this box to continue. You must be 18 or older."], "primary": ["Pay ₦150,000", "#"]}, "email typo": {"ctx": "UI/UX Bootcamp, Cohort 5 · ₦150,000", "title": "Your details", "field": ["Email", "femi.o@gmial.com", "Did you mean femi.o@gmail.com? Your sign-in codes go to this address."], "primary": ["Use femi.o@gmail.com", "#"], "secondary": ["Keep what I typed", "#"]}, "already enrolled": {"tag": "Already in", "title": "You are already in this cohort", "body": "femi.o@example.com paid for UI/UX Bootcamp, Cohort 5 on 6 Dec. You will not be charged again.", "primary": ["Sign in to My Bootcamps", "SignIn.dc.html"]}, "seat hold expired": {"tag": "Hold ended", "title": "Your seat hold ran out", "body": "We held your seat for 15 minutes and payment did not finish. You were not charged. 37 seats are still left.", "primary": ["Start again", "Checkout.dc.html"]}};
+const s = all[this.props.state ?? 'missing consent'] ?? all['missing consent'];
+return { s: { ...s, p1: s.primary[0], p1h: s.primary[1], p2: s.secondary ? s.secondary[0] : '', p2h: s.secondary ? s.secondary[1] : '#' },
+  hasCtx: !!s.ctx, hasTag: !!s.tag, hasBody: !!s.body, hasField: !!s.field, hasFacts: !!s.facts, hasSecondary: !!s.secondary, hasNote: !!s.note,
+  fl: s.field ? s.field[0] : '', fv: s.field ? s.field[1] : '', fe: s.field ? s.field[2] : '', facts: s.facts || [] };
+}
+}
+</script>
+</body>
+</html>

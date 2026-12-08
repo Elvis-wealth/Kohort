@@ -10,7 +10,7 @@ Skip when: the task changes only server logic that another skill's checklist alr
 Build screens that match the design system and the PRD, and prove each Done when statement with a test.
 
 ## Before you start
-1. Find the screen in PRD 3.4 and the matching design in the PRD 4.3 design files.
+1. Find the screen in PRD 3.4, then its boards in `design/INDEX.md`. Load the design-to-code skill and follow it for layout, tokens and states.
 2. Read PRD 4.1 Accessibility and Responsiveness.
 3. Run accessibility scans with @axe-core/playwright (AGENTS 2.1). Any other test library: ask first (AGENTS Boundary 2).
 
@@ -37,6 +37,7 @@ Build screens that match the design system and the PRD, and prove each Done when
 
 ## Done checklist
 - [ ] Playwright passes at every PRD width for each screen touched.
+- [ ] Screenshots at 390 px and 1440 px compared with the board PNG; differences listed in the report.
 - [ ] Each screen test asserts no horizontal scroll, keyboard reach, input labels and zero axe violations.
 - [ ] No fixed waits in tests (search the diff for `waitForTimeout`).
 - [ ] Test data comes only from the factory functions.

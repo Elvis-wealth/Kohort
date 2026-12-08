@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recordings, all cohorts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}body{margin:0} a{color:#0A0A0A}</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; min-height: 844px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-direction: column">
+<dc-import name="PhoneBar" title="" back="" hint-size="390px,60px"></dc-import>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 24px; font-weight: 700">Recordings</h1><span style="font-size: 13px; color: #525252">From every cohort you are in, newest first.</span></div>
+<div role="tablist" style="display: flex; gap: 6px; overflow-x: auto">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+</div>
+<sc-for list="{{ items }}" as="r" hint-placeholder-count="6">
+<a href="ClassPage.dc.html" style="padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E5E5E5; text-decoration: none; display: flex; gap: 12px; align-items: center"><span style="width: 72px; height: 48px; flex: none; border-radius: 8px; background: #171717; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><strong style="font-size: 15px">{{ r.title }}</strong><span style="font-size: 12px; color: #525252">{{ r.cohort }}</span><span style="font-size: 12px; color: #525252">{{ r.meta }}</span></span><span style="{{ r.badge }}">{{ r.status }}</span></a>
+</sc-for>
+</div>
+<div style="margin-top: auto; position: sticky; bottom: 0"><dc-import name="PhoneTabBar" active="recordings" hint-size="390px,72px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":916}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { f: 'all' }; }
+renderVals() {
+const t = this.state.f;
+const on = 'height: 40px; padding: 0 14px; flex: none; border: 0; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer';
+const off = 'height: 40px; padding: 0 14px; flex: none; border: 1px solid #D4D4D4; border-radius: 999px; background: #FFFFFF; color: #171717; font: 600 14px Inter, sans-serif; cursor: pointer';
+const tabs = [['all','All'],['c4','UI/UX, Cohort 4'],['c3','UI/UX, Cohort 3']].map(([k, l]) => ({ label: l, sel: String(t === k), style: t === k ? on : off, go: () => this.setState({ f: k }) }));
+const b = { solid: 'padding: 3px 10px; flex: none; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 12px; font-weight: 600', grey: 'padding: 3px 10px; flex: none; border-radius: 999px; background: #E5E5E5; font-size: 12px; font-weight: 600', line: 'padding: 3px 10px; flex: none; border-radius: 999px; border: 1px solid #737373; font-size: 12px; font-weight: 600', dash: 'padding: 3px 10px; flex: none; border-radius: 999px; border: 1px dashed #737373; font-size: 12px; font-weight: 600' };
+const all = [
+  { k: 'c4', title: 'Week 3: Journey maps (part 2)', cohort: 'UI/UX Bootcamp, Cohort 4', meta: 'Thu 3 Dec · 1 h 32 min', status: 'New', badge: b.solid },
+  { k: 'c4', title: 'Week 3: Journey maps', cohort: 'UI/UX Bootcamp, Cohort 4', meta: 'Tue 1 Dec · 1 h 28 min · you missed this', status: 'Not watched', badge: b.dash },
+  { k: 'c4', title: 'Week 2: Personas (part 2)', cohort: 'UI/UX Bootcamp, Cohort 4', meta: 'Thu 26 Nov · 1 h 25 min', status: 'Watched', badge: b.grey },
+  { k: 'c4', title: 'Week 2: Personas', cohort: 'UI/UX Bootcamp, Cohort 4', meta: 'Tue 24 Nov · 1 h 30 min', status: 'Watched', badge: b.grey },
+  { k: 'c3', title: 'Week 6: Usability testing', cohort: 'UI/UX Bootcamp, Cohort 3', meta: 'Thu 8 Oct · 1 h 40 min', status: 'Watched', badge: b.grey },
+  { k: 'c3', title: 'Week 5: User flows', cohort: 'UI/UX Bootcamp, Cohort 3', meta: 'Tue 29 Sep · 1 h 35 min', status: 'Watched', badge: b.grey }
+];
+return { tabs, items: all.filter(r => t === 'all' || r.k === t) };
+}
+}
+</script>
+</body>
+</html>

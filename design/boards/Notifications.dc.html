@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; min-height: 916px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-direction: column">
+<dc-import name="PhoneBar" title="Notifications" back="MyBootcamps.dc.html" hint-size="390px,60px"></dc-import>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 22px; font-weight: 700">Notifications</h1><button type="button" style="height: 40px; padding: 0 10px; border: 0; background: none; font: 600 14px Inter, sans-serif">Mark all read</button></div>
+<sc-for list="{{ items }}" as="n" hint-placeholder-count="6">
+<a href="{{ n.href }}" style="{{ n.style }}"><span style="{{ n.dot }}" aria-hidden="true"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><strong style="{{ n.tstyle }}">{{ n.title }}</strong><span style="font-size: 13px; line-height: 1.4; color: #525252">{{ n.body }}</span><span style="font-size: 12px; color: #737373">{{ n.when }}</span></span></a>
+</sc-for>
+</div>
+<div style="margin-top: auto; position: sticky; bottom: 0"><dc-import name="PhoneTabBar" active="none" hint-size="390px,72px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":916}}'>
+class Component extends DCLogic {
+renderVals() {
+const raw = [
+  [true, 'Class starts in 1 hour', 'Week 4: Wireframes at 7 PM. Join opens at 6:45.', '6:00 PM', 'ClassPage.dc.html'],
+  [true, 'Your assignment was reviewed', 'Journey map for a bank app. Tobi left a comment.', '2:14 PM', 'AssignmentPage.dc.html'],
+  [false, 'New update from Tobi', 'Thursday class moves to 8 PM.', '4 Dec', 'CohortHome.dc.html'],
+  [false, 'Recording added', 'Week 3: Journey maps (part 2) is ready to watch.', '4 Dec', 'ClassPage.dc.html'],
+  [false, 'Assignment due tomorrow', 'Journey map for a bank app, due 2 Dec at 11:59 PM.', '1 Dec', 'AssignmentPage.dc.html'],
+  [false, 'Payment confirmed', 'You are in UI/UX Bootcamp, Cohort 4.', '6 Nov', 'MyBootcamps.dc.html']
+];
+const items = raw.map(([u, title, body, when, href]) => ({ title, body, when, href, tstyle: 'font-size: 15px; font-weight: ' + (u ? 700 : 500),
+  style: 'padding: 14px; border-radius: 12px; text-decoration: none; display: flex; gap: 12px; align-items: flex-start; ' + (u ? 'background: #FFFFFF; border: 1px solid #D4D4D4' : 'background: transparent; border: 1px solid transparent'),
+  dot: 'width: 8px; height: 8px; margin-top: 7px; flex: none; border-radius: 50%; ' + (u ? 'background: #0A0A0A' : 'background: transparent') }));
+return { items };
+}
+}
+</script>
+</body>
+</html>

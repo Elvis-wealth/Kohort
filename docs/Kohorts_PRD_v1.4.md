@@ -1,10 +1,20 @@
-# Kohorts PRD v1.3
+# Kohorts PRD v1.4
 
-24 Nov 2026 · Owner: Elvis Okolo, Product Owner and Builder
+6 Dec 2026 · Owner: Elvis Okolo, Product Owner and Builder
 
-Items marked **(v1.3)** changed in this version; **(v1.2)** and **(v1.1)** mark earlier changes. **[ASSUMPTION]** marks an inference to confirm. **[CHECK]** marks a fact about an outside service or law that must be confirmed before the matching feature is built. Both lists are in 5.1.
+Items marked **(v1.4)** changed in this version; **(v1.3)**, **(v1.2)** and **(v1.1)** mark earlier changes. **[ASSUMPTION]** marks an inference to confirm. **[CHECK]** marks a fact about an outside service or law that must be confirmed before the matching feature is built. Both lists are in 5.1.
 
 ---
+
+## Changelog v1.3 to v1.4
+
+1. Header: version v1.4, date 6 Dec 2026.
+2. 2.3, F2, F39, 4.1 Privacy, R12: tutor verification no longer collects an ID document or BVN (D13).
+3. 3.4: rewritten against the Kohorts UI canvas. Every screen now names its design board and route; new screens 37 to 44; navigation and layout rules added (D14 to D16).
+4. 4.2: Platform is an installable PWA from launch (D14).
+5. 4.3: Design files and Design system rows filled with the `design/` folder and the canvas link.
+6. 5.2: added E26 to E32 for unhappy paths drawn on the canvas.
+7. 5.3: added decisions D13 to D17 and open questions OQ11 and OQ12.
 
 ## Changelog v1.2 to v1.3
 
@@ -184,7 +194,7 @@ Friction points are marked **[FRICTION]**.
 **Journey A: Tobi sets up and publishes a cohort (v1.1)**
 
 1. Tobi signs up with his email and confirms a one-time code.
-2. He completes tutor verification: full name, phone, ID document and a Nigerian bank account for payouts. **[FRICTION: KYC drop-off; show progress and what is left.]**
+2. He completes tutor verification (v1.4): full name, phone, a link to his work and a Nigerian bank account for payouts. **[FRICTION: KYC drop-off; show progress and what is left.]**
 3. Kohorts admin decides within 2 working days. He gets an email.
 4. He creates a cohort: title, description, price, start and end dates, capacity, class schedule.
 5. He connects his Google account for recordings, pastes his Google Meet link as the cohort's default class link, and adds his WhatsApp community link.
@@ -293,7 +303,7 @@ Terms used below. **Attendance %** = classes attended ÷ classes held so far (ca
 | ID | Feature | Description | Priority | Done when |
 | --- | --- | --- | --- | --- |
 | F1 | Tutor sign-up | A tutor creates an account with email and a 6-digit one-time code. | Must have | A new tutor enters an email, receives a code within 60 seconds, enters it and lands on the verification screen. A wrong code 5 times locks sign-in for 15 minutes. |
-| F2 (v1.1) | Tutor verification and payout setup | The tutor submits full name, phone, ID document and Nigerian bank account; Kohorts creates a Flutterwave subaccount after admin approval. | Must have | A tutor submits all 4 items. Flutterwave returns the bank account name; it passes when the surname and at least one other name match the entered name, letter case ignored; otherwise the request is marked "Name mismatch" for admin. The request appears in the admin queue. On approval the tutor gets an email and can publish a Kohort Page. Before approval, the Publish button is disabled with the message "Awaiting verification". |
+| F2 (v1.4) | Tutor verification and payout setup | The tutor submits full name, phone, a link to their work (LinkedIn, Instagram, portfolio or past cohort page) and Nigerian bank account; no ID document or BVN (D13); Kohorts creates a Flutterwave subaccount after admin approval. | Must have | A tutor submits all 4 items. Flutterwave returns the bank account name; it passes when the surname and at least one other name match the entered name, letter case ignored; otherwise the request is marked "Name mismatch" for admin. The request appears in the admin queue. On approval the tutor gets an email and can publish a Kohort Page. Before approval, the Publish button is disabled with the message "Awaiting verification". |
 | F3 | Tutor profile | Photo, bio (max 500 characters) and social links shown on every Kohort Page. | Should have | A tutor saves a profile and the photo, bio and links appear on each of their Kohort Pages within 10 seconds of saving. |
 
 **B. Cohorts and Kohort Page**
@@ -377,7 +387,7 @@ Terms used below. **Attendance %** = classes attended ÷ classes held so far (ca
 | ID | Feature | Description | Priority | Done when |
 | --- | --- | --- | --- | --- |
 | F38 (v1.1) | AI writing helper | Drafts Kohort Page copy and announcements from the tutor's notes using Gemini; the tutor edits and clears flagged phrases before publishing. | Should have | A tutor enters notes of 20 or more words, taps Draft, and gets an editable draft within 15 seconds. Emails and phone numbers in the notes are removed before sending to Gemini. Any risky phrase or naira amount not in the notes shows a yellow warning on its sentence, and Publish stays disabled until the tutor clears each warning. Nothing is published until the tutor taps Publish. See 3.3. |
-| F39 (v1.1) | Admin tutor approval | Admin reviews verification requests and approves or rejects with a reason. | Must have | Admin sees each pending request with documents and the name-match result, approves or rejects with a reason within 2 working days of submission, and the tutor gets the result by email within 5 minutes. While pending, the tutor sees "Under review, decision by [date]". |
+| F39 (v1.4) | Admin tutor approval | Admin reviews verification requests and approves or rejects with a reason. | Must have | Admin sees each pending request with the work link and the name-match result, approves or rejects with a reason within 2 working days of submission, and the tutor gets the result by email within 5 minutes. While pending, the tutor sees "Under review, decision by [date]". |
 | F40 | Admin suspension | Admin suspends a tutor or a single cohort. | Must have | A suspended tutor's Kohort Pages show "Enrolment paused" and checkout is blocked within 60 seconds; enrolled learners keep access to existing recordings and materials. |
 | F41 (v1.1) | Admin payment overview | Admin sees all payments, fees, disputes and payouts across tutors. | Later | Admin filters payments by tutor, cohort, date and status, and platform fee totals match the Flutterwave settlement report for the same date range. |
 | F45 (v1.1, new) | Take-home calculator | A calculator on the landing page shows a tutor their take-home on Kohorts for a given price and class size. | Should have | A visitor enters a price and number of learners and sees, within 1 second, gross sales, the 6.5% Kohorts fee, VAT on that fee, and net take-home before Flutterwave processing fees, with a note that processing fees apply. |
@@ -428,77 +438,120 @@ v1 has one AI feature: the writing helper (F38), using Google Gemini.
 
 **Planned AI for later:** recording summaries (tutor approves before learners see them) and draft assignment feedback (tutor approves before learners see it). Both follow the global rules above.
 
-### 3.4 Screens and flows (v1.1)
+### 3.4 Screens and flows (v1.4)
+
+The Kohorts UI canvas is the visual spec for every screen (D15). Each row names its design board in `design/` and its route. A screen with two boards has a phone board (390 px wide) and a desktop board (1440 px wide). Boards with a Tweak, or a row of `Edge…` boards, show the other states of that screen; `design/INDEX.md` lists every board. If a board and a rule in this PRD disagree, the PRD wins: stop and ask.
+
+**Layout and navigation (v1.4)**
+
+| Area | Phone, under 1024 px | Desktop, 1024 px and up |
+| --- | --- | --- |
+| Public screens 1 to 8, 36 | Logo and Sign in at the top. No menu. | Same, wider layout |
+| Learner screens 9 to 15, 37 to 39 | Top bar (`PhoneBar`): logo on main tabs, back arrow and page title on inner screens, hamburger on the right with a dot when notifications are unread. Bottom tab bar (`PhoneTabBar`) on every signed-in learner screen: Bootcamps, Recordings, Assignments, Certificates, Settings. Hamburger opens the Menu (39). | Top bar (`LearnerTopBar`): logo, My Bootcamps, Certificates, Help, notifications bell, avatar to Settings. No bottom tabs. |
+| Tutor screens 16 to 31, 40 to 44 | Only the review queue is drawn for phone (`SubmissionsMobile`). Other tutor screens: see OQ11. | Sidebar (`Sidebar`): Dashboard; Teach: Cohorts, Classes, Submissions, Announcements, Certificates; People: Learners, Team; Money: Earnings, Integrations; Help; profile card to Tutor profile. Inside one cohort, the tabs in `CohortHeader`: Schedule, Learners, Attendance, Assignments, Review, Announcements. |
+| Admin screens 32 to 35 | Not drawn; desktop only | Black sidebar (`AdminSidebar`): Approvals, Tutors, Disputes, AI reports |
+
+Rules for every screen (v1.4):
+- Colour: only the neutral tokens in `design/TOKENS.md` until the brand design system replaces them. The F38 warning highlight shows as a grey highlight with bold text until then.
+- Status is always a word inside a badge, never colour alone. Badge styles: solid black (done or live), grey fill (in progress or neutral), outline (waiting), dashed outline (missing, late or a problem).
+- Errors: a 2 px black border on the field, a "!" icon and the message in bold text under it.
+- Copy: use the words on the board. Names, dates and amounts on boards are sample data; build them from real data.
 
 **Public**
 
-| # | Screen | Purpose | Access | Key actions | Leads to |
-| --- | --- | --- | --- | --- | --- |
-| 1 (v1.1) | Landing page | Explains Kohorts to tutors | Anyone | Sign up as tutor, use take-home calculator | Tutor sign-up |
-| 2 | Kohort Page | Sells one cohort | Anyone | Enrol | Checkout |
-| 3 | Checkout | Collects learner details, consent and payment | Anyone | Pay | Payment success or failed |
-| 4 | Payment success | Confirms enrolment | Paying learner | Go to My Bootcamps | My Bootcamps |
-| 5 | Payment failed or pending | Explains status and next step | Paying learner | Retry, check status | Checkout or Payment success |
-| 6 | Sign in | Email one-time code login | Any user | Request code, enter code | Role dashboard |
-| 7 | Certificate verification | Confirms a certificate | Anyone | Open Kohorts landing page | Landing page |
-| 8 | Terms and privacy | Policy text | Anyone | None | None |
-| 36 (v1.1) | Help page | Help articles and help email | Anyone | Open article, email help | None |
+| # | Screen | Board | Route | Purpose | Access | Key actions | Leads to |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Landing page | `Landing` | `/` | Explains Kohorts to tutors, take-home calculator (F45) | Anyone | Start as a tutor, see a sample Kohort Page | Tutor sign-up |
+| 2 | Kohort Page | `KohortPage`, `KohortPageDesktop` | `/[tutor]/[cohort]` | Sells one cohort | Anyone | Enrol | Checkout |
+| 3 | Checkout | `Checkout`, `CheckoutDesktop` | `/[tutor]/[cohort]/checkout` | Learner details, consent (F42), payment | Anyone | Pay | Payment result |
+| 4, 5 | Payment result | `PaymentResult`, `PaymentResultDesktop` (Tweak: success, pending, failed) | `/pay/[reference]` | Success signs the learner in; pending explains the 2-hour hold; failed offers retry | Paying learner | Go to My Bootcamps, Check status, Try again | My Bootcamps or Checkout |
+| 6 | Sign in | `SignIn` | `/signin` | Email, then a 6-digit code in 6 boxes | Any user | Request code, enter code | Role home |
+| 7 | Certificate verification | `CertificateVerify` (Tweak: found, not found) | `/verify/[id]` | Confirms a certificate | Anyone | Run your cohort on Kohorts | Landing page |
+| 8 | Terms and privacy | `Terms` | `/terms` | Policy text (placeholder until C10 and C11) | Anyone | None | None |
+| 36 | Help | `Help` | `/help` | The 6 F47 articles and the help email | Anyone | Open article, email help | None |
 
 **Learner**
 
-| # | Screen | Purpose | Access | Key actions | Leads to |
-| --- | --- | --- | --- | --- | --- |
-| 9 | My Bootcamps | All enrolled cohorts | Learner | Open cohort | Cohort home |
-| 10 | Cohort home | Schedule, announcements, community link, progress | Enrolled learner | Join class, open assignment, open recording | Class page, Assignment page |
-| 11 | Class page | One class: join, check in, recording | Enrolled learner | Join, Check in, Watch | External meeting, Recording |
-| 12 | Assignment page | Instructions, submission, review status | Enrolled learner | Submit, edit | Cohort home |
-| 13 | Certificates | Earned certificates | Learner | Download, copy verify link | Certificate verification |
-| 14 | Notifications | In-app alerts | Any signed-in user | Open alert | Linked screen |
-| 15 | Account settings | Profile, email reminders, delete account | Any signed-in user | Save, delete | Sign in (after deletion) |
+| # | Screen | Board | Route | Purpose | Access | Key actions | Leads to |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | My Bootcamps | `MyBootcamps`, `MyBootcampsDesktop` | `/learn` | Next class with Join class, next assignment due, current cohorts with progress and the community link, past cohorts | Learner | Join class, join community, open cohort | Cohort home, Class page |
+| 10 | Cohort home | `CohortHome`, `CohortHomeDesktop` | `/learn/[cohortId]` | Tabs: Classes, Recordings, Assignments, Updates, Progress. Join class and Community buttons under the title. Desktop shows Progress, Class and community, and Your tutor in a side column. | Enrolled learner | Join class, join community, open class, recording or assignment | Class page, Assignment page |
+| 11 | Class page | `ClassPage`, `ClassPageDesktop` (Tweak: join open, before join, past) | `/learn/[cohortId]/classes/[classId]` | Join (F18), Check in (F24), Link not working (E10), recording player (F19, F20) | Enrolled learner | Join, Check in, Report link, Watch | External meeting |
+| 12 | Assignment page | `AssignmentPage`, `AssignmentPageDesktop` (Tweak: submit, reviewed) | `/learn/[cohortId]/assignments/[assignmentId]` | Instructions, submission (F26), tutor comment | Enrolled learner | Submit, edit until reviewed | Assignments |
+| 13 | Certificates | `LearnerCertificates`, `LearnerCertificatesDesktop` | `/learn/certificates` | Earned certificates and progress on current cohorts | Learner | Download PDF, share link, add to LinkedIn | Certificate verification |
+| 14 | Notifications | `Notifications`, `NotificationsDesktop` | `/notifications` | In-app alerts, unread in bold | Any signed-in user | Open alert, mark all read | Linked screen |
+| 15 | Account settings | `AccountSettings`, `AccountSettingsDesktop` | `/settings` | Name, phone, email (read only), class reminder switch, delete account | Any signed-in user | Save, delete | Sign in (after deletion) |
+| 37 (v1.4) | Recordings, all cohorts | `LearnerRecordings` | `/learn/recordings` | Every recording across cohorts with a cohort filter and New, Not watched, Watched or Waiting status | Learner | Filter, play | Class page |
+| 38 (v1.4) | Assignments, all cohorts | `LearnerAssignments` | `/learn/assignments` | Every assignment across cohorts, filters To do, Submitted, Reviewed | Learner | Filter, open | Assignment page |
+| 39 (v1.4) | Menu | `PhoneMenu` | Overlay on any learner screen | Signed in as (name, email), Notifications with unread count, Contact us, Help, Sign out | Learner | Open item, close | Linked screen |
 
 **Tutor**
 
-| # | Screen | Purpose | Access | Key actions | Leads to |
-| --- | --- | --- | --- | --- | --- |
-| 16 | Tutor sign-up | Create tutor account | Anyone | Enter email and code | Verification |
-| 17 | Verification | KYC and payout account | Tutor | Submit documents | Tutor dashboard |
-| 18 | Tutor dashboard | All cohorts, alerts, next classes | Tutor | Create cohort, open cohort | Cohort editor, Cohort admin |
-| 19 | Cohort editor | Create and edit cohort, AI draft, publish | Tutor | Save, Draft with AI, Publish | Kohort Page preview |
-| 20 (v1.1) | Cohort admin | Learners list, schedule, settings, close enrolment, cancel cohort | Tutor | Add class, close enrolment, cancel cohort | Class editor, Learners |
-| 21 | Class editor | Class details, link, recording, check-in form | Tutor, TA (check-in only) | Save, Pick recording | Cohort admin |
-| 22 | Learners | Enrolled learners with progress | Tutor, TA | Open learner | Learner detail |
-| 23 (v1.1) | Learner detail | One learner's attendance, submissions, contact and payment status | Tutor (all fields); TA (name, email, attendance, submissions only) | Edit attendance | Learners |
-| 24 | Attendance register | Per-class Present and Absent list | Tutor, TA | Edit status | Cohort admin |
-| 25 | Assignments manager | Create and list assignments | Tutor | Post assignment | Review queue |
-| 26 | Review queue | Submissions to review | Tutor, TA | Comment, mark reviewed, bulk mark reviewed | Next submission |
-| 27 | Announcements | Post and list announcements | Tutor, TA | Draft with AI, Post | Cohort admin |
-| 28 | Earnings | Payments and payouts | Tutor | Filter, export CSV | None |
-| 29 | Team | Invite and remove TAs | Tutor | Invite, remove | None |
-| 30 (v1.1) | Integrations | Connect Google for recordings; set default class link and community link | Tutor | Connect, disconnect, save links | Tutor dashboard |
-| 31 | Tutor profile | Photo, bio, links | Tutor | Save | Tutor dashboard |
+| # | Screen | Board | Route | Purpose | Access | Key actions | Leads to |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 | Tutor sign-up | `TutorSignup` | `/tutor/signup` | Name, email, what they teach, Terms consent (F42) | Anyone | Create account | Email code |
+| 16a (v1.4) | Email code | `VerifyEmail` | `/tutor/signup/code` | Step 1 of 4: 6-digit code in 6 boxes; Send a new code; Use a different email | New tutor | Confirm email | Your details |
+| 17 (v1.4) | Verification | `Verification` (step 2), `VerifyPayout` (step 3, Tweak: name match, name mismatch), `VerifyReview` (step 4, Tweak: under review, approved) | `/tutor/verify/details`, `/tutor/verify/payout`, `/tutor/verify/status` | Step bar 1 to 4. Details: name as on bank account, phone, work link. Payout: bank, account number, F2 name check, take-home example. Review: what is done and the decision date | Tutor | Continue, submit, start building | Tutor dashboard |
+| 18 | Tutor dashboard | `Overview` | `/tutor` | Alerts (F46 backlog, F21 recordings, E4 over capacity, F11 disputes), next classes, cohorts | Tutor, TA | Open alert, open cohort, create cohort | Cohort screens |
+| 19 | Cohort editor | `CohortEditor` | `/tutor/cohorts/new`, `/tutor/cohorts/[id]/edit` | All F4 fields, default class link (F17), community link (F7), AI writing helper (F38), what blocks Publish | Tutor | Save draft, Draft with AI, Publish | Kohort Page |
+| 20 (v1.4) | Cohort admin | `CohortHeader` tabs over screens 20 to 27 | `/tutor/cohorts/[id]/…` | Cohort title, status, Edit cohort, Add class, Cancel cohort, tab bar | Tutor; TA sees tabs within F36 | Switch tab, edit, add class, cancel | Tab screens |
+| 20a | Schedule and recordings | `CohortSchedule` | `/tutor/cohorts/[id]/schedule` | Classes with recording status (Attached, Link pasted, Missing, Unavailable, Upcoming); attach panel (Google connected, pick from Drive, confirm sharing) | Tutor, TA | Attach recording, paste link | Class editor |
+| 21 | Class editor | `ClassEditor` | `/tutor/cohorts/[id]/classes/[classId]` | Date, time, duration, class link override, Form check-in link (F24), recording | Tutor; TA check-in link only | Save, pick recording | Schedule |
+| 22 | Learners, one cohort | `CohortDetail` | `/tutor/cohorts/[id]/learners` | Roster with certificate status (On track, Near threshold, Below 70%) | Tutor, TA | Open learner | Learner detail |
+| 23 | Learner detail | `LearnerDetail` | `/tutor/learners/[learnerId]` | One learner across cohorts: submissions with comments, attendance by class, payment | Tutor all fields; TA per F36 | Switch cohort, edit attendance | Learners |
+| 24 | Attendance register | `CohortAttendance` | `/tutor/cohorts/[id]/attendance` | Present and Absent per class, change log (F23) | Tutor, TA | Switch status | Schedule |
+| 25 | Assignments manager | `CohortAssignments` | `/tutor/cohorts/[id]/assignments` | Assignments with submitted, reviewed and late counts | Tutor | Post assignment, open review | Review queue |
+| 26 | Review queue | `Submissions` (desktop side panel), `SubmissionsMobile` (phone full-screen sheet) | `/tutor/submissions` | One queue across cohorts, filter by cohort, comment, mark reviewed, bulk up to 50 (F27) | Tutor, TA | Mark reviewed, next, skip | Next submission |
+| 27 | Announcements | `CohortAnnouncements` | `/tutor/cohorts/[id]/announcements` | Post and list (F29), Draft with AI (F38) | Tutor, TA | Post | Cohort home for learners |
+| 28 | Earnings | `Earnings` | `/tutor/earnings` | Payment record; tutor share labelled "In your bank"; not a wallet | Tutor | Filter, export CSV | None |
+| 29 | Team | `Team` | `/tutor/team` | Invite and remove TAs (F35, F37) | Tutor | Invite, remove | None |
+| 30 | Integrations | `Integrations` | `/tutor/integrations` | Google connection for recordings; default links | Tutor | Connect, disconnect | None |
+| 31 | Tutor profile | `TutorProfile` | `/tutor/profile` | Photo, bio, links (F3), bank account, account deletion (E22) | Tutor | Save, delete | None |
+| 40 (v1.4) | Cohorts, all | `Cohorts` | `/tutor/cohorts` | Every cohort with status filter (Draft, Enrolment open, Enrolment closed, Paused, Cancelled, Ended) | Tutor | Filter, open, create | Cohort screens |
+| 41 (v1.4) | Classes this week | `Classes` | `/tutor/classes` | Classes across cohorts for the week | Tutor, TA | Open class | Class editor |
+| 42 (v1.4) | Learners, all cohorts | `Learners` | `/tutor/learners` | Enrolled now and past learners; phone column for the tutor only | Tutor; TA per F36 | Search, open learner | Learner detail |
+| 43 (v1.4) | Certificates, all cohorts | `TutorCertificates` | `/tutor/certificates` | Who qualified, who is near, who fell short | Tutor | Open learner | Learner detail |
+| 44 (v1.4) | Cancel cohort | `CancelCohort` | Dialog on screen 20 | F44 refund per learner, total, Kohorts fee share, tutor share | Tutor | Confirm cancel | Cohorts |
 
-**TA (v1.2):** TAs use screens 14, 15, 21 to 24, 26 and 27, within the limits in F36.
+**TA (v1.2):** TAs use screens 14, 15, 18, 20a to 24, 26, 27 and 41, within the limits in F36. A blocked page shows the "No access" state (`EdgeSystemNoAccess`).
 
 **Admin**
 
-| # | Screen | Purpose | Access | Key actions | Leads to |
-| --- | --- | --- | --- | --- | --- |
-| 32 | Admin approvals | Pending tutor verifications | Admin | Approve, reject | Tutor record |
-| 33 | Tutor record | One tutor's details, cohorts, status | Admin | Suspend, reinstate | Admin approvals |
-| 34 (v1.1) | Disputes and refunds | Disputed payments, chargeback history, cancellation refunds | Admin | Export evidence, view refund status | None |
-| 35 | AI reports | Reported AI drafts | Admin | Review, close | None |
+| # | Screen | Board | Route | Purpose | Access | Key actions | Leads to |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | Admin approvals | `AdminApprovals` | `/admin/approvals` | Pending tutors with work link and name check; decide within 2 working days (F39) | Admin | Approve, ask for info, reject | Tutor record |
+| 33 | Tutor record | `TutorRecord` | `/admin/tutors/[id]` | Cohorts, flags, fees, payout details, admin log | Admin | Suspend, reinstate | Admin approvals |
+| 34 | Disputes and refunds | `AdminDisputes` | `/admin/disputes` | Disputes with 72-hour deadline and evidence pack (F11) | Admin | Download evidence | Tutor record |
+| 35 | AI reports | `AIReports` | `/admin/ai-reports` | Drafts reported with "Report this draft" (3.3); review within 5 working days | Admin | Add phrase to list, close report | Tutor record |
 
-**Core flows**
+**Unhappy-path boards (v1.4)**
 
-1. **Tutor onboarding:** Landing page > Tutor sign-up > Verification > (admin decides within 2 working days) > Tutor dashboard
-2. **Publish a cohort:** Tutor dashboard > Cohort editor > Draft with AI > Clear warnings > Kohort Page preview > Publish
-3. **Learner enrolment:** Kohort Page > Checkout > Flutterwave > Payment success (signed in) > My Bootcamps
-4. **Attend a class:** My Bootcamps > Cohort home > Class page > Join > External meeting
-5. **Recording (v1.1):** Class editor > Pick recording (Google Picker) > Confirm link sharing > Class page shows recording
-6. **Submit and review:** Assignment page > Submit > Review queue > Mark reviewed > Learner sees status
-7. **Certificate:** Backlog alerts at 7 and 2 days > Cohort end date > Threshold check > Email > Certificates > Download
+Each `Edge…` board is one state of a screen above. Build each as a state of that screen, not as its own page, except the system states, which are shared pages.
+
+| Board prefix | State of | Covers |
+| --- | --- | --- |
+| `EdgeKohortPage…` | 2 | Enrolment closed, full right now (E3), paused (F40), cancelled (E21), link not found |
+| `EdgeCheckout…` | 3 | Consent missing (F42), email typo (E26), already enrolled (E6), seat hold expired |
+| `EdgeSignIn…` | 6 | Wrong code, code expired, locked after 5 tries (F1), no account (E27), code not arriving |
+| `EdgeClass…` | 11 | No class link (E28), cancelled (E8), moved (E9), join closed, recording not ready, recording unavailable (E24), large video (E20) |
+| `EdgeAssignment…` | 12 | File too big, wrong type, too many files (F26), upload failed (E19), past due (late), reviewed so locked |
+| `EdgeLearnerCohort…` | 10 | Tutor cancelled (F44), certificate not earned (E12, F32), paused by Kohorts (E17) |
+| `EdgeTutorMoney…` | 17, 28 | Verification rejected (F39), payout rejected by bank (E29), chargeback deducted (F11), refunds owed with no payouts (F11, F44) |
+| `EdgeTutorTeaching…` | 18 to 26 | Google disconnected (E11), Drive sharing off (F19), Publish off (F2, F38), over capacity (E4), bulk review over 50 (F27), no learners 2 days before start (E30) |
+| `EdgeSystem…` | All screens | Page not found, offline (E31), server error (E32), signed out after 30 days (F12), no access (F14, F36), account deleted (F43) |
+
+**Core flows (v1.4)**
+
+1. **Tutor onboarding:** Landing page > Tutor sign-up > Email code > Your details > Payout account > Review (admin decides within 2 working days) > Tutor dashboard
+2. **Publish a cohort:** Tutor dashboard > Cohort editor > Draft with AI > Clear warnings > Publish (on only after approval) > Kohort Page
+3. **Learner enrolment:** Kohort Page > Checkout > Flutterwave > Payment result, success (signed in) > My Bootcamps
+4. **Attend a class:** My Bootcamps > Join class (from the next-class card) or Cohort home > Class page > Join > External meeting
+5. **Recording:** Schedule > Attach recording > Pick from Drive (Google Picker) > Confirm sharing > Class page and Recordings show it
+6. **Submit and review:** Assignment page > Submit > Review queue (side panel on desktop, sheet on phone) > Mark reviewed, next > Learner sees Reviewed and the comment
+7. **Certificate:** Backlog alerts at 7 and 2 days > Cohort end date > 70/70 check > Email > Certificates > Download or share > Certificate verification
 8. **TA setup:** Team > Invite TA > TA signs in > Review queue
-9. **Cohort cancellation (v1.1):** Cohort admin > Cancel cohort > Refund summary > Confirm > Learner emails > Disputes and refunds (admin)
+9. **Cohort cancellation:** Cohort admin > Cancel cohort > Refund summary > Confirm > Learner emails > Disputes and refunds (admin)
+10. **Community (v1.4):** Cohort editor community link > My Bootcamps and Cohort home "Join the WhatsApp community" button, shown only to enrolled learners (F7)
 
 ---
 
@@ -510,7 +563,7 @@ v1 has one AI feature: the writing helper (F38), using Google Gemini.
 | --- | --- |
 | Speed (v1.1) | Kohort Page and Checkout reach Largest Contentful Paint in 2.5 seconds or less on a mid-range Android phone over 4G (tested with Lighthouse mobile throttling). Every other screen loads in 3 seconds or less. Any button action shows a response within 1 second. Kohort Page ships 200 KB or less of compressed JavaScript, and its first load is 1 MB or less in total, images included. Uploaded images are resized to 1,200 px wide or less. |
 | Security (v1.1) | Sign-in by 6-digit email code that expires in 10 minutes; 5 wrong tries lock sign-in for 15 minutes. Sessions expire after 30 days of inactivity. 4 roles (admin, tutor, TA, learner), checked on the server for every request. HTTPS only, TLS 1.2 or higher. Card and bank details are entered on Flutterwave's hosted checkout and never touch Kohorts servers. Every Flutterwave webhook is signature-checked and re-verified by API before access is granted. Uploaded files are checked by file type and size on the server and served through links that expire in 15 minutes. Admin accounts require an authenticator-app second factor. Emails are sent from a Kohorts domain with SPF, DKIM and DMARC set, and the sign-in code email lands in the Gmail inbox, not spam, in 9 of 10 test sends. |
-| Privacy (v1.2) | Collected: learner name, email, phone, submissions, attendance, login times; tutor name, phone, email, ID document, bank account. Learners' data is visible to their tutor; TA access follows F36. Tutor ID images are deleted 30 days after the admin decision; Kohorts keeps the decision, date and admin name. Learner data is deleted 2 years after cohort end [ASSUMPTION]; payment records are kept 6 years for tax with personal fields removed on account deletion [ASSUMPTION]. Aligned with the Nigeria Data Protection Act 2023: consent captured with policy version, privacy policy published, deletion within 30 days of request, breach notice to the Nigeria Data Protection Commission within 72 hours [CHECK C10]. |
+| Privacy (v1.4) | Collected: learner name, email, phone, submissions, attendance, login times; tutor name, phone, email, work link, bank account. Learners' data is visible to their tutor; TA access follows F36. Kohorts keeps each approval decision, its date and the admin name (v1.4). Learner data is deleted 2 years after cohort end [ASSUMPTION]; payment records are kept 6 years for tax with personal fields removed on account deletion [ASSUMPTION]. Aligned with the Nigeria Data Protection Act 2023: consent captured with policy version, privacy policy published, deletion within 30 days of request, breach notice to the Nigeria Data Protection Commission within 72 hours [CHECK C10]. |
 | Cost limits (v1.1) | Total monthly spend on hosting, database, email, storage, monitoring and AI: $50 from launch up to 50 active cohorts, and $150 at 200 active cohorts [ASSUMPTION for 200]. The $50 includes paid hosting and paid email plans [CHECK C7, C8]. AI spend capped at $10 per month in v1, with a hard stop that shows tutors "Draft unavailable" when the cap is reached. Flutterwave fees are paid from transactions and sit outside these limits. |
 | Accessibility | Target WCAG 2.1 AA. Checks: (1) text contrast 4.5:1 or higher; (2) tap targets 44 × 44 px or larger; (3) every form field has a visible label and a text error message; (4) every screen works with keyboard only, with a visible focus ring; (5) every image has alt text, and status is never shown by colour alone. |
 | Responsiveness | Layouts tested at 360, 768, 1024 and 1440 px widths with no horizontal scroll. Learner screens are designed at 360 px first. Browsers tested: latest 2 versions of Chrome, Safari, Firefox, Edge, Samsung Internet, and the latest Opera Mini in its full-rendering mode. |
@@ -520,7 +573,7 @@ v1 has one AI feature: the writing helper (F38), using Google Gemini.
 
 | Layer | Choice | Why | Alternative considered |
 | --- | --- | --- | --- |
-| Platform | Responsive web app; installable as a PWA in v1.1 | Learners arrive from social links on phones; no app store step | Native Android app |
+| Platform (v1.4) | Responsive web app, installable as a PWA from launch: web app manifest, home-screen install, standalone display, and a service worker that serves the app shell and the offline screen (D14) | Learners arrive from social links on phones; no app store step | Native Android app |
 | Frontend and backend | Next.js with TypeScript | Same stack as Kujera, so patterns carry over; one codebase for pages and server logic | Laravel |
 | Database | PostgreSQL | Same as Kujera; handles relational cohort, payment and attendance records | MySQL |
 | Data access | Prisma | Same as Kujera; type-safe queries suit agent-written code | Drizzle |
@@ -552,7 +605,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | File | Purpose | Link |
 | --- | --- | --- |
 | Brand guide | Logo, colours, type, tone | [add link] |
-| Design files (Figma) | Screens 1 to 36 | [add link] |
+| Design files (v1.4) | Every screen and state as a board; `design/INDEX.md` maps board to screen, route and build phase | Canvas: https://claude.ai/artifact/3aXk5n9x2j1H7LcAfNfnFu · repo: `design/` |
 | Reference screenshot: My Bootcamps | Learner dashboard model | [add link] |
 | Pricing sheet | Platform fee, VAT, Flutterwave fees, tutor take-home examples | [add link] |
 | Competitor notes | Selar, Nestuge, Skool, Udemy, Google Classroom | [add link] |
@@ -561,7 +614,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | Kujera repository | Stack patterns to reuse | [add link] |
 | Audit report v1.0 | Debate, fix log and verdict behind v1.1 | docs/Kohorts_PRD_v1.0_Audit.md (v1.2) |
 | Agent rules (v1.2) | How the coding agent builds Kohorts | AGENTS.md (repo root) |
-| Design system (v1.2) | Components and tokens for every screen | [add link] |
+| Design system (v1.4) | Neutral tokens used until the brand design system is ready | `design/TOKENS.md` |
 
 ---
 
@@ -584,7 +637,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | R9 | Learners share accounts or recording links with non-payers | Medium | Medium | Recordings visible only inside Kohorts; flag accounts signed in from 3 or more devices in 24 hours; tutor can remove a learner | Elvis |
 | R10 | Drive recordings set to "anyone with the link" leak if a learner copies the link | Medium | Medium | Tutor confirms sharing (F19); accept for v1; move to per-learner sharing or hosted video in v2 | Elvis |
 | R11 | Join clicks overstate attendance (learner taps Join and leaves) | High | Medium | Tutor and TA edit (F23); Google Form check-in (F24); native check-in in v2 | Tutor |
-| R12 | Personal data breach (ID documents, phone numbers) | Low | High | Role checks on every request; ID files in private storage with 15-minute links and deleted 30 days after decision; 72-hour breach process | Elvis |
+| R12 (v1.4) | Personal data breach (phone numbers, bank details) | Low | High | Role checks on every request; bank details shown masked; 72-hour breach process | Elvis |
 | R13 | Solo builder runs out of time | High | High | Build Must-have features first; Should-haves only in week 7; weekly scope review against 5.4 | Elvis |
 | R14 | Free email tier caps at 100 emails per day [ASSUMPTION], below one announcement to a 100-learner cohort plus reminders | High | Medium | Start on Resend's paid tier at launch; keep it inside the $50 ceiling | Elvis |
 | R15 (v1.1) | Selar or Nestuge adds attendance and certificates | Medium | High | Ship certificate verification (F31) at launch; build the weekly progress data incumbents lack; own the tutor relationship through hands-on onboarding | Elvis |
@@ -658,6 +711,13 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | E23 (v1.1) | Consent | Tutor reports a learner is under 18 | Admin contacts the learner; if confirmed, access removed and a full refund issued as a cancellation for that learner | Learner: email explaining the 18+ rule and the refund |
 | E24 (v1.1) | Recordings | Tutor deletes or moves the recording file in Drive | Class page detects the file is missing on next load; tutor alerted | Learner: "Recording unavailable. Your tutor has been told." Tutor: email to re-attach |
 | E25 (v1.3) | Certificates | Cohort ends with zero classes held | Attendance threshold treated as not met; the certificate run skips the cohort and alerts admin | Before class 1, the progress card shows "Attendance starts after your first class on [date]." |
+| E26 (v1.4) | Checkout | Learner types a common email domain wrong (for example gmial.com) | Suggest the likely address; never change it without a tap | "Did you mean femi.o@gmail.com?" with Use it and Keep what I typed |
+| E27 (v1.4) | Accounts | Someone requests a sign-in code for an email with no account | No code sent | "No Kohorts account uses this email. Learners get an account when they pay." |
+| E28 (v1.4) | Classes | No default link and no class link at class time | Tutor and TAs alerted; nobody is marked absent for that class until a link exists | "The tutor has not added a class link yet" |
+| E29 (v1.4) | Payments | Tutor's bank rejects a Flutterwave payout | Flutterwave retries after the tutor updates the account; Earnings shows the failed payout | Tutor: "Flutterwave could not send [amount] to your bank" with the bank's reason |
+| E30 (v1.4) [ASSUMPTION] | Cohort | Cohort starts in 2 days with zero paid learners | Tutor alerted once by email and in-app | "Cohort starts in 2 days with no learners" with Move dates and Cancel cohort |
+| E31 (v1.4) | Connectivity | Learner opens Kohorts with no connection | The PWA service worker shows the offline screen; text drafts stay on the device (E19) | "You are offline" with Try again |
+| E32 (v1.4) | System | Server error | Error logged to Sentry with a reference | "Something went wrong on our side" with the reference and Try again |
 
 ### 5.3 Decisions and open questions (v1.1)
 
@@ -677,6 +737,11 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | D10 (v1.3) | Background jobs run from a jobs table in PostgreSQL through Vercel Cron every 5 minutes [CHECK C14] | 24 Nov 2026 |
 | D11 (v1.3) | Zero classes held at cohort end: attendance not met; admin alerted (E25) | 24 Nov 2026 |
 | D12 (v1.3) | Libraries: @react-pdf/renderer (certificates), sharp (images), @axe-core/playwright (accessibility tests) | 24 Nov 2026 |
+| D13 (v1.4) | Tutor verification collects name, phone, a work link and a bank account; no ID document or BVN. Trust comes from the Flutterwave account-name check (F2) and admin review (F39) | 6 Dec 2026 |
+| D14 (v1.4) | Kohorts is an installable PWA from launch. Learners on phones get an app layout: top bar with hamburger menu and a bottom tab bar (Bootcamps, Recordings, Assignments, Certificates, Settings) | 6 Dec 2026 |
+| D15 (v1.4) | The Kohorts UI canvas and its export in `design/` are the visual spec; neutral tokens until the brand design system is ready | 6 Dec 2026 |
+| D16 (v1.4) | Tutors get cross-cohort pages (Cohorts, Classes, Learners, Certificates) and a phone review sheet (screens 26, 40 to 43) | 6 Dec 2026 |
+| D17 (v1.4) | Kohorts sets no expiry on recordings; a recording plays while the file stays in the tutor's Drive (E24 covers removal) | 6 Dec 2026 |
 
 **Open questions**
 
@@ -686,6 +751,8 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | OQ3 | What retention periods apply to learner and payment data? | NDPA compliance and storage cost | Per A2 and A3; shorter after legal review | Elvis with legal counsel | Before launch |
 | OQ9 (v1.1) | Do we add phone-number login in v2 for learners who miss emails? | Email codes can be delayed for learners on weak networks | Add SMS code in v2; add WhatsApp code in v2; keep email only | Elvis | After 90 days of launch data |
 | OQ10 (v1.1) | What happens to an F44 refund if Flutterwave cannot reverse a split payment (C6 fails)? | F44 cannot work as written | Kohorts pays learners by bank transfer and invoices the tutor; tutor refunds directly with proof uploaded | Elvis | Build week 1 |
+| OQ11 (v1.4) | How do tutor screens other than the review queue look under 1024 px? | Tutors may check alerts and attendance on a phone; only screen 26 is drawn for phone | Sidebar becomes a drawer opened from a top bar; tutor screens stay desktop-only with a "best on a laptop" note | Elvis | Before build week 4 |
+| OQ12 (v1.4) | Do learners on desktop get Recordings and Assignments pages (37, 38)? | Only phone boards exist; desktop reaches them through Cohort home tabs | Add them to the desktop top bar; keep desktop as drawn | Elvis | Before build week 4 |
 
 ### 5.4 Build timeline (v1.1, new)
 
@@ -705,7 +772,11 @@ Build runs 8 weeks from 1 Dec 2026, with launch on 26 Jan 2027 [ASSUMPTION A15].
 
 ---
 
-## Reliability check (v1.3)
+## Reliability check (v1.4)
+
+v1.4 cross-check: approval time (2 working days), join window (15 minutes before start to class end), file types (images, PDF, Word, Excel), editing (until reviewed), late work (accepted and labelled Late) and help replies (1 working day) match between this PRD and every board in `design/`.
+
+### Earlier check (v1.3)
 
 Re-run after the v1.3 decisions. All 47 features pass both checks, and 0 banned vague words remain.
 

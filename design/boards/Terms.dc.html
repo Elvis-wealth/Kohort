@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terms and privacy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1200px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #171717">
+<header style="max-width: 1200px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 12px"><a href="Landing.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0A0A0A"><span style="width: 30px; height: 30px; border-radius: 8px; background: #0A0A0A; color: #FFFFFF; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">K</span><span style="font-size: 20px; font-weight: 700">Kohorts</span></a><a href="Help.dc.html" style="font-size: 15px">Help</a></header>
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<nav aria-label="On this page" style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 24px">
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="6"><a href="#" style="padding: 10px 12px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #404040">{{ s.title }}</a></sc-for>
+</nav>
+<article style="flex: 999 1 480px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 40px; font-weight: 700">Terms and privacy</h1><span style="font-size: 14px; color: #525252">Last updated 1 Dec 2026 · Version 1.0</span></div>
+<p style="margin: 0; padding: 14px 16px; border: 1px dashed #A3A3A3; border-radius: 12px; font-size: 14px; color: #404040">Placeholder. Final legal text comes from a Nigerian lawyer before launch, covering the NDPA 2023 and FCCPA 2018.</p>
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="6">
+<section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 600">{{ s.title }}</h2><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #262626">{{ s.text }}</p></section>
+</sc-for>
+</article>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return { sections: [
+  { title: 'Who we are', text: 'Kohorts is software that helps tutors sell and run paid cohorts. The tutor runs the bootcamp and sets the price. Kohorts runs the tools.' },
+  { title: 'You must be 18 or older', text: 'Learners and tutors confirm they are 18 or older before paying or signing up.' },
+  { title: 'Payments and refunds', text: 'Payments go through Flutterwave. Each payment is split: the tutor\'s share goes straight to the tutor\'s bank and Kohorts keeps a 6.5% fee plus VAT on that fee. Kohorts never holds the tutor\'s money. No refunds after payment, except if the tutor cancels the cohort, in which case learners get a refund for the classes not yet held.' },
+  { title: 'Recordings', text: 'Class recordings stay in the tutor\'s own Google Drive. Kohorts stores a link, not the video. If the tutor removes the file, the recording is no longer available.' },
+  { title: 'Your data', text: 'We keep your name, email and phone, what you paid for, your attendance and your submissions. Tutors see their own learners only. Teaching assistants never see payments or phone numbers. You can delete your account in Settings.' },
+  { title: 'Contact', text: 'Email help@kohorts.ng. We reply within 1 working day.' }
+] };
+}
+}
+</script>
+</body>
+</html>

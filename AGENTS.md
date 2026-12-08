@@ -3,7 +3,8 @@
 ## 1.1 Project summary
 - Product: PRD 1.1. Users: PRD 2.1.
 - Phase: build, PRD 5.4 week 1. The owner updates this line every Tuesday, the day each PRD 5.4 week starts.
-- Source of truth: `docs/Kohorts_PRD_v1.3.md` (v1.3). If this file and the PRD conflict, the PRD wins: stop and ask.
+- Source of truth: `docs/Kohorts_PRD_v1.4.md` (v1.4). If this file and the PRD conflict, the PRD wins: stop and ask.
+- Visual spec: `design/` (PRD 3.4, D15). If a board and the PRD conflict, the PRD wins: stop and ask.
 - This file sits at the repo root of `kohorts`. Owner: confirm Antigravity loads it (default, confirm).
 
 ## 1.2 Context map
@@ -17,7 +18,11 @@
 | `docs/progress-log.md` | Past reports, newest first | Start of every task (last 3 entries) |
 | `.env.example` | Environment variable names | Adding config |
 | `prisma/schema.prisma` | Data model | Any data change |
-| PRD 4.3 links | Brand guide, Figma, references | Any UI change |
+| `design/INDEX.md` | Every board: PRD screen number, route, build phase | Any UI change |
+| `design/screens/*.png` | Picture of each board at its drawn size | Any UI change, and before reporting a screen done |
+| `design/boards/*.dc.html` | Exact markup of each board: layout, sizes, copy, states | Any UI change |
+| `design/TOKENS.md` | Colours, type, spacing, radius, component looks | Any UI change |
+| PRD 4.3 links | Brand guide, references | Any UI change |
 
 ## 2.1 Tech stack, versions and installation
 | Tool | Version | Purpose |
@@ -66,11 +71,14 @@ Install from a fresh clone:
 kohorts/
 ├── AGENTS.md
 ├── docs/               PRD and progress log
+├── design/             boards, screens, INDEX.md, TOKENS.md (read only)
+├── .agents/            skills/ and workflows/ (read only)
 ├── prisma/             schema.prisma, migrations (owner), seed.ts
 ├── src/
 │   ├── app/            routes and pages only (App Router)
 │   ├── features/       one folder per PRD 3.2 group
-│   ├── components/     shared UI built from the design system
+│   ├── components/     shared UI built from the design system (ui/ holds the primitives)
+│   ├── styles/         tokens.css, the only file with colour values
 │   └── lib/            shared clients: database, auth, payments, email, AI
 ├── tests/
 │   └── e2e/            Playwright tests
@@ -88,7 +96,7 @@ kohorts/
 5. Every unit test `describe` starts with its feature ID (`F19 ...`). Every e2e file is named `tests/e2e/F<id>-<name>.spec.ts`.
 6. Unit test files sit next to the code: `<name>.test.ts`.
 7. Coverage of 70% or more on `src/features/payments`, `src/features/onboarding` and certificate code in `src/features/notifications`.
-8. UI uses only the design system's components and tokens. No hex colour values outside the token file. No new UI library.
+8. UI uses only the components in `src/components/ui/` and the tokens in `src/styles/tokens.css`, built from `design/TOKENS.md`. No hex colour values outside the token file. No new UI library.
 9. Store money as whole kobo and times in UTC. Display formats follow PRD F4, F13 and F15.
 
 ## 3.2 Security and secrets
@@ -100,15 +108,24 @@ Apply PRD 4.1 Security and Privacy to every feature. In addition:
 5. Write a unit test for the PRD 3.3 "What it can see" rule before any code that calls Gemini is done.
 6. Write a test for the webhook rule in PRD 4.1 Security before any payment code is done.
 
+## 3.3 Building screens from the design (v1.4)
+1. Find the screen in PRD 3.4, then its boards and `Edge…` states in `design/INDEX.md`. Open each PNG and read each `.dc.html` before planning.
+2. Match the board: layout order, sizes, spacing, radius, type and every word of copy. Names, dates and amounts on boards are sample data: render real data in the same format.
+3. Build every state the board shows: Tweak options in the board's script, interactive states (tabs, filters, panels) and the matching `Edge…` boards.
+4. Add nothing the board does not show, and leave nothing out. A state the PRD needs but no board shows: stop and ask.
+5. Navigation follows the PRD 3.4 layout table: learner phone layout under 1024 px with `PhoneBar` and `PhoneTabBar`; learner desktop with `LearnerTopBar`; tutor `Sidebar` and `CohortHeader`; admin `AdminSidebar`.
+6. Kohorts is an installable PWA (PRD 4.2): keep the manifest, icons and service worker working on every change.
+7. Before reporting a screen done, take Playwright screenshots at 390 px and 1440 px (or the board's width) and list every visible difference from the board's PNG in the report.
+
 ## 4. Boundaries
 1. Before saying "done", run `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build`, and paste each result line into the report.
 2. Ask before you: delete or rename any file; add, remove or upgrade a dependency; change code in PRD groups A or C, or F12 or F42; make a paid outside API call; edit CI files; edit AGENTS.md outside "Learnings".
 3. Database: edit only `prisma/schema.prisma` and `prisma/seed.ts`. Never run `prisma migrate`, `prisma db push`, `prisma db seed`, `prisma migrate reset` or raw SQL. After a schema change, put the exact migrate command for the owner in the report.
 4. Git: commit only on a branch named `feat/F<id>-<short-name>`, using `feat(F<id>): <summary>` (Conventional Commits). Never commit to `main`. Never push.
 5. Never commit secret keys. `.env.local` never appears in `git status` as staged or in git history.
-6. Build only what the PRD lists. Every change traces to a PRD 3.2 feature ID, a 3.4 screen number or a 4.1 rule. Features with priority Later in PRD 3.2, and the PRD 3.1 "Out of scope" and "Later" lists, are off limits. No trace: stop and ask.
+6. Build only what the PRD lists. Every change traces to a PRD 3.2 feature ID, a 3.4 screen number or design board, or a 4.1 rule. Features with priority Later in PRD 3.2, and the PRD 3.1 "Out of scope" and "Later" lists, are off limits. No trace: stop and ask.
 7. Never treat an item in the PRD 5.1 checks list as confirmed. If code depends on an open check, stop and ask.
-8. Never edit files in `docs/` except `docs/progress-log.md`.
+8. Never edit files in `docs/` except `docs/progress-log.md`. Never edit `design/` or `.agents/`.
 9. Never skip, delete or weaken a failing test, and never lower a coverage threshold, to pass a check.
 
 ## 5.1 Start of every task
@@ -138,23 +155,16 @@ Apply PRD 4.1 Security and Privacy to every feature. In addition:
 | `flutterwave-payments` | F8 to F11, F44, E1 to E7; `src/features/payments/`; Flutterwave webhooks |
 | `auth-and-roles` | F1, F12, F35 to F37, F42, F43; any new page or server action |
 | `classes-and-recordings` | F15, F17 to F20, F22 to F24, E8 to E11, E24; `src/features/classes/`, `src/features/attendance/` |
-| `files-and-uploads` | F2, F3, F5 cover image, F26, F27; any upload or file link |
+| `files-and-uploads` | F3, F5 cover image, F26, F27; any upload or file link |
 | `progress-and-certificates` | F28, F30 to F32, F46 counts, E12, E13, E18; any percentage calculation |
 | `notifications` | F21, F25, F29, F33, F34, F39, F46 sending; any code that sends a message |
 | `gemini-writing-helper` | F38, screen 35; any Gemini call |
 | `screens-and-tests` | any PRD 3.4 screen, component or test |
+| `design-to-code` | any screen, component, token, layout, navigation or PWA file; any file in `design/` |
 | `weekly-gate` | Manual only: the owner types `/weekly-gate` |
 
+## Workflows
+- `/build-screen <Board>`: builds one screen from its board (`.agents/workflows/build-screen.md`).
+
 ## Learnings
-- 2026-11-25: After deleting route files, run `pnpm build` (or clear `.next`) before `pnpm typecheck` — the stale generated `.next/types/validator.ts` still references the removed routes and fails `tsc --noEmit`.
-- 2026-12-05: A route that reads `cookies()` (or other request data) during prerender fails `next build` with "uncached or runtime data during prerendering"; add `export const instant = false` to its page or layout to make it a blocking route (the `/auth` page already does this).
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- (none yet)
