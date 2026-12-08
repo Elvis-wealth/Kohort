@@ -1,41 +1,114 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: var(--space-0);
-  padding: var(--space-0);
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--kohorts-font-sans);
+
+  --color-surface: var(--kohorts-surface);
+  --color-surface-alt: var(--kohorts-surface-alt);
+  --color-bg: var(--kohorts-bg);
+  --color-bg-raised: var(--kohorts-bg-raised);
+  --color-bg-inset: var(--kohorts-bg-inset);
+  --color-ink: var(--kohorts-ink);
+  --color-text: var(--kohorts-text);
+  --color-fill: var(--kohorts-fill);
+  --color-divider: var(--kohorts-divider);
+  --color-overlay: var(--kohorts-overlay);
+  --color-border-strong: var(--kohorts-border-strong);
+
+  --color-muted: var(--kohorts-text-muted);
+  --color-subtle: var(--kohorts-text-subtle);
+  --color-secondary: var(--kohorts-text-secondary);
+  --color-strong: var(--kohorts-text-strong);
+  --color-faint: var(--kohorts-text-faint);
+
+  --color-line: var(--kohorts-border);
+  --color-line-subtle: var(--kohorts-border-subtle);
+
+  --color-primary: var(--kohorts-ink);
+  --color-on-primary: var(--kohorts-surface);
+  --shadow-segment: var(--kohorts-shadow-segment);
+
+  /* Text styles: size + line-height + em letter-spacing (design/TOKENS.md) */
+  --text-display: var(--kohorts-text-display);
+  --text-display--line-height: var(--leading-display);
+  --text-display--letter-spacing: var(--tracking-display);
+
+  --text-headline-lg: var(--kohorts-text-headline-lg);
+  --text-headline-lg--line-height: var(--leading-heading);
+  --text-headline-lg--letter-spacing: var(--tracking-headline);
+
+  --text-headline: var(--kohorts-text-headline);
+  --text-headline--line-height: var(--leading-heading);
+  --text-headline--letter-spacing: var(--tracking-headline);
+
+  --text-title-lg: var(--kohorts-text-title-lg);
+  --text-title-lg--line-height: var(--leading-heading);
+  --text-title-lg--letter-spacing: var(--tracking-tight);
+
+  --text-title: var(--kohorts-text-title);
+  --text-title--line-height: var(--leading-heading);
+  --text-title--letter-spacing: var(--tracking-tight);
+
+  --text-body-lg: var(--kohorts-text-body-lg);
+  --text-body-lg--line-height: var(--leading-body);
+  --text-body-lg--letter-spacing: var(--tracking-tight);
+
+  --text-body: var(--kohorts-text-body);
+  --text-body--line-height: var(--leading-body);
+  --text-body--letter-spacing: var(--tracking-tight);
+
+  --text-body-sm: var(--kohorts-text-body-sm);
+  --text-body-sm--line-height: var(--leading-body);
+  --text-body-sm--letter-spacing: var(--tracking-tight);
+
+  --text-label: var(--kohorts-text-label);
+  --text-label--line-height: var(--leading-label);
+  --text-label--letter-spacing: var(--tracking-tight);
+
+  --text-label-sm: var(--kohorts-text-label-sm);
+  --text-label-sm--line-height: var(--leading-label);
+  --text-label-sm--letter-spacing: var(--tracking-tight);
+
+  --text-eyebrow: var(--kohorts-text-eyebrow);
+  --text-eyebrow--line-height: var(--leading-label);
+  --text-eyebrow--letter-spacing: var(--tracking-eyebrow);
 }
 
-html {
-  height: 100%;
-  font-size: 100%;
-  color-scheme: light;
-}
+@layer base {
+  html {
+    height: 100%;
+    font-size: 100%;
+    color-scheme: light;
+  }
 
-body {
-  min-height: 100%;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-base);
-  letter-spacing: var(--letter-spacing-base);
-  line-height: var(--line-height-base);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    min-height: 100%;
+    background-color: var(--kohorts-bg);
+    color: var(--kohorts-text);
+    font-family: var(--kohorts-font-sans);
+    font-size: var(--kohorts-text-body-lg);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button,
-input {
-  font: inherit;
-  color: inherit;
-}
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
 
-:focus-visible {
-  outline: var(--border-width-focus) solid var(--color-focus);
-  outline-offset: var(--focus-offset);
+  :focus-visible {
+    outline: 2px solid var(--kohorts-ink);
+    outline-offset: 2px;
+  }
 }

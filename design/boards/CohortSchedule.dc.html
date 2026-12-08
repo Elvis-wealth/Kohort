@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cohort: schedule and recordings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#404040}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1180px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="cohorts" hint-size="100%,960px"></dc-import></div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Breadcrumb" style="font-size: 14px; color: #525252; display: flex; gap: 8px"><a href="Cohorts.dc.html" style="color: #525252">Cohorts</a><span aria-hidden="true">/</span><span style="color: #0A0A0A; font-weight: 600">UI/UX Bootcamp, Cohort 4</span></nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 32px; font-weight: 700; color: #0A0A0A">UI/UX Bootcamp, Cohort 4</h1><span style="padding: 4px 10px; border-radius: 999px; background: #F0F0F0; color: #262626; font-size: 13px; font-weight: 600">Enrolment closed</span></div>
+<p style="margin: 0; font-size: 14px; color: #525252">3 Nov to 13 Dec · Week 5 of 6 · Tue and Thu, 7:00 PM WAT · default link: Google Meet</p>
+</div>
+<a href="#" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Add class</a>
+</div>
+
+<nav aria-label="Cohort sections" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E5E5E5">
+<a href="#" aria-current="page" style="padding: 12px; border-bottom: 2px solid #0A0A0A; color: #0A0A0A; text-decoration: none; font-size: 14px; font-weight: 600">Schedule</a>
+<a href="CohortDetail.dc.html" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Learners 85</a>
+<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Attendance</a>
+<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Assignments 5</a>
+<a href="Submissions.dc.html" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Review queue 18</a>
+<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Announcements</a>
+</nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E5E5; font-size: 14px"><strong>8</strong> recordings attached</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 14px"><strong>1</strong> missing</span>
+<span style="padding: 6px 12px; border-radius: 999px; border: 1px dashed #737373; font-size: 14px"><strong>1</strong> unavailable</span>
+<span style="font-size: 13px; color: #6B6B6B">Kohorts stores no video. Recordings stay in your Google Drive; learners watch them inside Kohorts.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<section aria-label="Classes" style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<sc-for list="{{ classes }}" as="k" hint-placeholder-count="12">
+<div style="{{ k.rowStyle }}">
+<span style="width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 10px; background: #F0F0F0"><span style="font-size: 12px; color: #525252">{{ k.day }}</span><span style="font-size: 18px; font-weight: 700">{{ k.date }}</span></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ k.title }}</span><span style="font-size: 13px; color: #6B6B6B">{{ k.meta }}</span></div>
+<span style="{{ k.badge }}">{{ k.status }}</span>
+<button type="button" onClick="{{ k.pick }}" aria-label="{{ k.aria }}" style="height: 36px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A; cursor: pointer; white-space: nowrap">{{ k.action }}</button>
+</div>
+</sc-for>
+</section>
+
+<aside aria-labelledby="rec" style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B6B6B">{{ sel.when }}</span><h2 id="rec" style="margin: 0; font-size: 20px; font-weight: 600">{{ sel.title }}</h2></div>
+
+<sc-if value="{{ sel.isAttached }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="height: 160px; border-radius: 12px; background: #171717; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #525252">Source</span><span style="font-weight: 600; text-align: right">{{ sel.source }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #525252">File</span><span style="text-align: right">{{ sel.file }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #525252">Sharing</span><span style="text-align: right">{{ sel.sharing }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #525252">Attached</span><span style="text-align: right">{{ sel.attached }}</span></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Replace</button><button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; font: 600 14px Inter, sans-serif; color: #0A0A0A; text-decoration: underline">Remove</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sel.isMissing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #404040">{{ sel.message }}</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: #0A0A0A; color: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">✓</span><span style="font-size: 14px">Google connected as tobi@example.com</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid #0A0A0A; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">2</span><span style="font-size: 14px">Pick the recording. Meet saves it in your Drive, in the folder "Meet Recordings".</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid #D4D4D4; color: #525252; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">3</span><span style="font-size: 14px; color: #525252">Confirm sharing. The file is set to "anyone with the link can view", and the link shows only to learners in this cohort.</span></li>
+</ol>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 15px Inter, sans-serif">Pick from Google Drive</button><button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 15px Inter, sans-serif; color: #0A0A0A">Paste a link instead</button></div>
+<span style="font-size: 13px; color: #6B6B6B">Used Zoom or Teams? Paste that recording's link.</span>
+</div>
+</sc-if>
+
+<p style="margin: 0; padding-top: 14px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">Learners watch from the class page. A missing recording sends you a reminder 2 hours after class, then once more at 24 hours.</p>
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { sel: 9 }; }
+renderVals() {
+const pill = 'padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;';
+const badges = {
+  'Attached': pill + ' background: #F0F0F0; color: #262626',
+  'Link pasted': pill + ' background: #F0F0F0; color: #262626',
+  'Missing': pill + ' background: #0A0A0A; color: #FFFFFF',
+  'Unavailable': pill + ' border: 1px dashed #737373; color: #404040',
+  'Upcoming': pill + ' border: 1px solid #D4D4D4; color: #525252'
+};
+const list = [
+  ['Tue', '3', 'Week 1: Kickoff and research', '71 of 85 attended', 'Attached'],
+  ['Thu', '5', 'Week 1: Interviews', '69 of 85 attended', 'Attached'],
+  ['Tue', '10', 'Week 2: Personas', '74 of 85 attended', 'Attached'],
+  ['Thu', '12', 'Week 2: Persona review', '66 of 85 attended', 'Unavailable'],
+  ['Tue', '17', 'Week 3: Journey maps', '70 of 85 attended', 'Attached'],
+  ['Thu', '19', 'Week 3: Guest talk', '72 of 85 attended · used Zoom', 'Link pasted'],
+  ['Tue', '24', 'Week 4: Wireframes', '68 of 85 attended', 'Attached'],
+  ['Thu', '26', 'Week 4: Wireframe review', '63 of 85 attended', 'Attached'],
+  ['Tue', '1', 'Week 5: User flows', '67 of 85 attended', 'Attached'],
+  ['Thu', '3', 'Week 5: Flow review', '66 of 85 attended', 'Missing'],
+  ['Tue', '8', 'Week 6: Usability testing', 'Join opens 6:45 PM', 'Upcoming'],
+  ['Thu', '10', 'Week 6: Testing review', 'Join opens 6:45 PM', 'Upcoming']
+];
+const months = ['Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Dec', 'Dec', 'Dec', 'Dec'];
+const sel = this.state.sel;
+const actions = { 'Attached': 'View', 'Link pasted': 'View', 'Missing': 'Attach', 'Unavailable': 'Re-attach', 'Upcoming': 'Edit' };
+const classes = list.map(([day, date, title, meta, status], i) => ({
+  day, date, title, status, badge: badges[status], action: actions[status],
+  meta: day + ' ' + date + ' ' + months[i] + ', 7:00 PM · ' + meta,
+  aria: actions[status] + ' recording for ' + title,
+  rowStyle: 'display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: ' + (i ? '1px solid #EDEDED' : '0') + (i === sel ? '; background: #F5F5F5' : ''),
+  pick: () => this.setState({ sel: i })
+}));
+const s = list[sel];
+const when = s[0] + ' ' + s[1] + ' ' + months[sel] + ', 7:00 to 9:00 PM';
+const isAttached = s[4] === 'Attached' || s[4] === 'Link pasted';
+const message = s[4] === 'Unavailable'
+  ? 'This recording was moved or deleted in your Google Drive, so learners see "Recording unavailable". Pick it again to fix it.'
+  : s[4] === 'Upcoming' ? 'This class has not happened yet. Record it in Meet, then attach it here after class.'
+  : 'Learners who missed this class cannot catch up until you attach it.';
+return {
+  classes,
+  sel: {
+    when, title: s[2], isAttached, isMissing: !isAttached, message,
+    source: s[4] === 'Link pasted' ? 'Pasted link (Zoom)' : 'Google Drive (Meet recording)',
+    file: s[4] === 'Link pasted' ? 'zoom.us/rec/share/…' : s[2].split(': ')[0] + ' - Meet recording.mp4',
+    sharing: s[4] === 'Link pasted' ? 'Set in Zoom' : 'Anyone with the link can view',
+    attached: s[0] + ' ' + s[1] + ' ' + months[sel] + ', 9:40 PM by Tobi Adeyemi'
+  }
+};
+}
+}
+</script>
+</body>
+</html>

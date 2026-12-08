@@ -2,6 +2,488 @@
 
 Newest entries appear at the top.
 
+## 2026-12-08 — Cohorts list: fuzzy search, sort + seat filter (Piece 5)
+
+- **Feature ID:** F4 (cohorts list) — search, filter and sort logic
+- **Files changed:** `src/features/cohorts/cohorts-list-logic.ts` (new), `src/features/cohorts/cohorts-list-logic.test.ts` (new), `src/features/cohorts/cohorts-list.tsx`, `src/features/cohorts/tutor-overview-query.ts`, `src/features/cohorts/cohorts-list.test.ts`
+- **Commands and results:**
+  - `pnpm format:check`: passed
+  - `pnpm lint`: passed
+  - `pnpm typecheck`: passed
+  - `pnpm test`: 16 files / 75 tests passed
+  - `pnpm build`: compiled successfully
+- **Done when statements covered:** fuzzy search over title+dates (substring + subsequence, diacritic-insensitive), sort (newest/oldest/title A–Z/title Z–A/most seats), state filter (existing dropdown), seat-fill filter (full / near capacity / has space).
+- **Open issues:** search/filter/sort run client-side on fetched rows; fine at tutor scale.
+- **Next piece proposed:** Create cohort editor (F4), or wire table Open/Edit actions.
+
+## 2026-12-08 — Screen 40 / `Cohorts` board + live `/dashboard` data (Piece 4)
+
+- **Feature ID:** Screen 40 (`design/boards/Cohorts.dc.html`, `design/screens/Cohorts.png`, F4 / F5 / F6 / F15 / PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/features/cohorts/tutor-overview-query.ts`, `src/features/cohorts/cohorts-list.tsx`, `src/features/cohorts/cohorts-list.test.ts`, `src/app/dashboard/cohorts/page.tsx`, `src/app/dashboard/page.tsx`, `src/components/layout/TutorSidebar.tsx`, `src/components/layout/tutor-sidebar.module.css`, `src/components/layout/dashboard-header.tsx`, `src/features/cohorts/tutor-overview.tsx`, `src/app/dashboard/layout.tsx`, `tests/e2e/F4-cohorts-list.spec.ts`, `tests/e2e/F18-tutor-overview.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 15 passed (15)`, `Tests 64 passed (64)`
+  - `pnpm build` (`next build`): `Compiled successfully in 1559ms`, `Finished TypeScript in 4.9s`, `ƒ /dashboard`, `ƒ /dashboard/cohorts`
+  - `pnpm exec playwright test tests/e2e/F4-cohorts-list.spec.ts tests/e2e/F18-tutor-overview.spec.ts --project=width-1440`: `8 passed (14.0s)` across `1440×900`, `768×1024`, `390×844`, `360×800` (live DB rows, tab filtering, zero horizontal overflow, zero axe violations)
+- **Done when statements covered:**
+  - Wired `/dashboard` (`src/app/dashboard/page.tsx`) to live PostgreSQL `getTutorOverviewData(user.id)` instead of `SAMPLE_OVERVIEW_DATA`.
+  - Built Screen 40 (`CohortsList` at `/dashboard/cohorts`) backed by live `getTutorCohortsList(user.id)` with 5 filter tabs (`All`, `Running`, `Enrolment open`, `Draft`, `Ended`), live counts, `Seats paid` progress bars, status badges, WAT dates/next class times, and PRD 3.2 averages footnote.
+  - Updated `TutorSidebar` to derive the active nav item from `usePathname()` so `/dashboard/cohorts` highlights **Cohorts** automatically.
+  - Fixed 3 layout/a11y regressions caught by Playwright: `.railSlot` width at `< 1024 px` (`width: 0; flex: 0 0 0`), `DashboardHeader` account button accessible name (`sr-only` alongside initials), nested `<main>` inside `TutorOverview`, and `relative` on the `sr-only` table header cell so `sr-only` never causes horizontal page scroll.
+  - Visible differences from `design/screens/Cohorts.png`: (1) renders the new top `DashboardHeader` + collapsed icon rail layout rather than the board's full 248 px sidebar; (2) `Avg attendance` and `Avg reviewed` show `—` for active cohorts until Attendance & Assignment tables are added; (3) `Open` / `Edit` buttons use `min-h-11` (`44 px`) instead of `36 px` for WCAG tap target compliance; (4) live e2e seed rows render real data rather than the board's placeholder `undefined` row.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `src/app/dashboard/layout.tsx` still passes sample sidebar badge counts (`4`, `"Tue 7 PM"`, `23`, `126`) until a live `getTutorSidebarCounts` query is wired.
+  - `/dashboard/cohorts/new` (`CohortEditor`, Screen 19) is the next route needed so tutors can create and edit cohorts from the UI.
+- **Next piece proposed:** Piece 5 — Build Screen 19 (`CohortEditor` at `/dashboard/cohorts/new` and `/dashboard/cohorts/[id]/edit`, `design/boards/CohortEditor.dc.html`) with server actions to save drafts (`F4`) and validate `F7` community links.
+
+## 2026-12-07 — F4 / F5 / F6 / F7 / F15 / F17 (Piece 3): Add `Cohort` & `ClassSession` Prisma models, validators, and overview query helper
+
+- **Feature ID:** `F4`, `F5`, `F6`, `F7`, `F15`, `F17` (plus Boundary 2 cleanup of superseded `src/components/ui/sidebar.tsx` and `sidebar.test.ts`)
+- **Files changed:** `prisma/schema.prisma`, `src/features/cohorts/schemas.ts`, `src/features/cohorts/schemas.test.ts`, `src/features/classes/links.ts`, `src/features/classes/links.test.ts`, `src/features/cohorts/tutor-overview-query.ts`, `docs/progress-log.md` (deleted `src/components/ui/sidebar.tsx`, `src/components/ui/sidebar.test.ts`)
+- **Commands and results:**
+  - `pnpm prisma validate`: `The schema at prisma\schema.prisma is valid 🚀`
+  - `pnpm prisma format`: `Formatted prisma\schema.prisma in 34ms 🚀`
+  - `pnpm prisma generate`: `Generated Prisma Client (v7.10.1)`
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 14 passed (14)`, `Tests 62 passed (62)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.4s`, `Finished TypeScript in 5.2s`, `ƒ /dashboard` (Dynamic)
+- **Done when statements covered:**
+  - `F4` / `F5` / `F6` / `F15`: Added `CohortStatus`, `VideoTool`, `Cohort` (money in `priceKobo`, times in UTC, unique `(tutorId, slug)`), and `ClassSession` (UTC `startsAt`, `durationMinutes`, `videoTool`, optional `meetingLink`/`driveFileId`/`recordingUrl`) to `prisma/schema.prisma`.
+  - `F4` / `F7`: `createCohortSchema` validates required fields, capacity `1..500`, `priceKobo`, end-after-start, and `communityLinkSchema` validates exact `https` hosts `chat.whatsapp.com` / `discord.gg` (6 unit tests passing).
+  - `F15` / `F17`: `meetingLinkSchema` validates exact `https` hosts `meet.google.com`, `zoom.us` (and subdomains), `teams.microsoft.com`, rejecting look-alike domains; `resolveClassMeetingLink` resolves per-class overrides with cohort default fallback; `createClassSessionSchema` validates duration `15..480` minutes (5 unit tests passing).
+  - Added `getTutorOverviewData(tutorId)` in `src/features/cohorts/tutor-overview-query.ts` to map live `Cohort` and `ClassSession` rows into `TutorOverviewData` formatted in WAT.
+- **Owner migrate command (Boundary 3):**
+  - `pnpm prisma migrate dev --name add-cohort-and-class-session`
+- **Open issues:**
+  - `/dashboard` still uses `SAMPLE_OVERVIEW_DATA` until you run the migration above; once migrated, Piece 4 can switch `/dashboard` to `getTutorOverviewData(user.id)` and build the `Cohorts` list (`Screen 40`) or `CohortEditor` (`Screen 19`).
+- **Next piece proposed:** Once you run `pnpm prisma migrate dev --name add-cohort-and-class-session`, Piece 4 — wire live `getTutorOverviewData(user.id)` into `/dashboard` and build Screen 40 (`Cohorts` list, `design/boards/Cohorts.dc.html`).
+
+## 2026-12-07 — Screen 18 / `Overview` board (Piece 2): Build Tutor Dashboard Overview main content
+
+- **Feature ID:** Screen 18 (`design/boards/Overview.dc.html`, `design/screens/Overview.png`, F18 / F4 / F15 / PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/features/cohorts/tutor-overview-data.ts`, `src/features/cohorts/tutor-overview-data.test.ts`, `src/features/cohorts/tutor-overview-sections.tsx`, `src/features/cohorts/tutor-overview.tsx`, `src/app/dashboard/page.tsx`, `tests/e2e/F18-tutor-overview.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 13 passed (13)`, `Tests 53 passed (53)`
+  - `pnpm build` (`next build`): `Compiled successfully in 1989ms`, `Finished TypeScript in 6.4s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm exec playwright test tests/e2e/F18-tutor-overview.spec.ts --project=width-1440`: `4 passed (16.9s)` across `1440×900`, `768×1024`, `390×844`, `360×800` (headings, action links, zero horizontal scroll, zero axe violations)
+  - `pnpm exec playwright test tests/e2e/F18-tutor-sidebar.spec.ts tests/e2e/dashboard.spec.ts --project=width-1440`: all 10 tests passed (`dashboard.spec.ts` 2/2 + `F18-tutor-sidebar.spec.ts` 8/8)
+- **Done when statements covered:**
+  - Built `TutorOverview` (`OverviewHeader`, `OverviewAlertsCard`, `OverviewNextClassesCard`, `OverviewCohortsGrid`) matching `design/boards/Overview.dc.html` and `design/screens/Overview.png` using only `src/components/ui/` primitives (`Button`, `Badge`) and `src/styles/tokens.css` tokens (zero hex values outside tokens).
+  - Unit test for `getSeatFillPercent` (clamping over-capacity `41 of 40` to `100%`, zero capacity to `0%`).
+  - Playwright e2e + axe-core + zero horizontal overflow verified at `1440×900`, `768×1024`, `390×844`, and `360×800`; screenshots inspected at `1440×900` and `390×844` against `design/screens/Overview.png`.
+  - Visible differences from `design/screens/Overview.png`: (1) `Open cohort` / `Continue editing` buttons use `min-h-11` (`44 px`) instead of `38 px` to meet PRD 4.1 Accessibility 44 px tap target; (2) sample tutor name in sidebar footer shows the signed-in e2e user email instead of `Tobi Adeyemi`; (3) at `390×844`, the `Next classes` date tile stretches to match wrapped 4-line text height.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `src/app/dashboard/page.tsx` renders `SAMPLE_OVERVIEW_DATA` until Prisma `Cohort` / `ClassSession` / `Submission` models are added and queried.
+  - Superseded `src/components/ui/sidebar.tsx` and `src/components/ui/sidebar.test.ts` remain in the repo pending Boundary 2 approval to delete.
+- **Next piece proposed:** Piece 3 — Add Prisma `Cohort` & `ClassSession` models to `prisma/schema.prisma` (Boundary 3: owner runs `pnpm prisma migrate dev`), or build the next Tutor screen (`Cohorts` list / `CreateCohort` wizard), plus optionally delete superseded `src/components/ui/sidebar.tsx` & `sidebar.test.ts` (Boundary 2).
+
+## 2026-12-07 — Tokens & `TutorSidebar`: Sync updated `design/TOKENS.md` text styles (`em` tracking) and Lucide icons
+
+- **Feature ID:** Phase 1 tokens (`design/TOKENS.md` 7 Dec 2026 update), Screen 18 `TutorSidebar`
+- **Files changed:** `src/styles/tokens.css`, `src/app/globals.css`, `src/components/layout/tutor-sidebar-data.ts`, `src/components/layout/tutor-sidebar.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 12 passed (12)`, `Tests 52 passed (52)`
+  - `pnpm build` (`next build`): `Compiled successfully in 9.0s`, `Finished TypeScript in 12.3s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm exec playwright test tests/e2e/F18-tutor-sidebar.spec.ts --project=width-1440`: `8 passed (16.4s)` across all 8 viewports
+- **Done when statements covered:**
+  - Added all 11 `design/TOKENS.md` text style tokens (`--text-display` through `--text-eyebrow`), `em` letter-spacing tokens (`--tracking-display: -0.02em`, `--tracking-headline: -0.01em`, `--tracking-tight: -0.0075em`, `--tracking-eyebrow: 0.06em`), and line-height tokens (`1.1`, `1.2`, `1.5`, `1.45`) to `src/styles/tokens.css` and Tailwind `@theme inline` in `src/app/globals.css` (with `-0.0075em` on `body` and `letter-spacing: inherit` on `button, input, select, textarea`).
+  - Updated `TutorSidebar` CSS to use text style tokens throughout (removing `-0.02em` from `20px` `.brandWord` so it uses `--text-title-lg` / `-0.0075em` matching `Sidebar.dc.html`) and updated Lucide icons to `House` (Dashboard) and `Receipt` (Earnings) per `design/TOKENS.md`.
+- **Open issues:** None.
+- **Next piece proposed:** Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`).
+
+## 2026-12-07 — Screen 18 / `Sidebar` board (OQ11 resolved for tutor sidebar): Rebuild responsive `TutorSidebar`
+
+- **Feature ID:** Screen 18 (`design/boards/Sidebar.dc.html`, `design/screens/Sidebar.png`, PRD 4.1 Accessibility & Responsiveness). **Owner decision:** These width (`≥ 1280 px` full `248 px`, `1024–1279 px` `72 px` icon rail + `localStorage` overlay toggle, `< 1024 px` `56 px` top bar + focus-trapped drawer) and height (`≥ 900 px` board spacing, `700–899 px` compact `36 px`, `< 700 px` `48 px` single-row profile + `11 px` labels) rules come directly from the owner and **resolve OQ11 for the tutor sidebar only**.
+- **Files changed:** `src/components/layout/TutorSidebar.tsx`, `src/components/layout/tutor-sidebar-data.ts`, `src/components/layout/tutor-sidebar-data.test.ts`, `src/components/layout/tutor-sidebar.module.css`, `src/app/dashboard/layout.tsx`, `tests/e2e/F18-tutor-sidebar.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 12 passed (12)`, `Tests 52 passed (52)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.3s`, `Finished TypeScript in 5.5s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm exec playwright test tests/e2e/F18-tutor-sidebar.spec.ts --project=width-1440`: `8 passed (37.1s)` across `1440×900`, `1366×768`, `1280×720`, `1280×600`, `1100×700`, `1024×768`, `768×1024`, `390×844` (keyboard reach, clickability, pinned profile visibility without page scroll, zero horizontal scroll, zero axe violations, rail tooltips on focus at `1100×700`, drawer focus trap + `Esc` close at `768×1024` and `390×844`)
+- **Done when statements covered:**
+  - Single `TutorSidebar` component (`src/components/layout/TutorSidebar.tsx`) with `100dvh` 3-row sticky grid (`Header`, scrollable `Nav` with thin 6 px hover/focus scrollbar and 16 px top/bottom fade masks, pinned `Footer`), active item `scrollIntoView`, zero-count hiding, pure CSS height/width tiers, `200ms` reduced-motion-safe transitions, and zero hex values outside `src/styles/tokens.css`.
+  - Captured and inspected comparison screenshots at `1440×900`, `1366×768`, `1280×600`, `1100×700`, and `390×844` against `design/screens/Sidebar.png`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Superseded `src/components/ui/sidebar.tsx` and `src/components/ui/sidebar.test.ts` remain in the repo pending Boundary 2 approval to delete.
+  - `dashboard/layout.tsx` currently passes board sample counts (`4`, `"Tue 7 PM"`, `23`, `126`) until Prisma cohort/class/submission tables are wired.
+- **Next piece proposed:** Delete superseded `src/components/ui/sidebar.tsx` + `sidebar.test.ts` (if approved), then build Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`).
+
+## 2026-12-07 — Screen 18 / `Sidebar` board (Piece 1c): Compact-viewport safe Tutor Sidebar (`shrink-0`, pinned header/footer)
+
+- **Feature ID:** Screen 18 (`design/boards/Sidebar.dc.html`, `design/screens/Sidebar.png`)
+- **Files changed:** `src/components/ui/sidebar.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 49 passed (49)`
+  - `pnpm build` (`next build`): `Compiled successfully in 6.6s`, `Finished TypeScript in 17.1s`, `ƒ /dashboard` (Dynamic)
+- **Done when statements covered:**
+  - Added `shrink-0` to `SidebarLink` and every section container so `Dashboard` and nav rows always keep their exact `44 px` height and never crush on smaller laptop viewports.
+  - Pinned the `[K] Kohorts` header at the top and the tutor profile card at the bottom with a `border-t border-divider` separator; only the middle nav list scrolls on shorter screens (`min-h-0 flex-1 overflow-y-auto`), with `mt-4` (`16 px`) section spacing matching `Sidebar.dc.html`.
+- **Open issues:** None.
+- **Next piece proposed:** Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`).
+
+## 2026-12-07 — Screen 18 / Tokens fix: Resolve circular CSS variables breaking Tailwind sidebar styles
+
+- **Feature ID:** Phase 1 tokens (`src/styles/tokens.css`, `src/app/globals.css`), Screen 18 `Sidebar`
+- **Files changed:** `src/styles/tokens.css`, `src/app/globals.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 49 passed (49)`
+  - `pnpm build` (`next build`): `Compiled successfully in 6.5s`, `Finished TypeScript in 12.9s`, `ƒ /dashboard` (Dynamic)
+- **Done when statements covered:**
+  - Fixed self-referential CSS custom properties (`--color-ink: var(--color-ink)`, `--color-surface: var(--color-surface)`, `--color-fill: var(--color-fill)`, `--color-bg: var(--color-bg)`, `--font-sans: var(--font-sans)`) in `src/app/globals.css` by defining `--kohorts-*` palette primitives in `src/styles/tokens.css` and referencing those in `@theme inline`.
+  - Verified compiled CSS now outputs `.bg-ink{background-color:var(--kohorts-ink)}`, `.bg-surface{background-color:var(--kohorts-surface)}`, `.bg-fill{background-color:var(--kohorts-fill)}`, and `.w-[280px]{width:280px}` with zero self-referential cycles.
+  - Removed duplicate `* { margin: 0; padding: 0 }` and legacy `-0.35px` DM Sans body letter-spacing from `src/app/globals.css`.
+- **Open issues:**
+  - Owner should restart `pnpm dev` and hard-refresh (`Ctrl+Shift+R`) so Turbopack/Tailwind serves the updated CSS bundle.
+- **Next piece proposed:** Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`).
+
+## 2026-12-07 — Screen 18 / `Sidebar` board (Piece 1b): Fix sidebar bottom clipping & wire count slots
+
+- **Feature ID:** Screen 18 (`design/boards/Sidebar.dc.html`, `design/screens/Sidebar.png`)
+- **Files changed:** `src/components/ui/sidebar.tsx`, `src/app/dashboard/layout.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 49 passed (49)`
+  - `pnpm build` (`next build`): `Compiled successfully in 3.4s`, `Finished TypeScript in 10.5s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm exec playwright test tests/e2e/dashboard.spec.ts`: `8 passed (15.4s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Removed `h-screen overflow-y-auto` clipping in `src/components/ui/sidebar.tsx` (now `min-h-screen` matching `Sidebar.dc.html`) so `Integrations`, `Help`, and the bottom profile card are never cut off on shorter laptop viewports.
+  - Passed initial real count slots (`cohorts: "0"`, `learners: "0"`) in `src/app/dashboard/layout.tsx`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `Classes` pill (`Tue 7 PM`) and `Submissions` black badge (`23`) stay hidden until real upcoming classes / unreviewed submissions exist (per AGENTS 3.3: board numbers are sample data).
+- **Next piece proposed:** Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`).
+
+## 2026-12-07 — Screen 18 / `Sidebar` board (Fresh Piece 1): Tutor Sidebar only
+
+- **Feature ID:** Screen 18 (`design/boards/Sidebar.dc.html`, `design/screens/Sidebar.png`)
+- **Files changed:** `src/components/ui/sidebar.tsx`, `src/components/ui/sidebar.test.ts`, `src/app/dashboard/layout.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 49 passed (49)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.7s`, `Finished TypeScript in 6.0s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm exec playwright test tests/e2e/dashboard.spec.ts`: `8 passed (9.4s)` across `width-360`, `width-768`, `width-1024`, `width-1440` (full `pnpm test:e2e` had 7 timeouts in `auth.spec.ts` due to live SMTP latency under 4 parallel workers; all 8 dashboard and 24 marketing tests passed)
+- **Done when statements covered:**
+  - Built fresh, always-visible `280 px` Tutor `Sidebar` matching `Sidebar.dc.html` and `Sidebar.png` (no hamburger hiding it): `[K] Kohorts` header, `Dashboard` (active `#F0F0F0` pill), `TEACH` (`Cohorts`, `Classes`, `Submissions`, `Announcements`, `Certificates`), `PEOPLE` (`Learners`, `Team`), `MONEY` (`Earnings`), bottom `Integrations` and `Help`, and the bottom tutor profile card (`Tutor profile and settings`).
+  - Wired `<Sidebar active="dashboard" tutorName={user.email} />` into `src/app/dashboard/layout.tsx` beside the `#F5F5F5` (`bg-bg`) main canvas.
+  - Added 2 unit tests in `src/components/ui/sidebar.test.ts` for `formatTutorName` and `getTutorInitials`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `auth.spec.ts` currently hits the live SMTP server configured in `.env.local`, which can time out when 4 Playwright workers run in parallel; recommend adding a test-mode email stub in `playwright.config.ts` (aligns with `screens-and-tests`: never test against a live email service).
+- **Next piece proposed:** Piece 2 — Tutor Dashboard `Overview` main content (`design/boards/Overview.dc.html` & `Overview.png`: page header + notification bell + `Create cohort` button, `Alerts` card, `Next classes` card, and `Active and draft cohorts` grid).
+
+## 2026-12-07 — Screen 18 reset: Clear old dashboard UI & sidebar to start fresh on `/dashboard`
+
+- **Feature ID:** Screen 18 (Tutor dashboard reset, Option 1 approved per Boundary 2)
+- **Files changed:** Deleted `src/components/dashboard-shell.tsx`, `src/components/dashboard-shell.module.css`, `src/features/cohorts/tutor-dashboard.tsx`, `src/features/cohorts/tutor-dashboard-sections.tsx`, `src/features/cohorts/tutor-students-table.tsx`, `src/components/ui/sidebar.tsx`, `src/components/ui/sidebar-nav.ts`, `src/components/ui/sidebar.test.ts`; reset `src/app/dashboard/layout.tsx` and `src/app/dashboard/page.tsx`; updated `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 10 passed (10)`, `Tests 47 passed (47)`
+  - `pnpm build` (`next build`): `Compiled successfully in 7.3s`, `Finished TypeScript in 12.4s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (48.1s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Removed all previous dashboard shell, tutor dashboard, and sidebar UI files while keeping `/dashboard` server-side auth protection (`dashboard.spec.ts`), `format.ts`, `tokens.css`, and the Phase 1 UI primitives intact.
+- **Open issues:** None.
+- **Next piece proposed:** Fresh **Piece 1 — Tutor Sidebar only** (`src/components/ui/sidebar.tsx` + `src/app/dashboard/layout.tsx`) matching `design/boards/Sidebar.dc.html` & `design/screens/Sidebar.png` directly, with no hamburger hiding the sidebar.
+
+## 2026-12-07 — Phase 1 (`Sidebar` board): Desktop Tutor Sidebar polish (768px+, counts, display name, Sign out)
+
+- **Feature ID:** Phase 1 `Sidebar` shared frame ([Sidebar.dc.html](file:///c:/Users/840G7/Desktop/kohorts/design/boards/Sidebar.dc.html), Screen 18 layout)
+- **Files changed:** `src/components/ui/sidebar-nav.ts`, `src/components/ui/sidebar.tsx`, `src/components/ui/sidebar.test.ts`, `src/app/dashboard/layout.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 50 passed (50)`
+  - `pnpm build` (`next build`): `Compiled successfully in 1456ms`, `Finished TypeScript in 4.4s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (42.4s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Desktop `Sidebar` is now visible from `768 px` (`md:flex`) upward at `280 px` width, keeping the mobile drawer below `768 px` (`md:hidden`).
+  - Added `formatTutorDisplayName` so the bottom profile card displays a readable tutor name + 2-letter initials instead of raw email.
+  - Added a styled **Sign out** action (`signOutAction()` + full reload to `/auth?mode=login`) in the sidebar footer above the profile card.
+  - Wired initial counts (`cohorts: "0"`, `learners: "0"`) in `src/app/dashboard/layout.tsx` and extracted pure nav/helper logic into `src/components/ui/sidebar-nav.ts` (3 unit tests in `sidebar.test.ts`).
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Visible differences from `design/screens/Sidebar.png`: (1) includes a `Sign out` row above the profile card so tutors can log out from the dashboard; (2) `Classes` chip and `Submissions` black badge are hidden when empty/zero instead of showing sample `"Tue 7 PM"` / `"23"`.
+- **Next piece proposed:** Phase 1 Piece 2 — Remaining UI primitives (`tabs.tsx`, `step-bar.tsx`, `switch.tsx`, `card.tsx`, `overlays.tsx`), or migrate `/dashboard` → `/tutor` to match `Overview.dc.html` (Screen 18).
+
+## 2026-12-07 — Phase 1 (`Sidebar` board): Complete Tutor Sidebar component & dashboard layout integration
+
+- **Feature ID:** Phase 1 shared frame ([Sidebar.dc.html](file:///c:/Users/840G7/Desktop/kohorts/design/boards/Sidebar.dc.html), Screen 18 layout)
+- **Files changed:** `src/components/ui/sidebar.tsx`, `src/components/ui/sidebar.test.ts`, `src/app/dashboard/layout.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 11 passed (11)`, `Tests 49 passed (49)`
+  - `pnpm build` (`next build`): `Compiled successfully in 4.0s`, `Finished TypeScript in 6.6s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (46.3s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Completed `src/components/ui/sidebar.tsx` with automatic pathname-based active key resolution (`resolveSidebarKey`), real tutor name/initials (`getInitials`) and optional `counts` props (removing hardcoded sample badges from the rendered dashboard), `/help` route alignment, strict token classes (`text-surface`, `text-ink`, `bg-overlay`), and a keyboard-accessible (`Escape` + overlay click) mobile top bar & drawer under `1024 px` (`lg:hidden`) so `360 px` and `768 px` never overflow.
+  - Updated `src/app/dashboard/layout.tsx` to pass the signed-in tutor's identity into `<Sidebar />` and added the `Overview.dc.html` canvas background (`bg-bg`) and responsive main padding (`px-4 pt-6 pb-12 sm:px-6 lg:px-10`).
+  - Added unit tests in `src/components/ui/sidebar.test.ts`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Remaining Phase 1 primitives (`tabs`, `step-bar`, `switch`, `card`, `overlays`) and shared frames (`AdminSidebar`, `CohortHeader`, `PhoneBar`, `PhoneTabBar`, `LearnerTopBar`) are ready for the next Phase 1 pieces.
+- **Next piece proposed:** Phase 1 Piece 2 — Remaining UI primitives (`tabs.tsx`, `step-bar.tsx`, `switch.tsx`, `card.tsx`, `overlays.tsx`).
+
+## 2026-12-06 — Phase 1 Piece 1 (`Main` board): Core UI primitives in `src/components/ui/`
+
+- **Feature ID:** Phase 1 shared design system (`design/boards/Main.dc.html`, `design/TOKENS.md`, `design-to-code` skill)
+- **Files changed:** `src/components/ui/button.tsx`, `src/components/ui/badge.tsx`, `src/components/ui/field.tsx`, `src/components/ui/code-input.tsx`, `src/components/ui/code-input.test.ts`, `src/components/ui/progress-bar.tsx`, `src/components/ui/progress-bar.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 10 passed (10)`, `Tests 47 passed (47)`
+  - `pnpm build` (`next build`): `Compiled successfully in 3.0s`, `Finished TypeScript in 8.6s`, 9/9 static pages
+- **Done when statements covered:**
+  - Built `Button` (`primary`, `secondary`, `danger`, `link`, `icon`; `sm`/`md`/`lg`; disabled state), `Badge` (`solid`, `grey`, `outline`, `outline-ink`, `dashed`, optional `strikethrough`), `Field` + `Checkbox` (with the 2 px ink border + `"!"` circle error pattern), `CodeInput` (6-box OTP with `autocomplete="one-time-code"` on box 1, paste-all-6, keyboard arrows/backspace), and `ProgressBar` (with optional 70% certificate threshold tick mark).
+  - Zero hex colour values outside `src/styles/tokens.css`; all styles map to `@theme inline` tokens from `design/TOKENS.md`.
+  - Unit tests cover `CodeInput` digit sanitization/paste and `ProgressBar` clamping.
+- **Open issues:** None (visual comparison against `design/screens/Main.png` will run on `/dev/components` in Phase 1 Piece 4).
+- **Next piece proposed:** Phase 1 Piece 2 — Remaining UI primitives (`tabs.tsx` for `PillTabs` + `SegmentedFilter`, `step-bar.tsx`, `switch.tsx`, `card.tsx` for `Card`/`StatCard`/`SidePanel`/`StateCard`, `overlays.tsx` for `Dialog` + `Sheet`).
+
+## 2026-12-06 — Screen 18 (Piece B2): Remove top Create cohort button from dashboard header
+
+- **Feature ID:** Screen 18 (Tutor dashboard header cleanup)
+- **Files changed:** `src/features/cohorts/tutor-dashboard.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 44 passed (44)`
+  - `pnpm build` (`next build`): `Compiled successfully in 3.0s`, `Finished TypeScript in 10.4s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (58.0s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Removed the `Create cohort` button from the top dashboard header while keeping the `Create cohort` CTA inside the `Current cohorts` empty state.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:** None.
+- **Next piece proposed:** Piece 3 — Database Models & Live Data Wiring (`prisma/schema.prisma`, `src/features/cohorts/queries.ts` + `queries.test.ts`, live wiring in `src/app/dashboard/page.tsx`).
+
+## 2026-12-06 — Screen 18 / F4 / F10 / F15 / F28 (Piece B): Modern Tailwind Tutor Dashboard redesign
+
+- **Feature ID:** Screen 18 (Tutor dashboard), F2/F39 (verification banner), F4–F6 (current cohorts), F10 (total earnings in ₦), F15 (upcoming classes in WAT), F28 (students & trainees progress table)
+- **Files changed:** `src/features/cohorts/tutor-dashboard-sections.tsx`, `src/features/cohorts/tutor-students-table.tsx`, `src/features/cohorts/tutor-dashboard.tsx`, `src/app/dashboard/page.tsx`, deleted `src/features/cohorts/tutor-dashboard.module.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 44 passed (44)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.9s`, `Finished TypeScript in 10.7s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (58.6s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Modern Tailwind CSS layout mapped strictly to `src/design-system/token.css` (black, white, one grey; zero raw hex values).
+  - 4 responsive KPI summary cards (`Total cohorts`, `Total earnings` in `₦`, `Total students`, `Upcoming classes` in `WAT`).
+  - 2-column desktop workspace grid (`Current cohorts` with seat capacity bar + status badge on the left, `Upcoming classes` rail in WAT on the right), stacking cleanly on mobile.
+  - Full-width `Students & trainees` table (Name & email, Cohort, Attendance %, Assignments %, Certificate status pill against 70% thresholds) with horizontal scroll containment at `360 px` and a clean empty state.
+  - Removed obsolete `tutor-dashboard.module.css` per owner approval.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Dashboard renders initial zero/empty overview data until Piece 3 adds the Prisma models and wires live database queries.
+- **Next piece proposed:** Piece 3 — Database Models & Live Data Wiring (`prisma/schema.prisma` for `Cohort` & `ClassSession`, `src/features/cohorts/queries.ts` + `queries.test.ts`, live wiring in `src/app/dashboard/page.tsx`, and exact owner migrate command).
+
+## 2026-12-06 — Screen 18 (Piece A): Install & configure Tailwind CSS v4 with design-token mapping
+
+- **Feature ID:** Screen 18 prerequisite (Tailwind CSS v4 wired to `src/design-system/token.css`, Boundary 2 approved)
+- **Files changed:** `package.json`, `pnpm-lock.yaml`, `postcss.config.mjs`, `src/app/globals.css`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 44 passed (44)`
+  - `pnpm build` (`next build`): `Compiled successfully in 4.4s`, `Finished TypeScript in 10.3s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (59.8s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Installed `tailwindcss@4.3.5` and `@tailwindcss/postcss@4.3.5` pinned exact in `package.json`.
+  - Configured `postcss.config.mjs` and mapped `src/design-system/token.css` variables into `@theme inline` in `src/app/globals.css`, wrapping base resets inside `@layer base` so Tailwind utilities never collide with existing CSS Modules.
+  - All 52 Playwright tests pass across `360`, `768`, `1024`, and `1440 px` with zero regressions.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:** None.
+- **Next piece proposed:** Piece B — Redesign Tutor Dashboard Screen 18 in Tailwind CSS (4 KPI summary cards, 2-column Current Cohorts + Upcoming Classes layout, and full-width Students/Trainees table; remove obsolete `tutor-dashboard.module.css`).
+
+## 2026-12-06 — Screen 14 / Screen 18 (Piece 2b): Dashboard header with Notifications center & Welcome Tutor pill
+
+- **Feature ID:** Screen 14 (Notifications), Screen 18 (Tutor dashboard), F21/F33/F46 (alerts moved to header notifications center)
+- **Files changed:** `src/components/dashboard-shell.tsx`, `src/components/dashboard-shell.module.css`, `src/features/cohorts/tutor-dashboard.tsx`, `src/features/cohorts/tutor-dashboard-sections.tsx`, `src/app/dashboard/page.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 44 passed (44)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.6s`, `Finished TypeScript in 15.5s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (1.2m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Added a top dashboard header inside `DashboardShell` (visible on every tutor dashboard tab) with a notification bell button (opening the Notification Messages Center popover, closing on `Escape` or outside click) and a `"Welcome, Tutor"` user pill.
+  - Moved alerts out of the main `TutorDashboard` body into the header Notification Messages Center (`alerts` prop on `DashboardShell`, ready for live Prisma data in Piece 3).
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Notifications center shows the empty state (`0 unread`) until Piece 3 wires live database records.
+- **Next piece proposed:** Piece 3 — Database Models & Live Data Wiring (`prisma/schema.prisma`, `src/features/cohorts/queries.ts` + `queries.test.ts`, live wiring in `src/app/dashboard/page.tsx`, and exact owner migrate command).
+
+## 2026-12-06 — Screen 18 / F2 / F4 / F15 (Piece 2): Tutor Dashboard UI & Naira/WAT formatters
+
+- **Feature ID:** Screen 18 (Tutor dashboard), F2/F39 (verification banner), F4/F5/F6 (cohort cards + empty state), F15 (next classes in WAT), F21/F33/F46 (alerts section)
+- **Files changed:** `src/features/cohorts/format.ts`, `src/features/cohorts/format.test.ts`, `src/features/cohorts/tutor-dashboard.module.css`, `src/features/cohorts/tutor-dashboard-sections.tsx`, `src/features/cohorts/tutor-dashboard.tsx`, `src/app/dashboard/page.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 44 passed (44)`
+  - `pnpm build` (`next build`): `Compiled successfully in 5.0s`, `Finished TypeScript in 15.6s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (1.1m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Pure formatters convert whole kobo to `₦` (`formatNairaFromKobo`) and UTC timestamps/dates to `WAT` (`Africa/Lagos`) (`formatWatDateTime`, `formatWatDate`), covered by 4 unit tests in `src/features/cohorts/format.test.ts`.
+  - Screen 18 renders the header (`Dashboard` + `Create cohort`), verification status banner, unread alerts, next classes in WAT, and responsive cohort cards grid (1 col at `360 px`, 2 cols at `768 px`+, 3 cols at `1200 px`+) using only `token.css` variables.
+  - `src/app/dashboard/page.tsx` remains thin and passes initial typed `TutorDashboardData` to `<TutorDashboard />`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Dashboard currently renders initial empty state data until Piece 3 adds the `Cohort` / `ClassSession` Prisma models and wires live `getTutorDashboardData(user.id)`.
+  - Authenticated `/dashboard` Playwright coverage will be expanded once a test-session helper or seeded tutor fixture is in place.
+- **Next piece proposed:** Piece 3 — Database Models & Live Data Wiring (`prisma/schema.prisma` for `Cohort` & `ClassSession`, `src/features/cohorts/queries.ts` + `queries.test.ts`, wire live data in `src/app/dashboard/page.tsx`, and provide exact owner migrate command).
+
+## 2026-12-06 — Screen 18 / F47 (Piece 1b): Show all 8 tutor sidebar links upfront (including Students)
+
+- **Feature ID:** Screen 18 (Tutor dashboard sidebar), F47 (Help link on signed-in screens), plus owner-requested `Students` tab
+- **Files changed:** `src/components/dashboard-shell.tsx`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 40 passed (40)`
+  - `pnpm build` (`next build`): `Compiled successfully in 1423ms`, `Finished TypeScript in 10.0s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (54.4s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Sidebar now renders all 8 tutor links upfront (`Dashboard`, `Students`, `Earnings`, `Team`, `Integrations`, `Profile`, `Settings`, `Help`) plus `Log out`, with automatic active-route highlighting (`aria-current="page"`) and hover pills from `token.css`.
+  - Implementation plan updated with the `Students` tab and resolved sidebar decision.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - The 7 sub-routes (`/dashboard/students`, `/dashboard/earnings`, `/dashboard/team`, `/dashboard/integrations`, `/dashboard/profile`, `/dashboard/settings`, `/dashboard/help`) do not have page files yet and will be built one by one as we go.
+- **Next piece proposed:** Piece 2 — Tutor Dashboard Screen 18 UI & Formatters (`src/features/cohorts/format.ts`, `tutor-dashboard.module.css`, `tutor-dashboard-sections.tsx`, `tutor-dashboard.tsx`, `src/app/dashboard/page.tsx`, plus unit and e2e tests).
+
+## 2026-12-06 — Screen 18 / F12 / F47 (Piece 1): Tutor role guard & sidebar navigation shell
+
+- **Feature ID:** Screen 18 (Tutor dashboard), F12 (role-based dashboard access), F47 (Help link on signed-in screens)
+- **Files changed:** `src/app/dashboard/layout.tsx`, `src/components/dashboard-shell.tsx`, `src/components/dashboard-shell.module.css`, `src/lib/auth/guard.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 40 passed (40)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.7s`, `Finished TypeScript in 12.9s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (1.3m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Signed-out visitors to `/dashboard` redirect to `/auth?mode=login`; signed-in non-tutor accounts (`TA`, `LEARNER`, `ADMIN`) receive an `Access denied` view without rendering tutor dashboard content (`canAccessDashboard(user, ["TUTOR"])`).
+  - Unit tests in `src/lib/auth/guard.test.ts` confirm `TUTOR` is allowed and `null`, `TA`, `LEARNER`, and `ADMIN` are denied.
+  - Sidebar renders `Dashboard` (with active black pill via `usePathname()` and subtle grey hover pill from `token.css`), `Help` (F47, currently `mailto:support@kohorts.app` until Screen 38 `/help` is built), and `Log out`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Sidebar currently shows `Dashboard`, `Help`, and `Log out` to avoid dead links; `Earnings`, `Team`, `Integrations`, `Profile`, and `Settings` will be added as each screen is built (unless you prefer them shown now).
+- **Next piece proposed:** Piece 2 — Tutor Dashboard Screen 18 UI & Formatters (`src/features/cohorts/format.ts`, `tutor-dashboard.module.css`, `tutor-dashboard-sections.tsx`, `tutor-dashboard.tsx`, `src/app/dashboard/page.tsx`, plus unit and e2e tests).
+
+## 2026-12-05 — F1/F12: Logout → email-step login; consolidate auth session reader
+
+- **Feature ID:** F1, F12 (logout redirect target + `getCurrentUser` consolidation)
+- **Files changed:** `src/components/logout-button.tsx`, `src/components/dashboard-shell.tsx`, `src/components/session-card.tsx`, `src/features/onboarding/actions.ts`, `src/lib/auth/cookies.ts`, `src/app/dashboard/layout.tsx`, deleted `src/lib/auth/cookies.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 39 passed (39)`
+  - `pnpm build` (`next build`): `Compiled successfully`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (44.5s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Logout hard-reloads to `/auth?mode=login`, so the auth form always lands on the email step ("Log in to Kohorts") rather than restoring the cached "Enter your code" step; the session is still revoked server-side in `signOutAction`.
+  - Removed the duplicated `readSessionUser` from `cookies.ts` (+ its `cookies.test.ts`); `getSignedInUserAction` now uses `getCurrentUser()` from `src/lib/auth/guard.ts`.
+- **Open issues:**
+  - `getCurrentUser` (the session→user read) lost its dedicated unit test with the consolidation; `guard.test.ts` only covers `canAccessDashboard`. Add a `getCurrentUser` test if you want that read path covered.
+- **Next piece proposed:** Commit the auth + dashboard-protection pieces on branch `auth`.
+
+## 2026-12-05 — F12: Confirmed server-side `/dashboard` URL protection (unit + e2e)
+
+- **Feature ID:** F12 (Server-side session guard for `/dashboard`; PRD 4.1 Security)
+- **Files changed:** `src/lib/auth/guard.ts`, `src/lib/auth/guard.test.ts`, `src/app/dashboard/layout.tsx`, `src/components/dashboard-shell.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 8 passed (8)`, `Tests 42 passed (42)`
+  - `pnpm build` (`next build`): `Compiled successfully in 3.7s`, `Finished TypeScript in 5.7s`, `ƒ /dashboard` (Dynamic)
+  - `pnpm test:e2e` (`playwright test`): `52 passed (1.1m)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - Direct visits to `/dashboard` without a valid session cookie or with a forged cookie are rejected on the server in `src/app/dashboard/layout.tsx` (`export const instant = false`) and redirected to `/auth?mode=login` without rendering any dashboard content.
+  - `DashboardShell` `"Log out"` revokes the DB session via `signOutAction()` before redirecting to `/auth?mode=login`.
+- **Open issues:** None.
+- **Next piece proposed:** Piece 8 (remaining Vitest unit tests for header nav + `/api/health`, plus `.github/workflows/ci.yml`).
+
+## 2026-12-05 — F1/F12: Auth-protect `/dashboard`, server-side logout, login → `/dashboard`
+
+- **Feature ID:** F1, F12 (auth protection, real server-side logout, post-login redirect)
+- **Files changed:** `src/lib/auth/cookies.ts`, `src/lib/auth/cookies.test.ts`, `src/features/onboarding/actions.ts`, `src/lib/auth/rate-limit.ts`, `src/lib/auth/rate-limit-prisma.ts`, `src/app/dashboard/layout.tsx`, `src/components/dashboard-shell.tsx`, `src/components/dashboard-shell.module.css`, `src/components/auth-code-form.tsx`, `src/components/session-card.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 7 passed (7)`, `Tests 40 passed (40)`
+  - `pnpm build` (`next build`): `Compiled successfully`, static pages `(9/9)`; `/dashboard` is now dynamic (`ƒ`)
+  - `pnpm test:e2e` (`playwright test`): `48 passed (41.7s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/dashboard` is auth-protected: the layout reads the session server-side (`readSessionUser`) and `redirect("/auth?mode=login")` when there is no valid session; `export const instant = false` marks it a blocking route.
+  - Logout is fully server-side: `signOutAction` revokes the DB session + clears the cookie and `redirect()`s, wired via `<form action={signOutAction}>` in both the dashboard shell and the home `SessionCard`.
+  - Login success now routes to `/dashboard` (`router.push("/dashboard")`).
+  - `readSessionUser` unit-tested (null without a cookie, the user for a valid session, null for a missing user).
+- **Open issues:**
+  - Removed the sign-out rate limit (`signOutIp` 30/15 min + `limitSignOut`): it had no real value (you can only log yourself out) and is incompatible with a clean server-side redirect logout. Flag for review if you want it restored.
+  - Role-specific dashboard routing (tutor dashboard vs. learner "My Bootcamps", PRD F13 / screens 9 & 18) is not implemented yet — all signed-in users land on the single `/dashboard`.
+- **Next piece proposed:** Commit this piece, then start F13 role-based dashboards (or the remaining scaffold unit tests + CI workflow from Piece 6).
+
+## 2026-12-05 — Piece 6: Dashboard shell (`/dashboard`)
+
+- **Feature ID:** Scaffold — Piece 6 (Dashboard shell; PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/components/dashboard-shell.module.css`, `src/components/dashboard-shell.tsx`, `src/app/dashboard/layout.tsx`, `src/app/dashboard/page.tsx`, `tests/e2e/dashboard.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 6 passed (6)`, `Tests 37 passed (37)`
+  - `pnpm build` (`next build`): `Compiled successfully in 2.6s`, `Finished TypeScript in 4.6s`, static pages `(9/9)` including `/dashboard`
+  - `pnpm test:e2e` (`playwright test`): `52 passed (55.1s)` across `width-360`, `width-768`, `width-1024`, `width-1440`
+- **Done when statements covered:**
+  - `/dashboard` renders a left sidebar (`768 px`+) and an empty main area holding only `<h1>Dashboard</h1>`.
+  - Sidebar contains only the `"Kohorts"` text logo, `"Dashboard"` link (`aria-current="page"`), and `"Log out"` button linking to `/auth?mode=login` (consolidated login route).
+  - Below `768 px`, the sidebar collapses into a top bar with a keyboard-accessible `"Menu"` / `"Close"` button (`aria-expanded`, `aria-controls`, `Escape` close).
+  - All styles use strictly CSS variables from `src/design-system/token.css`.
+  - Playwright verifies no horizontal scroll, keyboard reach, zero axe violations, and `"Log out"` navigation at all 4 PRD widths.
+- **Open issues:**
+  - `/dashboard` is not auth-protected yet (scaffold shell only; server-side session & role checks will be wired next).
+- **Next piece proposed:** Piece 8 — Remaining unit tests (header link list + `/api/health` ok/error responses with a fake Prisma client) and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+
 ## 2026-12-05 — F1/F12: Check "email on file" at Send-code (both modes)
 
 - **Feature ID:** F1, F12 (Owner request: block login for unknown emails and signup for existing emails at the Send-code step)

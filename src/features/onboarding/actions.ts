@@ -1,19 +1,15 @@
 "use server";
 
-import {
-  clearSessionCookie,
-  readSessionUserId,
-  setSessionCookie,
-} from "@/lib/auth/cookies";
+import { redirect } from "next/navigation";
+import { clearSessionCookie, setSessionCookie } from "@/lib/auth/cookies";
 import { requestCode, verifyCode, type AuthMode } from "@/lib/auth/codes";
+import { getCurrentUser } from "@/lib/auth/guard";
 import { signInCodeEmail } from "@/lib/auth/email";
 import {
   limitRequestCode,
-  limitSignOut,
   limitVerifyCode,
 } from "@/lib/auth/rate-limit-prisma";
 import { sendMail } from "@/lib/mailer";
-import { prisma } from "@/lib/prisma";
 import {
   requestCodeSchema,
   verifyCodeSchema,
@@ -131,35 +127,12 @@ export async function getSignedInUserAction(): Promise<{
   email: string;
   role: string;
 } | null> {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) return null;
-
-  try {
-    const userId = await readSessionUserId(secret);
-    if (!userId) return null;
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { email: true, role: true },
-    });
-    return user ? { email: user.email, role: user.role } : null;
-  } catch {
-    return null;
-  }
+  const user = await getCurrentUser();
+  return user ? { email: user.email, role: user.role } : null;
 }
 
-export async function signOutAction(): Promise<
-  | { ok: true }
-  | { ok: false; reason: "rate-limited"; retryAfterSeconds: number }
-> {
+export async function signOutAction(): Promise<void> {
   const secret = requireSecret();
-  const limit = await limitSignOut(secret);
-  if (!limit.allowed) {
-    return {
-      ok: false,
-      reason: "rate-limited",
-      retryAfterSeconds: limit.retryAfterSeconds,
-    };
-  }
   await clearSessionCookie(secret);
-  return { ok: true };
+  redirect("/auth?mode=login");
 }

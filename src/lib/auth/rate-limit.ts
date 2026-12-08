@@ -35,11 +35,6 @@ export const AUTH_RATE_LIMITS = {
     limit: 20,
     windowMs: 15 * MINUTE,
   },
-  signOutIp: {
-    name: "auth:signout:ip:15m",
-    limit: 30,
-    windowMs: 15 * MINUTE,
-  },
 } as const satisfies Record<string, RateLimitRule>;
 
 export interface RateLimitEntry {

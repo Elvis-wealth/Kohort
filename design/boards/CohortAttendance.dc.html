@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cohort: attendance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1120px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="cohorts" hint-size="100%,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+<dc-import name="CohortHeader" active="attendance" hint-size="100%,200px"></dc-import>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<label for="cls" style="font-size: 14px; font-weight: 500">Class</label>
+<select id="cls" style="height: 44px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 15px Inter, sans-serif; min-width: 280px"><option>Thu 3 Dec · Week 5: Flow review</option><option>Tue 1 Dec · Week 5: User flows</option><option>Thu 26 Nov · Week 4: Wireframe review</option></select>
+<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E5E5; font-size: 14px"><strong>66</strong> of 85 present</span>
+<a href="https://forms.gle/4tQk8sLw" style="font-size: 14px; font-weight: 600">Open check-in form responses</a>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #525252; background: #FAFAFA"><th style="padding: 14px 20px; font-weight: 500">Learner</th><th style="padding: 14px 12px; font-weight: 500">Join click</th><th style="padding: 14px 12px; font-weight: 500">Status</th><th style="padding: 14px 20px; font-weight: 500">Last change</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<tr style="border-top: 1px solid #EDEDED">
+<td style="padding: 12px 20px; font-weight: 600"><a href="LearnerDetail.dc.html" style="text-decoration: none; color: #171717">{{ r.name }}</a></td>
+<td style="padding: 12px; color: #404040">{{ r.click }}</td>
+<td style="padding: 12px"><div role="radiogroup" aria-label="{{ r.aria }}" style="display: inline-flex; padding: 3px; border-radius: 10px; background: #F0F0F0; gap: 3px"><button type="button" role="radio" aria-checked="{{ r.pOn }}" onClick="{{ r.setP }}" style="{{ r.pStyle }}">Present</button><button type="button" role="radio" aria-checked="{{ r.aOn }}" onClick="{{ r.setA }}" style="{{ r.aStyle }}">Absent</button></div></td>
+<td style="padding: 12px 20px; color: #6B6B6B">{{ r.log }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">Showing 8 of 85. A Join click marks Present. Change anyone, for example after a phone dial-in. Every change is logged.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { edits: {} }; }
+renderVals() {
+const data = [
+  ['Femi Ogunleye', 'No click', 'A', 'Auto: no Join click'],
+  ['Chidinma Eze', 'No click', 'A', 'Auto: no Join click'],
+  ['Aisha Bello', '6:58 PM', 'P', 'Auto: Join click'],
+  ['Ngozi Okafor', '6:52 PM', 'P', 'Auto: Join click'],
+  ['Kunle Bakare', '7:01 PM', 'P', 'Auto: Join click'],
+  ['Zainab Lawal', 'No click', 'P', 'Ibrahim Musa (TA), 4 Dec: phone dial-in'],
+  ['Seun Adebayo', '7:12 PM', 'P', 'Auto: Join click'],
+  ['Emeka Nwosu', 'No click', 'A', 'Auto: no Join click']
+];
+const seg = (on) => 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font: 600 13px Inter, sans-serif; cursor: pointer; ' + (on ? 'background: #0A0A0A; color: #FFFFFF' : 'background: transparent; color: #404040');
+const rows = data.map(([name, click, def, log], i) => {
+  const v = this.state.edits[i] ?? def;
+  const changed = this.state.edits[i] !== undefined && this.state.edits[i] !== def;
+  return {
+    name, click, aria: 'Attendance for ' + name,
+    pOn: v === 'P' ? 'true' : 'false', aOn: v === 'A' ? 'true' : 'false',
+    pStyle: seg(v === 'P'), aStyle: seg(v === 'A'),
+    log: changed ? 'Tobi Adeyemi, just now' : log,
+    setP: () => this.setState({ edits: { ...this.state.edits, [i]: 'P' } }),
+    setA: () => this.setState({ edits: { ...this.state.edits, [i]: 'A' } })
+  };
+});
+return { rows };
+}
+}
+</script>
+</body>
+</html>

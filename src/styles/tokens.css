@@ -1,0 +1,84 @@
+/* Kohorts design tokens (neutral v0) — from design/TOKENS.md.
+   This is the only file that holds colour values. Font loads via next/font (Inter). */
+
+:root {
+  /* Palette primitives (referenced by Tailwind @theme to avoid self-referential cycles) */
+  --kohorts-ink: #0a0a0a;
+  --kohorts-text: #171717;
+  --kohorts-text-strong: #262626;
+  --kohorts-text-secondary: #404040;
+  --kohorts-text-muted: #525252;
+  --kohorts-text-subtle: #6b6b6b;
+  --kohorts-text-faint: #737373;
+  --kohorts-border-strong: #a3a3a3;
+  --kohorts-border: #d4d4d4;
+  --kohorts-border-subtle: #e5e5e5;
+  --kohorts-divider: #ededed;
+  --kohorts-fill: #f0f0f0;
+  --kohorts-bg: #f5f5f5;
+  --kohorts-bg-raised: #fafafa;
+  --kohorts-bg-inset: #e9e9e9;
+  --kohorts-surface: #ffffff;
+  --kohorts-surface-alt: #fafafa;
+  --kohorts-overlay: rgba(10, 10, 10, 0.4);
+  --kohorts-shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --kohorts-font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Colour tokens (design/TOKENS.md) */
+  --color-ink: var(--kohorts-ink);
+  --color-text: var(--kohorts-text);
+  --color-text-strong: var(--kohorts-text-strong);
+  --color-text-secondary: var(--kohorts-text-secondary);
+  --color-text-muted: var(--kohorts-text-muted);
+  --color-text-subtle: var(--kohorts-text-subtle);
+  --color-text-faint: var(--kohorts-text-faint);
+  --color-border-strong: var(--kohorts-border-strong);
+  --color-border: var(--kohorts-border);
+  --color-border-subtle: var(--kohorts-border-subtle);
+  --color-divider: var(--kohorts-divider);
+  --color-fill: var(--kohorts-fill);
+  --color-bg: var(--kohorts-bg);
+  --color-bg-raised: var(--kohorts-bg-raised);
+  --color-surface: var(--kohorts-surface);
+  --color-overlay: var(--kohorts-overlay);
+
+  /* Shadow */
+  --shadow-segment: var(--kohorts-shadow-segment);
+
+  /* Type scale, tracking (em), and line heights (design/TOKENS.md) */
+  --font-sans: var(--kohorts-font-sans);
+
+  --kohorts-text-display: clamp(40px, 6vw, 68px);
+  --kohorts-text-headline-lg: 32px;
+  --kohorts-text-headline: 24px;
+  --kohorts-text-title-lg: 20px;
+  --kohorts-text-title: 18px;
+  --kohorts-text-body-lg: 16px;
+  --kohorts-text-body: 15px;
+  --kohorts-text-body-sm: 14px;
+  --kohorts-text-label: 13px;
+  --kohorts-text-label-sm: 12px;
+  --kohorts-text-eyebrow: 12px;
+
+  --text-display: var(--kohorts-text-display);
+  --text-headline-lg: var(--kohorts-text-headline-lg);
+  --text-headline: var(--kohorts-text-headline);
+  --text-title-lg: var(--kohorts-text-title-lg);
+  --text-title: var(--kohorts-text-title);
+  --text-body-lg: var(--kohorts-text-body-lg);
+  --text-body: var(--kohorts-text-body);
+  --text-body-sm: var(--kohorts-text-body-sm);
+  --text-label: var(--kohorts-text-label);
+  --text-label-sm: var(--kohorts-text-label-sm);
+  --text-eyebrow: var(--kohorts-text-eyebrow);
+
+  --tracking-display: -0.02em;
+  --tracking-headline: -0.01em;
+  --tracking-tight: -0.0075em;
+  --tracking-eyebrow: 0.06em;
+
+  --leading-display: 1.1;
+  --leading-heading: 1.2;
+  --leading-body: 1.5;
+  --leading-label: 1.45;
+}

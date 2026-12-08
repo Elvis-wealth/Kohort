@@ -4,3 +4,5 @@ allowBuilds:
   esbuild: true
   prisma: true
   "@prisma/engines": true
+minimumReleaseAgeExclude:
+  - lucide-react@1.88.0

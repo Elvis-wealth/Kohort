@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tutor sign-up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 840px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap">
+<section style="flex: 1 1 420px; box-sizing: border-box; background: #0A0A0A; color: #FFFFFF; padding: 48px clamp(24px, 5vw, 64px); display: flex; flex-direction: column; gap: 28px; justify-content: center">
+<a href="Landing.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF"><span style="width: 32px; height: 32px; border-radius: 9px; background: #FFFFFF; color: #0A0A0A; font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">K</span><span style="font-size: 22px; font-weight: 700">Kohorts</span></a>
+<h2 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; max-width: 460px">Run your bootcamp in one place</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; font-size: 16px; line-height: 1.45; max-width: 460px">
+<li style="display: flex; gap: 12px"><strong>1</strong><span>Sign up with your email</span></li>
+<li style="display: flex; gap: 12px"><strong>2</strong><span>Add your details and bank account. We decide within 2 working days</span></li>
+<li style="display: flex; gap: 12px"><strong>3</strong><span>Build your cohort while you wait, then publish</span></li>
+</ol>
+</section>
+<section style="flex: 1 1 420px; box-sizing: border-box; padding: 48px clamp(16px, 5vw, 64px); display: flex; align-items: center; justify-content: center">
+<div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 20px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 26px; font-weight: 700">Create a tutor account</h1><p style="margin: 0; font-size: 15px; color: #525252">We will email you a 6-digit code.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="em" style="font-size: 14px; font-weight: 500">Email address</label><input id="em" type="email" value="tobi@example.com" style="height: 48px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 16px Inter, sans-serif"></div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #0A0A0A">I agree to the <a href="Terms.dc.html" style="font-weight: 600">Terms and Privacy Policy</a></label>
+<a href="VerifyEmail.dc.html" style="height: 48px; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Send code</a>
+<p style="margin: 0; font-size: 14px; color: #525252; text-align: center">Already have an account? <a href="SignIn.dc.html" style="font-weight: 600">Sign in</a></p>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":840}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

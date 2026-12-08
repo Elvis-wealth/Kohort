@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submissions on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; position: relative; overflow: hidden">
+
+<div style="height: 100%; display: flex; flex-direction: column">
+<header style="height: 56px; flex: none; padding: 0 16px; background: #FFFFFF; border-bottom: 1px solid #EDEDED; display: flex; align-items: center; justify-content: space-between"><span style="font-size: 17px; font-weight: 700">Submissions</span><span style="font-size: 13px; color: #525252">23 to review</span></header>
+<div style="flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<button type="button" onClick="{{ r.open }}" style="width: 100%; min-height: 68px; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 12px; background: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font-family: Inter, sans-serif; color: #171717; cursor: pointer"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><strong style="font-size: 15px">{{ r.name }}</strong><span style="font-size: 13px; color: #525252">{{ r.task }} · {{ r.sent }}</span></span><span style="{{ r.badge }}">{{ r.status }}</span></button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+<section role="dialog" aria-modal="true" aria-labelledby="sh" style="position: absolute; inset: 0; background: #FFFFFF; display: flex; flex-direction: column">
+<header style="height: 56px; flex: none; padding: 0 4px 0 8px; border-bottom: 1px solid #EDEDED; display: flex; align-items: center; justify-content: space-between"><button type="button" onClick="{{ close }}" aria-label="Close review" style="width: 44px; height: 44px; border: 0; background: none; font-size: 22px; cursor: pointer">×</button><span style="font-size: 14px; color: #525252">{{ pos }}</span><span style="display: flex"><button type="button" onClick="{{ prev }}" aria-label="Previous submission" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" onClick="{{ next }}" aria-label="Next submission" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></span></header>
+<div style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">{{ p.cohort }}</span><h2 id="sh" style="margin: 0; font-size: 20px; font-weight: 600">{{ p.task }}</h2><span style="font-size: 14px; color: #404040"><a href="LearnerDetail.dc.html" style="font-weight: 600">{{ p.name }}</a> · sent {{ p.sent }}</span><span style="{{ p.badge }}">{{ p.status }}</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><div style="height: 120px; border-radius: 10px; background: #EDEDED; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box; font-size: 12px; color: #404040">Image 1</div><div style="height: 120px; border-radius: 10px; background: #EDEDED; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box; font-size: 12px; color: #404040">Image 2</div></div>
+<a href="#" style="min-height: 44px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 10px; text-decoration: none; font-size: 14px; display: flex; align-items: center">{{ p.link }}</a>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #404040">{{ p.note }}</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cm" style="font-size: 14px; font-weight: 500">Comment for the learner</label><textarea id="cm" rows="4" placeholder="Optional" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 16px Inter, sans-serif; resize: vertical"></textarea></div>
+<span style="font-size: 13px; color: #525252">{{ p.effect }}</span>
+</div>
+<footer style="flex: none; padding: 12px 16px 20px; border-top: 1px solid #EDEDED; display: flex; gap: 8px"><button type="button" onClick="{{ next }}" style="flex: 1; height: 52px; border: 0; border-radius: 12px; background: #0A0A0A; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">Mark reviewed, next</button><button type="button" onClick="{{ next }}" style="height: 52px; padding: 0 16px; border: 1px solid #D4D4D4; border-radius: 12px; background: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Skip</button></footer>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { open: 0 }; }
+renderVals() {
+const pill = 'align-self: flex-start; padding: 3px 10px; flex: none; border-radius: 999px; font-size: 12px; font-weight: 600;';
+const badges = { 'Late': pill + ' border: 1px dashed #737373', 'Submitted': pill + ' background: #F0F0F0' };
+const data = [
+  ['Femi Ogunleye', 'Week 4: Wireframes', 'Figma link', '2 Dec, 9:05 PM', 'Late', '60% reviewed · this review brings him to 80%'],
+  ['Seun Adebayo', 'Week 4: Wireframes', '3 images', '1 Dec, 6:10 PM', 'Submitted', '60% reviewed · this review brings him to 80%'],
+  ['Ngozi Okafor', 'Week 4: Wireframes', 'Figma link', '3 Dec, 5:22 PM', 'Late', '80% reviewed · this review brings her to 100%'],
+  ['Uche Obi', 'Week 5: User flows', '1 PDF', '4 Dec, 8:40 AM', 'Submitted', '40% reviewed · this review brings him to 60%'],
+  ['Zainab Lawal', 'Week 5: User flows', '2 images', '5 Dec, 9:41 AM', 'Submitted', '80% reviewed · this review brings her to 100%'],
+  ['Aisha Bello', 'Week 5: User flows', 'Figma link', '5 Dec, 11:02 AM', 'Submitted', '80% reviewed · this review brings her to 100%']
+];
+const open = this.state.open, n = data.length;
+const rows = data.map((d, i) => ({ name: d[0], task: d[1], sent: d[3], status: d[4], badge: badges[d[4]], open: () => this.setState({ open: i }) }));
+const o = data[open < 0 ? 0 : open];
+const p = { name: o[0], task: o[1], sent: o[3], status: o[4], badge: badges[o[4]], cohort: 'UI/UX Bootcamp, Cohort 4',
+  link: o[2].includes('Figma') ? 'Figma file (opens in a new tab)' : 'Download files',
+  note: 'Learner note: "' + (o[4] === 'Late' ? 'Sorry this is late, my power went off on Monday.' : 'Here is my work for this week.') + '"',
+  effect: o[5] + '. The learner sees your comment within 10 seconds.' };
+return { rows, p, isOpen: open >= 0, pos: (open + 1) + ' of 23',
+  close: () => this.setState({ open: -1 }),
+  next: () => this.setState({ open: (open + 1) % n }),
+  prev: () => this.setState({ open: (open - 1 + n) % n }) };
+}
+}
+</script>
+</body>
+</html>

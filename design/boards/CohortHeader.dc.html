@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cohort header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; display: flex; flex-direction: column; gap: 20px; font-family: Inter, system-ui, sans-serif; color: #171717">
+<nav aria-label="Breadcrumb" style="font-size: 14px; color: #525252; display: flex; gap: 8px"><a href="Cohorts.dc.html" style="color: #525252">Cohorts</a><span aria-hidden="true">/</span><span style="color: #0A0A0A; font-weight: 600">UI/UX Bootcamp, Cohort 4</span></nav>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 32px; font-weight: 700; color: #0A0A0A">UI/UX Bootcamp, Cohort 4</h1><span style="padding: 4px 10px; border-radius: 999px; background: #F0F0F0; color: #262626; font-size: 13px; font-weight: 600">Enrolment closed</span></div>
+<p style="margin: 0; font-size: 14px; color: #525252">3 Nov to 13 Dec · Week 5 of 6 · Tue and Thu, 7:00 PM WAT · Google Meet · WhatsApp community</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="CohortEditor.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; color: #0A0A0A; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Edit cohort</a>
+<a href="ClassEditor.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Add class</a>
+<a href="CancelCohort.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; color: #0A0A0A; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Cancel cohort</a>
+</div>
+</div>
+<nav aria-label="Cohort sections" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E5E5E5">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+<a href="{{ t.href }}" aria-current="{{ t.cur }}" style="{{ t.style }}">{{ t.label }}</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["schedule","learners","attendance","assignments","review","announcements"],"default":"schedule"},"$preview":{"width":1100,"height":200}}'>
+class Component extends DCLogic {
+renderVals() {
+const active = this.props.active ?? 'schedule';
+const defs = [['schedule', 'Schedule', 'CohortSchedule.dc.html'], ['learners', 'Learners 85', 'CohortDetail.dc.html'], ['attendance', 'Attendance', 'CohortAttendance.dc.html'], ['assignments', 'Assignments 5', 'CohortAssignments.dc.html'], ['review', 'Review queue 18', 'Submissions.dc.html'], ['announcements', 'Announcements', 'CohortAnnouncements.dc.html']];
+const tabs = defs.map(([id, label, href]) => ({
+  label, href, cur: id === active ? 'page' : undefined,
+  style: 'padding: 12px; text-decoration: none; font-size: 14px; ' + (id === active ? 'border-bottom: 2px solid #0A0A0A; color: #0A0A0A; font-weight: 600' : 'color: #525252')
+}));
+return { tabs };
+}
+}
+</script>
+</body>
+</html>

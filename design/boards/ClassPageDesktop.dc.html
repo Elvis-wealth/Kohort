@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class (desktop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1120px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717">
+<dc-import name="LearnerTopBar" active="bootcamps" hint-size="100%,64px"></dc-import>
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 16px">
+<a href="CohortHomeDesktop.dc.html" style="font-size: 14px; font-weight: 600">← Back</a>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 520px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">UI/UX Bootcamp, Cohort 4</span><h1 style="margin: 0; font-size: 22px; font-weight: 700">{{ title }}</h1><span style="font-size: 14px; color: #404040">{{ when }}</span></div>
+<sc-if value="{{ isLive }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 14px">Google Meet · 90 minutes</span>
+<button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #0A0A0A; color: #FFFFFF; font: 600 17px Inter, sans-serif">Join class</button>
+<span style="font-size: 13px; line-height: 1.5; color: #525252">Tapping Join opens Meet in a new tab and marks you present. Join opens 15 minutes before start and closes when class ends.</span>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><button type="button" style="height: 44px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 15px Inter, sans-serif">Check in</button><button type="button" style="height: 44px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 15px Inter, sans-serif">Link not working?</button></div><span style="font-size: 13px; line-height: 1.5; color: #525252">Check in opens your tutor's Google Form. Link not working? tells your tutor and TAs.</span>
+</div>
+</sc-if>
+<sc-if value="{{ isEarly }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 12px">
+<button type="button" disabled style="height: 52px; border: 1px solid #D4D4D4; border-radius: 12px; background: #F5F5F5; color: #737373; font: 600 17px Inter, sans-serif">Join opens at 6:45 PM</button>
+<button type="button" style="height: 44px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 15px Inter, sans-serif">Add to calendar</button>
+</div>
+</sc-if>
+<sc-if value="{{ isPast }}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; overflow: hidden; display: flex; flex-direction: column">
+<div style="aspect-ratio: 16 / 9; background: #171717; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 56px; height: 56px; border-radius: 50%; background: #FFFFFF; color: #0A0A0A; display: inline-flex; align-items: center; justify-content: center" aria-label="Play recording"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px">Recording · 1 h 28 min</strong><span style="font-size: 13px; color: #525252">Plays from the tutor's Google Drive.</span></div>
+</div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px dashed #A3A3A3; font-size: 14px; line-height: 1.5">You missed this class. Watching the recording does not count as attendance.</p>
+</sc-if>
+<section style="padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Before class</h2><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #404040">Bring your persona from week 2. We will sketch three onboarding screens together.</p><a href="#" style="font-size: 14px; font-weight: 600">Wireframe kit (Figma)</a></section>
+</div>
+<aside style="flex: 1 1 280px; max-width: 360px; padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 10px"><strong style="font-size: 15px">Other classes</strong><a href="ClassPageDesktop.dc.html" style="font-size: 14px">Week 3: Journey maps (part 2) · Recording</a><a href="ClassPageDesktop.dc.html" style="font-size: 14px">Week 3: Journey maps · Missed</a><a href="ClassPageDesktop.dc.html" style="font-size: 14px">Week 2: Personas (part 2) · Recording</a><a href="CohortHomeDesktop.dc.html" style="font-size: 14px; font-weight: 600">All classes</a></aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["join open","before join","past"],"default":"join open"},"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.props.state ?? 'join open';
+const past = s === 'past';
+return { isLive: s === 'join open', isEarly: s === 'before join', isPast: past,
+  title: past ? 'Week 3: Journey maps' : 'Week 4: Wireframes',
+  when: past ? 'Tue 1 Dec, 7 PM WAT' : 'Tue 8 Dec, 7 PM WAT' };
+}
+}
+</script>
+</body>
+</html>

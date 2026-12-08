@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submissions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#404040}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1080px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="submissions" hint-size="100%,960px"></dc-import></div>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 36px; font-weight: 700; color: #0A0A0A">Submissions</h1><p style="margin: 0; font-size: 15px; color: #525252">Every assignment sent in, from all your cohorts. Oldest first.</p></div>
+<button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; color: #0A0A0A; font: 600 15px Inter, sans-serif">Mark selected reviewed</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div role="tablist" aria-label="Cohort" style="display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #E9E9E9">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span style="color: #6B6B6B; font-weight: 500">{{ t.count }}</span></button>
+</sc-for>
+</div>
+<label for="status" style="font-size: 14px; color: #525252">Status</label>
+<select id="status" style="height: 44px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 14px Inter, sans-serif; color: #171717"><option>Not reviewed</option><option>Reviewed</option><option>All</option></select>
+<label for="assign" style="font-size: 14px; color: #525252">Assignment</label>
+<select id="assign" style="height: 44px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 14px Inter, sans-serif; color: #171717"><option>All assignments</option><option>Week 4: Wireframes</option><option>Week 5: User flows</option><option>Week 2: Moodboard</option></select>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #525252; background: #FAFAFA"><th style="padding: 14px 8px 14px 20px; width: 28px"><label style="position: absolute; left: -9999px" for="all">Select all</label><input id="all" type="checkbox" style="width: 18px; height: 18px; accent-color: #0A0A0A"></th><th style="padding: 14px 12px; font-weight: 500">Learner</th><th style="padding: 14px 12px; font-weight: 500">Assignment</th><th style="padding: 14px 12px; font-weight: 500">Sent</th><th style="padding: 14px 12px; font-weight: 500">Status</th><th style="padding: 14px 20px"><span style="position: absolute; left: -9999px">Open</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<tr style="{{ r.rowStyle }}">
+<td style="padding: 14px 8px 14px 20px"><input type="checkbox" aria-label="{{ r.selectLabel }}" style="width: 18px; height: 18px; accent-color: #0A0A0A"></td>
+<td style="padding: 14px 12px"><div style="display: flex; flex-direction: column; gap: 2px"><a href="LearnerDetail.dc.html" style="font-weight: 600; text-decoration: none; color: #171717">{{ r.name }}</a><span style="font-size: 13px; color: #6B6B6B">{{ r.cohort }}</span></div></td>
+<td style="padding: 14px 12px"><div style="display: flex; flex-direction: column; gap: 2px"><span>{{ r.task }}</span><span style="font-size: 13px; color: #6B6B6B">{{ r.files }}</span></div></td>
+<td style="padding: 14px 12px; color: #404040; white-space: nowrap">{{ r.sent }}</td>
+<td style="padding: 14px 12px"><span style="{{ r.badge }}">{{ r.status }}</span></td>
+<td style="padding: 14px 20px; text-align: right"><button type="button" onClick="{{ r.open }}" style="height: 36px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A; cursor: pointer">Review</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">{{ footer }}</p>
+</section>
+
+<aside aria-labelledby="panel" style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B6B6B">{{ p.cohort }}</span><h2 id="panel" style="margin: 0; font-size: 20px; font-weight: 600">{{ p.task }}</h2><span style="font-size: 14px; color: #404040"><a href="LearnerDetail.dc.html" style="font-weight: 600">{{ p.name }}</a> · sent {{ p.sent }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="height: 120px; border-radius: 10px; background: #EDEDED; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box; font-size: 12px; color: #404040">Image 1 preview</div>
+<div style="height: 120px; border-radius: 10px; background: #EDEDED; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box; font-size: 12px; color: #404040">Image 2 preview</div>
+</div>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #E5E5E5; border-radius: 10px; text-decoration: none; color: #171717; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>{{ p.link }}</a>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #404040">{{ p.note }}</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="comment" style="font-size: 14px; font-weight: 500">Comment for the learner</label><textarea id="comment" rows="4" placeholder="Optional" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 15px Inter, sans-serif; color: #171717; resize: vertical"></textarea></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 15px Inter, sans-serif">Mark reviewed</button><a href="LearnerDetail.dc.html" style="height: 44px; padding: 0 16px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; color: #0A0A0A; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center">All of {{ p.first }}'s work</a></div>
+<span style="font-size: 13px; color: #6B6B6B">{{ p.effect }}</span>
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { cohort: 'all', open: 0 }; }
+renderVals() {
+const pill = 'padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;';
+const badges = { 'Late': pill + ' border: 1px dashed #737373; color: #404040', 'Submitted': pill + ' background: #F0F0F0; color: #262626' };
+const data = [
+  ['Femi Ogunleye', 'c4', 'Week 4: Wireframes', 'Figma link · 2 images', '2 Dec, 9:05 PM', 'Late', '60% reviewed · this review brings him to 80%'],
+  ['Seun Adebayo', 'c4', 'Week 4: Wireframes', '3 images', '1 Dec, 6:10 PM', 'Submitted', '60% reviewed · this review brings him to 80%'],
+  ['Ngozi Okafor', 'c4', 'Week 4: Wireframes', 'Figma link', '3 Dec, 5:22 PM', 'Late', '80% reviewed · this review brings her to 100%'],
+  ['Uche Obi', 'c4', 'Week 5: User flows', '1 PDF', '4 Dec, 8:40 AM', 'Submitted', '40% reviewed · this review brings him to 60%'],
+  ['Ada Nnaji', 'c2', 'Week 2: Moodboard', '4 images', '4 Dec, 7:15 PM', 'Submitted', '50% reviewed · this review brings her to 100%'],
+  ['Zainab Lawal', 'c4', 'Week 5: User flows', '2 images', '5 Dec, 9:41 AM', 'Submitted', '80% reviewed · this review brings her to 100%'],
+  ['Aisha Bello', 'c4', 'Week 5: User flows', 'Figma link', '5 Dec, 11:02 AM', 'Submitted', '80% reviewed · this review brings her to 100%'],
+  ['Tolu Martins', 'c2', 'Week 2: Moodboard', 'Google Doc link', '6 Dec, 1:30 PM', 'Submitted', '50% reviewed · this review brings him to 100%']
+];
+const names = { c4: 'UI/UX Bootcamp, Cohort 4', c2: 'Product Design, Cohort 2' };
+const { cohort, open } = this.state;
+const shown = data.map((d, i) => ({ d, i })).filter(({ d }) => cohort === 'all' || d[1] === cohort);
+const rows = shown.map(({ d, i }) => ({
+  name: d[0], cohort: names[d[1]], task: d[2], files: d[3], sent: d[4], status: d[5], badge: badges[d[5]],
+  selectLabel: 'Select ' + d[0],
+  rowStyle: 'border-top: 1px solid #EDEDED;' + (i === open ? ' background: #F5F5F5' : ''),
+  open: () => this.setState({ open: i })
+}));
+const o = data[open];
+const p = {
+  name: o[0], first: o[0].split(' ')[0], cohort: names[o[1]], task: o[2], sent: o[4],
+  link: o[3].includes('Figma') ? 'Figma file (opens in a new tab)' : o[3].includes('Doc') ? 'Google Doc (opens in a new tab)' : 'Download files',
+  note: 'Learner note: "' + (o[5] === 'Late' ? 'Sorry this is late, my power went off on Monday.' : 'Here is my work for this week.') + '"',
+  effect: o[6] + '. The learner sees your comment within 10 seconds.'
+};
+const defs = [['all', 'All cohorts', 23], ['c4', 'UI/UX Bootcamp, Cohort 4', 18], ['c2', 'Product Design, Cohort 2', 5]];
+const tabs = defs.map(([id, label, count]) => ({
+  label, count, selected: cohort === id ? 'true' : 'false',
+  style: 'height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: 600 14px Inter, sans-serif; cursor: pointer; ' + (cohort === id ? 'background: #FFFFFF; color: #0A0A0A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: #404040'),
+  pick: () => this.setState({ cohort: id, open: shown.length ? (id === 'all' ? 0 : data.findIndex((d) => d[1] === id)) : 0 })
+}));
+const footer = 'Showing ' + rows.length + ' of ' + (cohort === 'all' ? 23 : cohort === 'c4' ? 18 : 5) + ' not reviewed · select up to 50 to mark reviewed at once';
+return { tabs, rows, p, footer };
+}
+}
+</script>
+</body>
+</html>
