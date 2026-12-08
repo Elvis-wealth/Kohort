@@ -58,7 +58,8 @@ Screen numbers and routes are from PRD 3.4. "Phase" is the build phase in the An
 | `SubmissionsMobile` | Submissions review on phone (26, full-screen sheet) | 390 | 26 | /tutor/submissions | 6 |
 | `CohortAnnouncements` | Cohort: announcements (27) | 1440 | 27 | /tutor/cohorts/[id]/announcements | 6 |
 | `CancelCohort` | Cancel cohort and refunds (F44) | 1440 | 44 | Dialog on screen 20 | 7 |
-| `Classes` | Classes: this week, all cohorts | 1440 | 41 | /tutor/classes | 6 |
+| `Classes` | Classes: month calendar, all cohorts | 1440 | 41 | /tutor/classes | 6 |
+| `ClassesMobile` | Classes: calendar, phone | 390 | 41 | /tutor/classes (under 1024 px) | 6 |
 | `Learners` | Learners: all cohorts | 1440 | 42 | /tutor/learners | 6 |
 | `LearnerDetail` | Learner detail: submissions per cohort (screen 23) | 1440 | 23 | /tutor/learners/[learnerId] | 6 |
 | `TutorCertificates` | Certificates: all cohorts | 1440 | 43 | /tutor/certificates | 7 |

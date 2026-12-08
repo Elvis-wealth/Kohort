@@ -18,6 +18,9 @@ export function LogoutButton({
   const handleLogout = () => {
     startTransition(async () => {
       await signOutAction();
+      // Full page load resets the auth form to the email step.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/auth?mode=login";
     });
   };
 

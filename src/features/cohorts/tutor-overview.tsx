@@ -21,7 +21,9 @@ export function TutorOverview({
         <OverviewAlertsCard alerts={data.alerts} />
         <OverviewNextClassesCard classes={data.nextClasses} />
       </div>
-      <OverviewCohortsGrid cohorts={data.cohorts} />
+      {data.cohorts.length > 0 ? (
+        <OverviewCohortsGrid cohorts={data.cohorts} />
+      ) : null}
     </div>
   );
 }

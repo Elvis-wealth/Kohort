@@ -19,6 +19,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  ResponsiveTable,
+  type ResponsiveTableColumn,
+} from "@/components/ui/responsive-table";
+import {
   COHORT_SEAT_FILTERS,
   COHORT_SORTS,
   filterCohortsBySeats,
@@ -77,52 +81,109 @@ export function getCohortTabCounts(
   };
 }
 
-function CohortTableRow({ row }: Readonly<{ row: CohortListRow }>) {
-  return (
-    <tr className="border-t border-divider">
-      <td className="px-5 py-4">
-        <Link
-          href={row.href}
-          className="flex min-w-0 max-w-[280px] flex-col gap-0.5 text-text hover:text-secondary"
+const COHORT_TABLE_COLUMNS: readonly ResponsiveTableColumn<CohortListRow>[] = [
+  {
+    header: "Cohort",
+    headerClassName: "px-5 py-3.5 font-medium",
+    cellClassName: "px-5 py-4",
+    cell: (row) => (
+      <Link
+        href={row.href}
+        className="flex min-w-0 max-w-[280px] flex-col gap-0.5 text-text hover:text-secondary"
+      >
+        <span className="truncate text-body font-semibold text-ink">
+          {row.title}
+        </span>
+        <span className="truncate text-label text-muted">{row.dates}</span>
+      </Link>
+    ),
+  },
+  {
+    header: "Status",
+    cell: (row) => (
+      <Badge variant={STATUS_BADGE_VARIANT[row.status]}>{row.status}</Badge>
+    ),
+  },
+  {
+    header: "Progress",
+    cellClassName: "px-3 py-4 text-secondary",
+    cell: (row) => row.week,
+  },
+  {
+    header: "Seats paid",
+    cell: (row) => (
+      <div className="flex min-w-[110px] flex-col gap-1.5">
+        <span className="font-semibold text-ink">{row.seats}</span>
+        <div
+          className="h-1 w-full overflow-hidden rounded-full bg-divider"
+          aria-hidden="true"
         >
-          <span className="truncate text-body font-semibold text-ink">
-            {row.title}
-          </span>
-          <span className="truncate text-label text-muted">{row.dates}</span>
-        </Link>
-      </td>
-      <td className="px-3 py-4">
-        <Badge variant={STATUS_BADGE_VARIANT[row.status]}>{row.status}</Badge>
-      </td>
-      <td className="px-3 py-4 text-secondary">{row.week}</td>
-      <td className="px-3 py-4">
-        <div className="flex min-w-[110px] flex-col gap-1.5">
-          <span className="font-semibold text-ink">{row.seats}</span>
           <div
-            className="h-1 w-full overflow-hidden rounded-full bg-divider"
-            aria-hidden="true"
-          >
-            <div
-              className="h-full rounded-full bg-ink"
-              style={{ width: `${row.pct}%` }}
-            />
-          </div>
+            className="h-full rounded-full bg-ink"
+            style={{ width: `${row.pct}%` }}
+          />
         </div>
-      </td>
-      <td className="px-3 py-4 text-text">{row.att}</td>
-      <td className="px-3 py-4 text-text">{row.rev}</td>
-      <td className="px-3 py-4 text-secondary">{row.next}</td>
-      <td className="px-5 py-4 text-right">
-        <Button
-          href={row.href}
-          variant="secondary"
-          size="sm"
-          className="min-h-11 rounded-[8px]"
-        >
-          {row.action}
-        </Button>
-      </td>
-    </tr>
+      </div>
+    ),
+  },
+  {
+    header: "Avg attendance",
+    cellClassName: "px-3 py-4 text-text",
+    cell: (row) => row.att,
+  },
+  {
+    header: "Avg reviewed",
+    cellClassName: "px-3 py-4 text-text",
+    cell: (row) => row.rev,
+  },
+  {
+    header: "Next",
+    cellClassName: "px-3 py-4 text-secondary",
+    cell: (row) => row.next,
+  },
+  {
+    header: <span className="sr-only">Actions</span>,
+    headerClassName: "relative px-5 py-3.5",
+    cellClassName: "px-5 py-4 text-right",
+    cell: (row) => (
+      <Button
+        href={row.href}
+        variant="secondary"
+        size="sm"
+        className="min-h-11 rounded-[8px]"
+      >
+        {row.action}
+      </Button>
+    ),
+  },
+];
+
+function renderCohortCard(row: CohortListRow) {
+  return (
+    <Link
+      href={row.href}
+      className="flex flex-col gap-3 px-5 py-4 text-text transition-colors hover:bg-bg"
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate text-body-lg font-semibold text-ink">
+          {row.title}
+        </span>
+        <span className="truncate text-label text-muted">{row.dates}</span>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <Badge variant={STATUS_BADGE_VARIANT[row.status]}>{row.status}</Badge>
+        <span className="text-label font-semibold text-ink">{row.seats}</span>
+      </div>
+      <div
+        className="h-1 w-full overflow-hidden rounded-full bg-divider"
+        aria-hidden="true"
+      >
+        <div
+          className="h-full rounded-full bg-ink"
+          style={{ width: `${row.pct}%` }}
+        />
+      </div>
+    </Link>
   );
 }
 
@@ -382,66 +443,18 @@ function FilterMenu({
   );
 }
 
-function CohortsTable({
-  rows,
-  hasAnyCohorts,
-}: Readonly<{
-  rows: readonly CohortListRow[];
-  hasAnyCohorts: boolean;
-}>) {
+function CohortsEmptyNoCohorts() {
   return (
-    <section className="w-full min-w-0 overflow-hidden rounded-[16px] border border-line-subtle bg-surface">
-      <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[900px] border-collapse text-body-sm">
-          <thead>
-            <tr className="bg-surface-alt text-left text-muted">
-              <th className="px-5 py-3.5 font-medium">Cohort</th>
-              <th className="px-3 py-3.5 font-medium">Status</th>
-              <th className="px-3 py-3.5 font-medium">Progress</th>
-              <th className="px-3 py-3.5 font-medium">Seats paid</th>
-              <th className="px-3 py-3.5 font-medium">Avg attendance</th>
-              <th className="px-3 py-3.5 font-medium">Avg reviewed</th>
-              <th className="px-3 py-3.5 font-medium">Next</th>
-              <th className="relative px-5 py-3.5">
-                <span className="sr-only">Open</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {!hasAnyCohorts ? (
-              <tr className="border-t border-divider">
-                <td colSpan={8} className="px-5 py-16 text-center">
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-muted">
-                      <Users size={24} aria-hidden="true" />
-                    </div>
-                    <p className="text-body font-semibold text-ink">
-                      No cohort created yet
-                    </p>
-                    <Button
-                      href="/dashboard/cohorts/new"
-                      variant="primary"
-                      size="md"
-                    >
-                      <Plus size={16} aria-hidden="true" />
-                      Create new Cohort
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr className="border-t border-divider">
-                <td colSpan={8} className="px-5 py-12 text-center text-muted">
-                  No cohorts match your filters.
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => <CohortTableRow key={row.id} row={row} />)
-            )}
-          </tbody>
-        </table>
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-muted">
+        <Users size={24} aria-hidden="true" />
       </div>
-    </section>
+      <p className="text-body font-semibold text-ink">No cohort created yet</p>
+      <Button href="/dashboard/cohorts/new" variant="primary" size="md">
+        <Plus size={16} aria-hidden="true" />
+        Create new Cohort
+      </Button>
+    </div>
   );
 }
 
@@ -458,6 +471,12 @@ export function CohortsList({
     searchCohorts(filterCohortsBySeats(tabbedRows, seatFilter), query),
     sortBy
   );
+  const emptyState =
+    rows.length === 0 ? (
+      <CohortsEmptyNoCohorts />
+    ) : (
+      <p className="text-muted">No cohorts match your filters.</p>
+    );
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 px-[clamp(16px,3vw,40px)] pt-6 pb-12">
@@ -518,7 +537,14 @@ export function CohortsList({
         </div>
       </div>
 
-      <CohortsTable rows={visibleRows} hasAnyCohorts={rows.length > 0} />
+      <ResponsiveTable
+        items={visibleRows}
+        columns={COHORT_TABLE_COLUMNS}
+        renderCard={renderCohortCard}
+        getKey={(row) => row.id}
+        emptyState={emptyState}
+        minWidth="880px"
+      />
 
       <p className="text-label text-muted">
         Averages use the PRD 3.2 rules: attendance = classes attended ÷ classes

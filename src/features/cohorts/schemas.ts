@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { meetingLinkSchema } from "@/features/classes/links";
 
 const COMMUNITY_HOSTS = new Set(["chat.whatsapp.com", "discord.gg"]);
 
@@ -48,3 +49,108 @@ export const createCohortSchema = z
   });
 
 export type CreateCohortInput = z.infer<typeof createCohortSchema>;
+
+export interface CohortFormRawInput {
+  title: string;
+  description: string;
+  curriculumOutline: string;
+  priceNaira: string;
+  capacity: string;
+  startsAt: string;
+  endsAt: string;
+  defaultClassLink: string;
+  communityLink: string;
+}
+
+export type CohortFieldErrors = Partial<
+  Record<keyof CohortFormRawInput, string>
+>;
+
+export function slugifyCohortTitle(title: string): string {
+  const base = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return base || "cohort";
+}
+
+export function parseNairaToKobo(raw: string): number {
+  const cleaned = raw.replace(/[,₦\s]/g, "").trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return Number.NaN;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN;
+}
+
+function parseDateInput(raw: string): Date | undefined {
+  const trimmed = raw.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
+  const date = new Date(`${trimmed}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function collectPreErrors(raw: CohortFormRawInput) {
+  const priceKobo = parseNairaToKobo(raw.priceNaira);
+  const capacity = Number(raw.capacity.trim());
+  const startsAt = parseDateInput(raw.startsAt);
+  const endsAt = parseDateInput(raw.endsAt);
+  const defaultClassLink = raw.defaultClassLink.trim();
+
+  const fieldErrors: CohortFieldErrors = {};
+  if (!Number.isFinite(priceKobo)) fieldErrors.priceNaira = "Price is required";
+  if (!Number.isInteger(capacity))
+    fieldErrors.capacity = "Capacity is required";
+  if (!startsAt) fieldErrors.startsAt = "Start date is required";
+  if (!endsAt) fieldErrors.endsAt = "End date is required";
+  if (defaultClassLink) {
+    const linkCheck = meetingLinkSchema.safeParse(defaultClassLink);
+    if (!linkCheck.success) {
+      fieldErrors.defaultClassLink =
+        linkCheck.error.issues[0]?.message ?? "Invalid meeting link";
+    }
+  }
+  return {
+    priceKobo,
+    capacity,
+    startsAt,
+    endsAt,
+    defaultClassLink,
+    fieldErrors,
+  };
+}
+
+export function validateCohortFormValues(raw: CohortFormRawInput) {
+  const pre = collectPreErrors(raw);
+  const parsed = createCohortSchema.safeParse({
+    title: raw.title,
+    description: raw.description,
+    curriculumOutline: raw.curriculumOutline,
+    priceKobo: Number.isFinite(pre.priceKobo) ? pre.priceKobo : 0,
+    capacity: Number.isInteger(pre.capacity) ? pre.capacity : 0,
+    startsAt: pre.startsAt ?? new Date(0),
+    endsAt: pre.endsAt ?? new Date(0),
+    communityLink: raw.communityLink.trim() || undefined,
+  });
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? "") as
+        keyof CohortFormRawInput | "priceKobo";
+      const mapped: keyof CohortFormRawInput =
+        key === "priceKobo" ? "priceNaira" : (key as keyof CohortFormRawInput);
+      if (!pre.fieldErrors[mapped]) pre.fieldErrors[mapped] = issue.message;
+    }
+  }
+  if (Object.keys(pre.fieldErrors).length > 0 || !parsed.success) {
+    return { ok: false as const, fieldErrors: pre.fieldErrors };
+  }
+  return {
+    ok: true as const,
+    data: {
+      ...parsed.data,
+      defaultClassLink: pre.defaultClassLink || null,
+      communityLink: parsed.data.communityLink ?? null,
+    },
+  };
+}

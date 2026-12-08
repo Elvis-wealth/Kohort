@@ -43,15 +43,20 @@ export function OverviewHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[36px] leading-[1.2] tracking-[-0.01em] font-bold text-ink">
+        <h1 className="text-[28px] leading-[1.2] tracking-[-0.01em] font-bold text-ink sm:text-[36px]">
           Welcome {userName}
         </h1>
         <p className="text-body text-muted">
           {cohortsCount} cohorts · {learnersCount} learners · times in WAT
         </p>
       </div>
-      <div className="flex items-center gap-3">
-        <Button href="/dashboard/cohorts/new" variant="primary" size="md">
+      <div className="flex w-full items-center gap-3 sm:w-auto">
+        <Button
+          href="/dashboard/cohorts/new"
+          variant="primary"
+          size="md"
+          className="w-full sm:w-auto"
+        >
           <Plus size={16} aria-hidden="true" />
           Create cohort
         </Button>

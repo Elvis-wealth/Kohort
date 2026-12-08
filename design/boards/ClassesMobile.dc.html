@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Classes, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>/*K-TRACKING*/[style*="letter-spacing: -0.0075em"] :is(button,input,select,textarea){letter-spacing:inherit}[style*="font-size: 24px"],[style*="font-size: 26px"],[style*="font-size: 28px"],[style*="font-size: 30px"],[style*="font-size: 32px"],[style*="font-size: 34px"],[style*="font-size: 36px"],[style*="font: 600 24px"]{letter-spacing:-0.01em}[style*="font-size: 40px"],[style*="font-size: 44px"],[style*="font-size: clamp("]{letter-spacing:-0.02em}
+body{margin:0}
+a{color:#0A0A0A}
+</style>
+</helmet>
+<div style="letter-spacing: -0.0075em; width: 390px; min-height: 1340px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-direction: column">
+<header style="height: 56px; flex: none; padding: 0 8px 0 4px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; gap: 4px">
+<button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<span style="flex: 1; font-size: 17px; font-weight: 600">Classes</span>
+<a href="ClassEditor.dc.html" aria-label="Add class" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: #0A0A0A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+</header>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 6px; overflow-x: auto" role="tablist" aria-label="Cohort">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ c.sel }}" onClick="{{ c.go }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+</div>
+<section aria-label="December 2026" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" aria-label="Previous month" style="width: 40px; height: 40px; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">December 2026</h2>
+<button type="button" aria-label="Next month" style="width: 40px; height: 40px; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ weekdays }}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 12px; font-weight: 500; color: #737373; padding-bottom: 2px">{{ w }}</span></sc-for>
+<sc-for list="{{ cells }}" as="d" hint-placeholder-count="35">
+<sc-if value="{{ d.blank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+<sc-if value="{{ d.day }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.selected }}" aria-label="{{ d.aria }}" style="{{ d.btn }}"><span>{{ d.num }}</span><span style="{{ d.dot }}"></span></button></sc-if>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; border-top: 1px solid #EDEDED; font-size: 12px; color: #525252">
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #0A0A0A"></span>Today</span>
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #A3A3A3"></span>Upcoming</span>
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #737373"></span>Held</span>
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1.5px dashed #0A0A0A"></span>No recording</span>
+</div>
+</section>
+<h2 style="margin: 4px 0 0; font-size: 17px; font-weight: 600">{{ dayLabel }}</h2>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<article style="background: #1C1C1C; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #A3A3A3">{{ sel.meta }}</span><strong style="font-size: 20px; font-weight: 600">{{ sel.title }}</strong><span style="font-size: 14px; color: #D4D4D4">{{ sel.time }}</span></div><span style="{{ sel.badge }}">{{ sel.status }}</span></div>
+<dl style="margin: 0; display: flex; flex-direction: column; font-size: 14px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #333333"><dt style="color: #A3A3A3">Class link</dt><dd style="margin: 0">Google Meet</dd></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #333333"><dt style="color: #A3A3A3">Attendance</dt><dd style="margin: 0">{{ sel.att }}</dd></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #333333"><dt style="color: #A3A3A3">Recording</dt><dd style="margin: 0; font-weight: 600">{{ sel.rec }}</dd></div>
+</dl>
+<a href="{{ sel.mainHref }}" style="height: 48px; border-radius: 12px; background: #FFFFFF; color: #0A0A0A; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ sel.main }}</a>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><a href="ClassEditor.dc.html" style="height: 44px; border: 1px solid #525252; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">Edit class</a><a href="CohortAttendance.dc.html" style="height: 44px; border: 1px solid #525252; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">Attendance</a></div>
+</article>
+</sc-if>
+<sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}"><div style="padding: 20px 16px; border-radius: 16px; background: #F0F0F0; font-size: 14px; color: #525252; text-align: center">No class on this day.</div></sc-if>
+<h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600; color: #404040">Coming up</h2>
+<sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="4">
+<button type="button" onClick="{{ u.pick }}" style="width: 100%; padding: 12px 14px; border: 1px solid #E5E5E5; border-radius: 12px; background: #FFFFFF; display: flex; gap: 14px; align-items: center; text-align: left; font-family: Inter, sans-serif; color: #171717; cursor: pointer">
+<span style="width: 44px; flex: none; display: flex; flex-direction: column; align-items: center"><span style="font-size: 12px; color: #737373">{{ u.dow }}</span><strong style="font-size: 20px; font-weight: 700">{{ u.d }}</strong></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><span style="font-size: 12px; color: #737373">{{ u.meta }}</span><strong style="font-size: 15px; font-weight: 600">{{ u.title }}</strong><span style="font-size: 13px; color: #525252">{{ u.time }}</span></span>
+<span style="width: 8px; height: 8px; flex: none; border-radius: 50%; background: #A3A3A3"></span>
+</button>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1340}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { day: 8, f: 'all' }; }
+renderVals() {
+const TODAY = 8, lastActive = 19;
+const cls = [
+  { d: 1, k: 'c4', wk: 3, title: 'Journey maps', time: '7:00 to 8:30 PM', att: '78 of 85 present', rec: 'Attached' },
+  { d: 3, k: 'c4', wk: 3, title: 'Journey maps, part 2', time: '7:00 to 8:30 PM', att: '74 of 85 present', rec: 'Missing' },
+  { d: 5, k: 'pd', wk: 2, title: 'Problem framing', time: '10:00 to 11:30 AM', att: '38 of 41 present', rec: 'Attached' },
+  { d: 8, k: 'c4', wk: 4, title: 'Wireframes', time: '7:00 to 8:30 PM', att: 'Opens at 6:45 PM', rec: 'After class' },
+  { d: 10, k: 'c4', wk: 4, title: 'Wireframes, part 2', time: '7:00 to 8:30 PM', att: 'After class', rec: 'After class' },
+  { d: 12, k: 'pd', wk: 3, title: 'Design systems basics', time: '10:00 to 11:30 AM', att: 'After class', rec: 'After class' },
+  { d: 15, k: 'c4', wk: 5, title: 'User flows', time: '7:00 to 8:30 PM', att: 'After class', rec: 'After class' },
+  { d: 17, k: 'c4', wk: 5, title: 'User flows, part 2', time: '7:00 to 8:30 PM', att: 'After class', rec: 'After class' },
+  { d: 19, k: 'pd', wk: 4, title: 'Presenting your work', time: '10:00 to 11:30 AM', att: 'After class', rec: 'After class' }
+];
+const name = k => k === 'c4' ? 'UI/UX Bootcamp, Cohort 4' : 'Product Design, Cohort 2';
+const code = k => k === 'c4' ? 'UX4' : 'PD2';
+const dows = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
+const longDows = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'];
+const f = this.state.f, pickDay = this.state.day;
+const shown = cls.filter(c => f === 'all' || c.k === f);
+const cells = [{ blank: true }];
+for (let n = 1; n <= 31; n++) {
+  const c = shown.find(x => x.d === n);
+  const sel = n === pickDay, today = n === TODAY, past = n < TODAY, active = n <= lastActive;
+  let dot = 'width: 5px; height: 5px; box-sizing: border-box; border-radius: 50%; ';
+  if (!c) dot += 'background: transparent';
+  else if (today) dot += 'background: ' + (sel ? '#FFFFFF' : '#0A0A0A');
+  else if (past && c.rec === 'Missing') dot += 'border: 1.2px dashed ' + (sel ? '#FFFFFF' : '#0A0A0A');
+  else if (past) dot += 'border: 1.2px solid ' + (sel ? '#D4D4D4' : '#737373');
+  else dot += 'background: ' + (sel ? '#D4D4D4' : '#A3A3A3');
+  const bg = sel ? 'background: #1C1C1C; color: #FFFFFF; border: 1px solid #1C1C1C' : c ? 'background: #FFFFFF; color: #171717; border: 1px solid #D4D4D4' : active ? 'background: #F0F0F0; color: #737373; border: 1px solid transparent' : 'background: transparent; color: #737373; border: 1px solid transparent';
+  cells.push({ day: true, num: n, selected: String(sel), pick: () => this.setState({ day: n }), dot,
+    aria: n + ' December' + (c ? ', ' + c.title : ', no class'),
+    btn: 'height: 46px; border-radius: 10px; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: ' + (c || sel ? '600' : '400') + ' 14px Inter, sans-serif; ' + bg });
+}
+const c = shown.find(x => x.d === pickDay);
+const pill = 'flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;';
+let sel = {};
+if (c) {
+  const today = c.d === TODAY, past = c.d < TODAY;
+  const st = today ? ['Today', pill + ' background: #FFFFFF; color: #0A0A0A'] : past ? (c.rec === 'Missing' ? ['No recording', pill + ' border: 1px dashed #FFFFFF'] : ['Held', pill + ' background: #333333']) : ['Upcoming', pill + ' border: 1px solid #A3A3A3'];
+  sel = { meta: 'Wk ' + c.wk + ' · ' + name(c.k), title: c.title, time: c.time, att: c.att, rec: c.rec, status: st[0], badge: st[1],
+    main: past ? (c.rec === 'Missing' ? 'Attach recording' : 'Watch recording') : 'Open class link', mainHref: past ? 'CohortSchedule.dc.html' : '#' };
+}
+const upcoming = shown.filter(x => x.d > Math.max(TODAY - 1, pickDay)).slice(0, 4).map(x => ({ d: x.d, dow: dows[(x.d - 1) % 7], meta: 'Wk ' + x.wk + ' · ' + code(x.k), title: x.title, time: x.time, pick: () => this.setState({ day: x.d }) }));
+const on = 'height: 36px; padding: 0 14px; flex: none; border: 0; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer';
+const off = 'height: 36px; padding: 0 14px; flex: none; border: 1px solid #D4D4D4; border-radius: 999px; background: #FFFFFF; color: #171717; font: 600 14px Inter, sans-serif; cursor: pointer';
+const chips = [['all', 'All'], ['c4', 'UX4'], ['pd', 'PD2']].map(([k, l]) => ({ label: l, sel: String(f === k), style: f === k ? on : off, go: () => this.setState({ f: k, day: (cls.find(x => k === 'all' || x.k === k) || cls[0]).d }) }));
+return { cells, chips, weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], sel, hasSel: !!c, noSel: !c,
+  dayLabel: (pickDay === TODAY ? 'Today, ' : '') + longDows[(pickDay - 1) % 7] + ' ' + pickDay + ' December', upcoming };
+}
+}
+</script>
+</body>
+</html>

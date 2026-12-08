@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth/cookies";
 import { requestCode, verifyCode, type AuthMode } from "@/lib/auth/codes";
 import { getCurrentUser } from "@/lib/auth/guard";
@@ -134,5 +133,4 @@ export async function getSignedInUserAction(): Promise<{
 export async function signOutAction(): Promise<void> {
   const secret = requireSecret();
   await clearSessionCookie(secret);
-  redirect("/auth?mode=login");
 }

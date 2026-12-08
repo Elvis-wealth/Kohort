@@ -448,7 +448,7 @@ The Kohorts UI canvas is the visual spec for every screen (D15). Each row names 
 | --- | --- | --- |
 | Public screens 1 to 8, 36 | Logo and Sign in at the top. No menu. | Same, wider layout |
 | Learner screens 9 to 15, 37 to 39 | Top bar (`PhoneBar`): logo on main tabs, back arrow and page title on inner screens, hamburger on the right with a dot when notifications are unread. Bottom tab bar (`PhoneTabBar`) on every signed-in learner screen: Bootcamps, Recordings, Assignments, Certificates, Settings. Hamburger opens the Menu (39). | Top bar (`LearnerTopBar`): logo, My Bootcamps, Certificates, Help, notifications bell, avatar to Settings. No bottom tabs. |
-| Tutor screens 16 to 31, 40 to 44 | Only the review queue is drawn for phone (`SubmissionsMobile`). Other tutor screens: see OQ11. | Sidebar (`Sidebar`): Dashboard; Teach: Cohorts, Classes, Submissions, Announcements, Certificates; People: Learners, Team; Money: Earnings, Integrations; Help; profile card to Tutor profile. Inside one cohort, the tabs in `CohortHeader`: Schedule, Learners, Attendance, Assignments, Review, Announcements. |
+| Tutor screens 16 to 31, 40 to 44 | Drawn for phone: the review queue (`SubmissionsMobile`) and the Classes calendar (`ClassesMobile`). Other tutor screens: see OQ11. | Sidebar (`Sidebar`): Dashboard; Teach: Cohorts, Classes, Submissions, Announcements, Certificates; People: Learners, Team; Money: Earnings, Integrations; Help; profile card to Tutor profile. Inside one cohort, the tabs in `CohortHeader`: Schedule, Learners, Attendance, Assignments, Review, Announcements. |
 | Admin screens 32 to 35 | Not drawn; desktop only | Black sidebar (`AdminSidebar`): Approvals, Tutors, Disputes, AI reports |
 
 Rules for every screen (v1.4):
@@ -508,7 +508,7 @@ Rules for every screen (v1.4):
 | 30 | Integrations | `Integrations` | `/tutor/integrations` | Google connection for recordings; default links | Tutor | Connect, disconnect | None |
 | 31 | Tutor profile | `TutorProfile` | `/tutor/profile` | Photo, bio, links (F3), bank account, account deletion (E22) | Tutor | Save, delete | None |
 | 40 (v1.4) | Cohorts, all | `Cohorts` | `/tutor/cohorts` | Every cohort with status filter (Draft, Enrolment open, Enrolment closed, Paused, Cancelled, Ended) | Tutor | Filter, open, create | Cohort screens |
-| 41 (v1.4) | Classes this week | `Classes` | `/tutor/classes` | Classes across cohorts for the week | Tutor, TA | Open class | Class editor |
+| 41 (v1.4) | Classes calendar | `Classes` (desktop), `ClassesMobile` (phone: compact month grid, selected-day card, Coming up list) | `/tutor/classes` | Month calendar of classes across cohorts: cohort filter, status dot per class (today, upcoming, held, recording missing), detail panel for the selected class | Tutor, TA | Open class | Class editor |
 | 42 (v1.4) | Learners, all cohorts | `Learners` | `/tutor/learners` | Enrolled now and past learners; phone column for the tutor only | Tutor; TA per F36 | Search, open learner | Learner detail |
 | 43 (v1.4) | Certificates, all cohorts | `TutorCertificates` | `/tutor/certificates` | Who qualified, who is near, who fell short | Tutor | Open learner | Learner detail |
 | 44 (v1.4) | Cancel cohort | `CancelCohort` | Dialog on screen 20 | F44 refund per learner, total, Kohorts fee share, tutor share | Tutor | Confirm cancel | Cohorts |

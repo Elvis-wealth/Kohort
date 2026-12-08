@@ -2,6 +2,68 @@
 
 Newest entries appear at the top.
 
+## 2026-12-09 — `F4` / `F44` Server Actions: Wire `deleteCohortDraftAction` and `cancelCohortAction` (Piece 5b)
+
+- **Feature ID:** `F4` (delete draft), `F44` / Screen 44 (`CancelCohort` DB status transition; Flutterwave split-refund API & learner emails remain deferred pending open check `C6` and Payments `F8`–`F10`)
+- **Files changed:** `src/features/cohorts/actions.ts`, `src/features/cohorts/cancel-cohort-dialog.tsx`, `src/features/cohorts/cohort-editor.tsx`, `tests/e2e/F44-cancel-delete-cohort.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 18 passed (18)`, `Tests 81 passed (81)`
+  - `pnpm build` (`next build`, proxy env cleared): `Compiled successfully in 2.8s`, `Finished TypeScript in 5.5s`
+  - `pnpm exec playwright test tests/e2e/F44-cancel-delete-cohort.spec.ts --project=width-1440`: `2 passed (10.0s)` (verifies real PostgreSQL draft deletion, active cohort `status -> CANCELLED`, redirects to `/dashboard/cohorts`, zero axe violations)
+- **Done when statements covered:**
+  - `deleteCohortDraftAction`: enforces `TUTOR` role + ownership + `status === "DRAFT"` + `paidSeatsCount === 0`, deletes cohort from PostgreSQL, revalidates `/dashboard` & `/dashboard/cohorts`, and redirects to `/dashboard/cohorts`.
+  - `cancelCohortAction`: enforces `TUTOR` role + ownership + `confirmed === true` + non-draft/non-cancelled status, updates `status: "CANCELLED"` in PostgreSQL, revalidates paths, and redirects to `/dashboard/cohorts`.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `C6` and `C11` remain open; Flutterwave split refunds and learner refund emails will hook into `cancelCohortAction` once Payments (`F8`–`F10`) and Notifications (`F33`+) are built.
+- **Next piece proposed:** Piece 6 — Build Screen 21 (`ClassEditor` + `CohortSchedule`, `F15` / `F17`) so tutors can add, edit, and cancel classes on a cohort and see them live across `/dashboard` and `/dashboard/cohorts`.
+
+## 2026-12-08 — Screen 44 / `CancelCohort` + Delete Draft UI (`F4` / `F44`, UI-only)
+
+- **Feature ID:** Screen 44 (`design/boards/CancelCohort.dc.html`, `design/screens/CancelCohort.png`, `F4`, `F44`, PRD 4.1 Accessibility & Responsiveness) — UI-only per owner instruction (server deletion/cancellation + Flutterwave refunds to be wired later; `C6` and `C11` remain open).
+- **Files changed:** `src/features/cohorts/cancel-math.ts`, `src/features/cohorts/cancel-math.test.ts`, `src/features/cohorts/cancel-cohort-dialog.tsx`, `src/features/cohorts/cohort-editor-fields.tsx`, `src/features/cohorts/cohort-editor.tsx`, `src/app/dashboard/cohorts/[id]/edit/page.tsx`, `tests/e2e/F44-cancel-delete-cohort.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 18 passed (18)`, `Tests 81 passed (81)`
+  - `pnpm build` (`next build`, proxy env cleared): `Compiled successfully in 2.8s`, `Finished TypeScript in 7.5s`
+  - `pnpm exec playwright test tests/e2e/F44-cancel-delete-cohort.spec.ts --project=width-1440`: `2 passed (8.4s)` (conditional bottom danger zone for draft vs active cohort, exact F44 refund numbers `₦25,000` / `₦2,125,000` / `₦138,125` / `₦1,986,875`, checkbox gating, `Esc` close, zero horizontal overflow and zero axe violations at `1440×900` and `390×844`)
+- **Done when statements covered:**
+  - Bottom-of-page `CohortDangerZone` conditionally renders **Delete draft** for `DRAFT` cohorts and **Cancel cohort** for active cohorts (hidden when already `CANCELLED`).
+  - `calculateCancellationRefund` computes integer-kobo full and pro-rata refunds with the 6.5% Kohorts fee share (3 unit tests passing).
+  - `CancelCohortDialog` matches `design/screens/CancelCohort.png` and disables **Cancel and refund** until `"I understand this cannot be undone"` is checked.
+  - Visible differences from `design/screens/CancelCohort.png`: (1) **Cancel and refund** renders disabled (grey) until the checkbox is ticked rather than solid black while unchecked; (2) renders over the live `/dashboard/cohorts/[id]/edit` page instead of a flat grey canvas.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Server-side `deleteCohortDraftAction` and `cancelCohortAction` (plus Flutterwave refunds once `C6` is confirmed) are intentionally deferred per owner instruction.
+- **Next piece proposed:** Wire server-side delete/cancel actions, OR move to **Piece 6** (`ClassEditor` + `CohortSchedule`, `F15`/`F17`).
+
+## 2026-12-08 — Screen 19 / `CohortEditor` board (`F4` / `F7` / `F17`)
+
+- **Feature ID:** Screen 19 (`design/boards/CohortEditor.dc.html`, `design/screens/CohortEditor.png`, `F4`, `F7`, `F17`, PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/features/cohorts/actions.ts`, `src/features/cohorts/actions.test.ts`, `src/features/cohorts/cohort-editor-fields.tsx`, `src/features/cohorts/cohort-editor.tsx`, `src/app/dashboard/cohorts/new/page.tsx`, `src/app/dashboard/cohorts/[id]/edit/page.tsx`, `tests/e2e/F4-cohort-editor.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 17 passed (17)`, `Tests 77 passed (77)`
+  - `pnpm build` (`next build`): `Compiled successfully in 9.9s`, `Finished TypeScript in 26.6s`, `ƒ /dashboard/cohorts/new`, `◐ /dashboard/cohorts/[id]/edit`
+  - `pnpm exec playwright test tests/e2e/F4-cohort-editor.spec.ts --project=width-1440`: `1 passed (30.6s)` (validation blocks missing fields and names them, saving persists draft to PostgreSQL, redirects to `/dashboard/cohorts/[id]/edit`, saved draft appears on `/dashboard`, zero horizontal overflow and zero axe violations at `1440×900` and `390×844`)
+- **Done when statements covered:**
+  - `F4` Done when: tutor fills all required fields and saves a draft; a missing required field blocks saving and names the field; the draft appears in the tutor dashboard (`/dashboard` and `/dashboard/cohorts`).
+  - `F7` / `F17`: optional `communityLink` and `defaultClassLink` validated server-side with exact-hostname rules (`chat.whatsapp.com`, `discord.gg`, `meet.google.com`, `zoom.us`, `teams.microsoft.com`).
+  - Tutor ownership enforced on `/dashboard/cohorts/[id]/edit` and in `saveCohortDraftAction` (`where: { id, tutorId: user.id }`).
+  - Visible differences from `design/screens/CohortEditor.png`: (1) `Preview page` omitted until public Kohort Page (`F5`) is built; (2) `Writing helper` aside shows a disabled placeholder state rather than a live Gemini draft/warning card (deferred to dedicated `F38` piece per Boundary 2); (3) uses updated `DashboardHeader` + collapsed icon rail chrome.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `Add class` links to `/dashboard/cohorts/[id]` / `/dashboard/classes` which are not yet built.
+  - `Publish` stays disabled until class schedule (`F15`) and public Kohort Page (`F5`) are built.
+- **Next piece proposed:** Piece 6 — Build Screen 21 (`ClassEditor` + `CohortSchedule`, `F15` / `F17`) so tutors can add weekly classes to a cohort and see them live on `/dashboard` and `/dashboard/cohorts`.
+
 ## 2026-12-08 — Cohorts list: fuzzy search, sort + seat filter (Piece 5)
 
 - **Feature ID:** F4 (cohorts list) — search, filter and sort logic
