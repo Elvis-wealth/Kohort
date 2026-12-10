@@ -15,54 +15,46 @@ body{margin:0}
 a{color:#0A0A0A}a:hover{color:#404040}
 </style>
 </helmet>
-<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1180px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="letter-spacing: -0.0075em; position: relative; overflow: hidden; width: 100%; min-height: 1720px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
 <div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="cohorts" hint-size="100%,960px"></dc-import></div>
 
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
-
-<nav aria-label="Breadcrumb" style="font-size: 14px; color: #525252; display: flex; gap: 8px"><a href="Cohorts.dc.html" style="color: #525252">Cohorts</a><span aria-hidden="true">/</span><span style="color: #0A0A0A; font-weight: 600">UI/UX Bootcamp, Cohort 4</span></nav>
-
-<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 32px; font-weight: 700; color: #0A0A0A">UI/UX Bootcamp, Cohort 4</h1><span style="padding: 4px 10px; border-radius: 999px; background: #F0F0F0; color: #262626; font-size: 13px; font-weight: 600">Enrolment closed</span></div>
-<p style="margin: 0; font-size: 14px; color: #525252">3 Nov to 13 Dec · Week 5 of 6 · Tue and Thu, 7:00 PM WAT · default link: Google Meet</p>
+<dc-import name="CohortHeader" active="schedule" hint-size="100%,200px"></dc-import>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ stats }}" as="t" hint-placeholder-count="4"><div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">{{ t.label }}</span><strong style="font-size: 26px; font-weight: 700">{{ t.value }}</strong><span style="font-size: 12px; color: #737373">{{ t.note }}</span></div></sc-for>
 </div>
-<a href="#" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Add class</a>
-</div>
-
-<nav aria-label="Cohort sections" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E5E5E5">
-<a href="#" aria-current="page" style="padding: 12px; border-bottom: 2px solid #0A0A0A; color: #0A0A0A; text-decoration: none; font-size: 14px; font-weight: 600">Schedule</a>
-<a href="CohortDetail.dc.html" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Learners 85</a>
-<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Attendance</a>
-<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Assignments 5</a>
-<a href="Submissions.dc.html" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Review queue 18</a>
-<a href="#" style="padding: 12px; color: #525252; text-decoration: none; font-size: 14px">Announcements</a>
-</nav>
-
-<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E5E5; font-size: 14px"><strong>8</strong> recordings attached</span>
-<span style="padding: 6px 12px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 14px"><strong>1</strong> missing</span>
-<span style="padding: 6px 12px; border-radius: 999px; border: 1px dashed #737373; font-size: 14px"><strong>1</strong> unavailable</span>
-<span style="font-size: 13px; color: #6B6B6B">Kohorts stores no video. Recordings stay in your Google Drive; learners watch them inside Kohorts.</span>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
-
-<section aria-label="Classes" style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
-<sc-for list="{{ classes }}" as="k" hint-placeholder-count="12">
-<div style="{{ k.rowStyle }}">
-<span style="width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 10px; background: #F0F0F0"><span style="font-size: 12px; color: #525252">{{ k.day }}</span><span style="font-size: 18px; font-weight: 700">{{ k.date }}</span></span>
-<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ k.title }}</span><span style="font-size: 13px; color: #6B6B6B">{{ k.meta }}</span></div>
-<span style="{{ k.badge }}">{{ k.status }}</span>
-<button type="button" onClick="{{ k.pick }}" aria-label="{{ k.aria }}" style="height: 36px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A; cursor: pointer; white-space: nowrap">{{ k.action }}</button>
-</div>
+<section aria-labelledby="needs" style="background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="needs" style="margin: 0 0 8px; font-size: 16px; font-weight: 600">2 recordings need you</h2>
+<sc-for list="{{ attention }}" as="k" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #EDEDED"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; font-weight: 600">{{ k.title }}</strong><span style="font-size: 13px; color: #525252">{{ k.why }}</span></span><button type="button" onClick="{{ k.pick }}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer; flex: none">{{ k.action }}</button></div>
 </sc-for>
 </section>
-
-<aside aria-labelledby="rec" style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #6B6B6B">{{ sel.when }}</span><h2 id="rec" style="margin: 0; font-size: 20px; font-weight: 600">{{ sel.title }}</h2></div>
-
-<sc-if value="{{ sel.isAttached }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<div style="padding: 12px 16px; border-bottom: 1px solid #EDEDED; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div role="tablist" aria-label="Filter classes" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F0F0">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ f.sel }}" onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }}<span style="margin-left: 4px; font-weight: 500; color: #737373">{{ f.count }}</span></button></sc-for>
+</div>
+<span style="font-size: 13px; color: #525252">Recordings stay in your Google Drive. Kohorts stores no video.</span>
+</div>
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="6">
+<div style="padding: 10px 20px; background: #FAFAFA; border-top: 1px solid #EDEDED; display: flex; justify-content: space-between; font-size: 13px"><strong style="font-weight: 600">{{ w.label }}</strong><span style="color: #737373">{{ w.range }}</span></div>
+<sc-for list="{{ w.items }}" as="k" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-top: 1px solid #EDEDED">
+<span style="width: 48px; flex: none; display: flex; flex-direction: column; align-items: center"><span style="font-size: 12px; color: #737373">{{ k.day }}</span><strong style="font-size: 20px; font-weight: 700">{{ k.date }}</strong></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 15px; font-weight: 600">{{ k.title }}</strong><span style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #525252"><span>{{ k.time }}</span><sc-if value="{{ k.held }}" hint-placeholder-val="{{ true }}"><span style="width: 80px; height: 4px; border-radius: 2px; background: #E5E5E5; overflow: hidden"><span style="{{ k.bar }}"></span></span><span>{{ k.att }}</span></sc-if></span></span>
+<span style="{{ k.badge }}">{{ k.status }}</span>
+<button type="button" onClick="{{ k.pick }}" aria-label="{{ k.aria }}" style="{{ k.btn }}">{{ k.action }}</button>
+</div>
+</sc-for>
+</sc-for>
+<p style="margin: 0; padding: 12px 20px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">A missing recording sends you a reminder 2 hours after class, then once more at 24 hours.</p>
+</section>
+</main>
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ close }}" style="position: absolute; inset: 0; background: rgba(10, 10, 10, 0.4)"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="rec" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(520px, 100%); box-sizing: border-box; background: #F5F5F5; border-left: 1px solid #E5E5E5; display: flex; flex-direction: column">
+<header style="flex: none; padding: 12px 12px 12px 24px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6B6B">Recording · {{ sel.when }}</span><h2 id="rec" style="margin: 0; font-size: 18px; font-weight: 600">{{ sel.title }}</h2></div><button type="button" onClick="{{ close }}" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px"><div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px"><sc-if value="{{ sel.isAttached }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <div style="height: 160px; border-radius: 12px; background: #171717; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
@@ -89,15 +81,14 @@ a{color:#0A0A0A}a:hover{color:#404040}
 </sc-if>
 
 <p style="margin: 0; padding-top: 14px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">Learners watch from the class page. A missing recording sends you a reminder 2 hours after class, then once more at 24 hours.</p>
+</div></div>
 </aside>
-
-</div>
-</main>
+</sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { sel: 9 }; }
+constructor(props) { super(props); this.state = { sel: -1, f: 'all' }; }
 renderVals() {
 const pill = 'padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;';
 const badges = {
@@ -122,30 +113,49 @@ const list = [
   ['Thu', '10', 'Week 6: Testing review', 'Join opens 6:45 PM', 'Upcoming']
 ];
 const months = ['Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Nov', 'Dec', 'Dec', 'Dec', 'Dec'];
-const sel = this.state.sel;
+const sel = this.state.sel; const cur = sel < 0 ? 9 : sel; const f = this.state.f;
 const actions = { 'Attached': 'View', 'Link pasted': 'View', 'Missing': 'Attach', 'Unavailable': 'Re-attach', 'Upcoming': 'Edit' };
+const att = m => { const x = /^(\d+) of 85/.exec(m); return x ? Math.round(+x[1] / 85 * 100) : null; };
+const btnD = 'height: 36px; min-width: 88px; padding: 0 12px; border-radius: 8px; font: 600 14px Inter, sans-serif; cursor: pointer; flex: none; ';
 const classes = list.map(([day, date, title, meta, status], i) => ({
-  day, date, title, status, badge: badges[status], action: actions[status],
+  day, date, title: title.replace(/^Week \d+: /, ''), status, badge: badges[status], action: actions[status],
   meta: day + ' ' + date + ' ' + months[i] + ', 7:00 PM · ' + meta,
   aria: actions[status] + ' recording for ' + title,
   rowStyle: 'display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: ' + (i ? '1px solid #EDEDED' : '0') + (i === sel ? '; background: #F5F5F5' : ''),
-  pick: () => this.setState({ sel: i })
+  pick: () => this.setState({ sel: i }), i, week: Math.floor(i / 2) + 1, held: status !== 'Upcoming',
+  time: day + ' ' + date + ' ' + months[i] + ', 7:00 PM', att: att(meta) !== null ? att(meta) + '% attended' : '',
+  bar: 'display: block; height: 100%; width: ' + (att(meta) || 0) + '%; background: #0A0A0A',
+  btn: btnD + ((status === 'Missing' || status === 'Unavailable') ? 'border: 0; background: #0A0A0A; color: #FFFFFF' : 'border: 1px solid #D4D4D4; background: #FFFFFF; color: #171717')
 }));
-const s = list[sel];
-const when = s[0] + ' ' + s[1] + ' ' + months[sel] + ', 7:00 to 9:00 PM';
+const shown = classes.filter(c => f === 'all' || (f === 'held' && c.held) || (f === 'up' && !c.held) || (f === 'need' && (c.status === 'Missing' || c.status === 'Unavailable')));
+const weeks = [];
+shown.forEach(c => { let w = weeks.find(x => x.n === c.week); if (!w) { const pair = classes.filter(x => x.week === c.week); w = { n: c.week, label: 'Week ' + c.week, range: pair[0].day + ' ' + pair[0].date + ' ' + months[pair[0].i] + ' to ' + pair[pair.length - 1].day + ' ' + pair[pair.length - 1].date + ' ' + months[pair[pair.length - 1].i], items: [] }; weeks.push(w); } w.items.push(c); });
+const fOn = 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); font: 600 13px Inter, sans-serif; color: #0A0A0A; cursor: pointer';
+const fOff = 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: 600 13px Inter, sans-serif; color: #404040; cursor: pointer';
+const filters = [['all', 'All', 12], ['held', 'Held', 10], ['up', 'Upcoming', 2], ['need', 'Needs recording', 2]].map(([k, l, n]) => ({ label: l, count: n, sel: String(f === k), style: f === k ? fOn : fOff, go: () => this.setState({ f: k }) }));
+const attention = classes.filter(c => c.status === 'Missing' || c.status === 'Unavailable').map(c => ({ title: c.title, action: c.action === 'Attach' ? 'Attach recording' : 'Re-attach', pick: c.pick,
+  why: c.status === 'Missing' ? c.time + ' · learners who missed it cannot catch up yet' : c.time + ' · the file was moved or deleted in your Drive' }));
+const s = list[cur];
+const when = s[0] + ' ' + s[1] + ' ' + months[cur] + ', 7:00 to 9:00 PM';
 const isAttached = s[4] === 'Attached' || s[4] === 'Link pasted';
 const message = s[4] === 'Unavailable'
   ? 'This recording was moved or deleted in your Google Drive, so learners see "Recording unavailable". Pick it again to fix it.'
   : s[4] === 'Upcoming' ? 'This class has not happened yet. Record it in Meet, then attach it here after class.'
   : 'Learners who missed this class cannot catch up until you attach it.';
 return {
-  classes,
+  classes, weeks, filters, attention, isOpen: sel >= 0, close: () => this.setState({ sel: -1 }),
+  stats: [
+    { label: 'Classes held', value: '10 of 12', note: '2 to go, next Tue 8 Dec' },
+    { label: 'Average attendance', value: '81%', note: 'Across 10 classes held' },
+    { label: 'Recordings attached', value: '8', note: '1 is a pasted Zoom link' },
+    { label: 'Need a recording', value: '2', note: '1 missing, 1 unavailable' }
+  ],
   sel: {
     when, title: s[2], isAttached, isMissing: !isAttached, message,
     source: s[4] === 'Link pasted' ? 'Pasted link (Zoom)' : 'Google Drive (Meet recording)',
     file: s[4] === 'Link pasted' ? 'zoom.us/rec/share/…' : s[2].split(': ')[0] + ' - Meet recording.mp4',
     sharing: s[4] === 'Link pasted' ? 'Set in Zoom' : 'Anyone with the link can view',
-    attached: s[0] + ' ' + s[1] + ' ' + months[sel] + ', 9:40 PM by Tobi Adeyemi'
+    attached: s[0] + ' ' + s[1] + ' ' + months[cur] + ', 9:40 PM by Tobi Adeyemi'
   }
 };
 }

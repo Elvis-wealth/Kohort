@@ -20,7 +20,9 @@
 | `prisma/schema.prisma` | Data model | Any data change |
 | `design/INDEX.md` | Every board: PRD screen number, route, build phase | Any UI change |
 | `design/screens/*.png` | Picture of each board at its drawn size | Any UI change, and before reporting a screen done |
-| `design/boards/*.dc.html` | Exact markup of each board: layout, sizes, copy, states | Any UI change |
+| `design/html/*.html` | Each board rendered as plain static HTML. Port from this: structure, exact sizes, copy | Any UI change |
+| `design/boards/*.dc.html` | Board source: sample data, Tweak options and states in the script | When a screen has states |
+| `design/tools/design-diff.mjs` | Pixel compare of a running screen against its board PNG | Before reporting any screen done |
 | `design/TOKENS.md` | Colours, type, spacing, radius, component looks | Any UI change |
 | PRD 4.3 links | Brand guide, references | Any UI change |
 
@@ -97,7 +99,7 @@ kohorts/
 6. Unit test files sit next to the code: `<name>.test.ts`.
 7. Coverage of 70% or more on `src/features/payments`, `src/features/onboarding` and certificate code in `src/features/notifications`.
 8. UI uses only the components in `src/components/ui/` and the tokens in `src/styles/tokens.css`, built from `design/TOKENS.md`. No hex colour values outside the token file. No new UI library.
-9. Store money as whole kobo and times in UTC. Display formats follow PRD F4, F13 and F15.
+9. Store money as whole naira (the base currency unit) and times in UTC. Display formats follow PRD F4, F13 and F15.
 
 ## 3.2 Security and secrets
 Apply PRD 4.1 Security and Privacy to every feature. In addition:
@@ -109,7 +111,7 @@ Apply PRD 4.1 Security and Privacy to every feature. In addition:
 6. Write a test for the webhook rule in PRD 4.1 Security before any payment code is done.
 
 ## 3.3 Building screens from the design (v1.4)
-1. Find the screen in PRD 3.4, then its boards and `Edge…` states in `design/INDEX.md`. Open each PNG and read each `.dc.html` before planning.
+1. Find the screen in PRD 3.4, then its boards and `Edge…` states in `design/INDEX.md`. Open each PNG and each `design/html/` page before planning. Port the HTML; never redraw a screen from the picture. Tutor and admin screens keep the owner's app shell (top bar and icon sidebar): port only the board's `<main>` content (design-to-code skill, "The app shell is the owner's"). A screen is done only when `design/tools/design-diff.mjs` passes for each of its boards.
 2. Match the board: layout order, sizes, spacing, radius, type and every word of copy. Names, dates and amounts on boards are sample data: render real data in the same format.
 3. Build every state the board shows: Tweak options in the board's script, interactive states (tabs, filters, panels) and the matching `Edge…` boards.
 4. Add nothing the board does not show, and leave nothing out. A state the PRD needs but no board shows: stop and ask.

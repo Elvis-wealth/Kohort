@@ -9,7 +9,7 @@ const VALID_COHORT = {
   title: "UI/UX Bootcamp, Cohort 5",
   description: "Six-week live cohort on product design fundamentals.",
   curriculumOutline: "Week 1: Research\nWeek 2: Wireframing",
-  priceKobo: 15_000_000,
+  price: 150_000,
   capacity: 40,
   startsAt: new Date("2027-01-12T00:00:00.000Z"),
   endsAt: new Date("2027-02-23T00:00:00.000Z"),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  parseNairaToKobo,
+  parseNaira,
   slugifyCohortTitle,
   validateCohortFormValues,
 } from "./schemas";
@@ -13,11 +13,12 @@ describe("F4 Cohort draft form validation helpers", () => {
     expect(slugifyCohortTitle("   ")).toBe("cohort");
   });
 
-  it("parses naira strings with commas or currency symbol into whole kobo", () => {
-    expect(parseNairaToKobo("150,000")).toBe(15_000_000);
-    expect(parseNairaToKobo("₦45,500.50")).toBe(4_550_050);
-    expect(parseNairaToKobo("abc")).toBeNaN();
-    expect(parseNairaToKobo("")).toBeNaN();
+  it("parses naira strings with commas or currency symbol into whole naira", () => {
+    expect(parseNaira("150,000")).toBe(150_000);
+    expect(parseNaira("₦150,000")).toBe(150_000);
+    expect(parseNaira("45,500.50")).toBeNaN();
+    expect(parseNaira("abc")).toBeNaN();
+    expect(parseNaira("")).toBeNaN();
   });
 
   it("validates shared client and server cohort form fields via Zod", () => {
@@ -55,7 +56,7 @@ describe("F4 Cohort draft form validation helpers", () => {
     });
     expect(valid.ok).toBe(true);
     if (valid.ok) {
-      expect(valid.data.priceKobo).toBe(15_000_000);
+      expect(valid.data.price).toBe(150_000);
     }
   });
 });

@@ -30,10 +30,10 @@ export const createCohortSchema = z
       .trim()
       .min(1, "Curriculum outline is required")
       .max(8000),
-    priceKobo: z
+    price: z
       .number()
-      .int("Price must be a whole number in kobo")
-      .min(100, "Price must be at least ₦1"),
+      .int("Price must be a whole number of naira")
+      .min(1, "Price must be at least ₦1"),
     capacity: z
       .number()
       .int("Capacity must be a whole number")
@@ -76,11 +76,11 @@ export function slugifyCohortTitle(title: string): string {
   return base || "cohort";
 }
 
-export function parseNairaToKobo(raw: string): number {
+export function parseNaira(raw: string): number {
   const cleaned = raw.replace(/[,₦\s]/g, "").trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return Number.NaN;
+  if (!/^\d+$/.test(cleaned)) return Number.NaN;
   const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
 function parseDateInput(raw: string): Date | undefined {
@@ -91,14 +91,18 @@ function parseDateInput(raw: string): Date | undefined {
 }
 
 function collectPreErrors(raw: CohortFormRawInput) {
-  const priceKobo = parseNairaToKobo(raw.priceNaira);
+  const price = parseNaira(raw.priceNaira);
   const capacity = Number(raw.capacity.trim());
   const startsAt = parseDateInput(raw.startsAt);
   const endsAt = parseDateInput(raw.endsAt);
   const defaultClassLink = raw.defaultClassLink.trim();
 
   const fieldErrors: CohortFieldErrors = {};
-  if (!Number.isFinite(priceKobo)) fieldErrors.priceNaira = "Price is required";
+  if (!raw.priceNaira.trim()) {
+    fieldErrors.priceNaira = "Price is required";
+  } else if (!Number.isFinite(price)) {
+    fieldErrors.priceNaira = "Price must be a whole number of naira";
+  }
   if (!Number.isInteger(capacity))
     fieldErrors.capacity = "Capacity is required";
   if (!startsAt) fieldErrors.startsAt = "Start date is required";
@@ -111,7 +115,7 @@ function collectPreErrors(raw: CohortFormRawInput) {
     }
   }
   return {
-    priceKobo,
+    price,
     capacity,
     startsAt,
     endsAt,
@@ -126,7 +130,7 @@ export function validateCohortFormValues(raw: CohortFormRawInput) {
     title: raw.title,
     description: raw.description,
     curriculumOutline: raw.curriculumOutline,
-    priceKobo: Number.isFinite(pre.priceKobo) ? pre.priceKobo : 0,
+    price: Number.isFinite(pre.price) ? pre.price : 0,
     capacity: Number.isInteger(pre.capacity) ? pre.capacity : 0,
     startsAt: pre.startsAt ?? new Date(0),
     endsAt: pre.endsAt ?? new Date(0),
@@ -136,9 +140,9 @@ export function validateCohortFormValues(raw: CohortFormRawInput) {
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       const key = String(issue.path[0] ?? "") as
-        keyof CohortFormRawInput | "priceKobo";
+        keyof CohortFormRawInput | "price";
       const mapped: keyof CohortFormRawInput =
-        key === "priceKobo" ? "priceNaira" : (key as keyof CohortFormRawInput);
+        key === "price" ? "priceNaira" : (key as keyof CohortFormRawInput);
       if (!pre.fieldErrors[mapped]) pre.fieldErrors[mapped] = issue.message;
     }
   }

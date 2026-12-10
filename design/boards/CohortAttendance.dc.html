@@ -14,67 +14,91 @@ body{margin:0}
 a{color:#0A0A0A}
 </style>
 </helmet>
-<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1120px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1200px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
 <div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="cohorts" hint-size="100%,960px"></dc-import></div>
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
 <dc-import name="CohortHeader" active="attendance" hint-size="100%,200px"></dc-import>
-
-<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-<label for="cls" style="font-size: 14px; font-weight: 500">Class</label>
-<select id="cls" style="height: 44px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 15px Inter, sans-serif; min-width: 280px"><option>Thu 3 Dec · Week 5: Flow review</option><option>Tue 1 Dec · Week 5: User flows</option><option>Thu 26 Nov · Week 4: Wireframe review</option></select>
-<span style="padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E5E5E5; font-size: 14px"><strong>66</strong> of 85 present</span>
-<a href="https://forms.gle/4tQk8sLw" style="font-size: 14px; font-weight: 600">Open check-in form responses</a>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cls" style="font-size: 13px; font-weight: 500; color: #525252">Class</label><select id="cls" style="height: 44px; min-width: 320px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 15px Inter, sans-serif"><option>Thu 3 Dec · Week 5: Flow review</option><option>Tue 1 Dec · Week 5: User flows</option><option>Thu 26 Nov · Week 4: Wireframe review</option></select></div>
+<a href="#" style="height: 44px; padding: 0 16px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Check-in form responses</a>
 </div>
-
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{ stats }" as="t" hint-placeholder-count="4"><div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #525252">{{ t.label }}</span><strong style="font-size: 26px; font-weight: 700">{{ t.value }}</strong><span style="font-size: 12px; color: #737373">{{ t.note }}</span></div></sc-for>
+</div>
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden">
+<div style="padding: 12px 16px; border-bottom: 1px solid #EDEDED; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div role="tablist" aria-label="Filter" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F0F0F0">
+<sc-for list="{ filters }" as="f" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ f.sel }}" onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }} <span style="margin-left: 4px; font-weight: 500; color: #737373">{{ f.count }}</span></button></sc-for>
+</div>
+<input type="search" placeholder="Find a learner" aria-label="Find a learner" style="height: 40px; width: 240px; box-sizing: border-box; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 10px; font: 14px Inter, sans-serif">
+</div>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
-<thead><tr style="text-align: left; color: #525252; background: #FAFAFA"><th style="padding: 14px 20px; font-weight: 500">Learner</th><th style="padding: 14px 12px; font-weight: 500">Join click</th><th style="padding: 14px 12px; font-weight: 500">Status</th><th style="padding: 14px 20px; font-weight: 500">Last change</th></tr></thead>
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr style="background: #FAFAFA"><th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #525252; text-align: left; white-space: nowrap">Learner</th><th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #525252; text-align: left; white-space: nowrap">Joined at</th><th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #525252; text-align: left; white-space: nowrap">This class</th><th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #525252; text-align: left; white-space: nowrap">Overall attendance</th><th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #525252; text-align: left; white-space: nowrap">Source</th></tr></thead>
 <tbody>
 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
 <tr style="border-top: 1px solid #EDEDED">
-<td style="padding: 12px 20px; font-weight: 600"><a href="LearnerDetail.dc.html" style="text-decoration: none; color: #171717">{{ r.name }}</a></td>
-<td style="padding: 12px; color: #404040">{{ r.click }}</td>
-<td style="padding: 12px"><div role="radiogroup" aria-label="{{ r.aria }}" style="display: inline-flex; padding: 3px; border-radius: 10px; background: #F0F0F0; gap: 3px"><button type="button" role="radio" aria-checked="{{ r.pOn }}" onClick="{{ r.setP }}" style="{{ r.pStyle }}">Present</button><button type="button" role="radio" aria-checked="{{ r.aOn }}" onClick="{{ r.setA }}" style="{{ r.aStyle }}">Absent</button></div></td>
-<td style="padding: 12px 20px; color: #6B6B6B">{{ r.log }}</td>
+<td style="padding: 12px 16px"><a href="LearnerDetail.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><span style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F0F0F0; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{ r.initials }}</span><span style="font-size: 15px; font-weight: 600">{{ r.name }}</span></a></td>
+<td style="padding: 12px 16px; font-size: 14px; color: {{ r.clickColor }}; white-space: nowrap">{{ r.click }}</td>
+<td style="padding: 12px 16px"><div role="radiogroup" aria-label="{{ r.aria }}" style="display: inline-flex; gap: 2px; padding: 3px; border: 1px solid #E5E5E5; border-radius: 10px; background: #FFFFFF"><button type="button" role="radio" aria-checked="{{ r.pOn }}" onClick="{{ r.setP }}" style="{{ r.pStyle }}">Present</button><button type="button" role="radio" aria-checked="{{ r.aOn }}" onClick="{{ r.setA }}" style="{{ r.aStyle }}">Absent</button></div></td>
+<td style="padding: 12px 16px"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 96px; height: 6px; border-radius: 3px; background: #E5E5E5; overflow: hidden"><span style="{{ r.bar }}"></span></span><span style="font-size: 14px; font-weight: 600; width: 40px">{{ r.overall }}</span><sc-if value="{{ r.risk }}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 999px; border: 1px dashed #737373; font-size: 12px; font-weight: 600">Below 70%</span></sc-if></div></td>
+<td style="padding: 12px 16px"><span style="{{ r.srcStyle }}">{{ r.src }}</span><sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; font-size: 12px; color: #737373">{{ r.note }}</span></sc-if></td>
 </tr>
 </sc-for>
 </tbody>
 </table>
 </div>
-<p style="margin: 0; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 13px; color: #6B6B6B">Showing 8 of 85. A Join click marks Present. Change anyone, for example after a phone dial-in. Every change is logged.</p>
+<nav aria-label="Pagination" style="padding: 12px 16px; border-top: 1px solid #EDEDED; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between"><span style="font-size: 13px; color: #525252">Showing 1 to 8 of 85 learners</span><div style="display: flex; gap: 4px; align-items: center"><button type="button" disabled aria-label="Previous page" style="height: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid #E5E5E5; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #A3A3A3; display: inline-flex; align-items: center; gap: 4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Previous</button><button type="button" aria-current="page" style="height: 36px; min-width: 36px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: #0A0A0A; font: 600 14px Inter, sans-serif; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center">1</button><button type="button" style="height: 36px; min-width: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #171717; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer">2</button><button type="button" style="height: 36px; min-width: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #171717; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer">3</button><span style="padding: 0 4px; color: #737373">…</span><button type="button" style="height: 36px; min-width: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #171717; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer">11</button><button type="button" aria-label="Next page" style="height: 36px; min-width: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 8px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #171717; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer">Next<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></nav>
+<p style="margin: 0; padding: 12px 16px; border-top: 1px solid #EDEDED; font-size: 13px; color: #525252">{{ footer }} A Join click marks Present. Switch anyone by hand, for example after a phone dial-in; every change is logged with who made it.</p>
 </section>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { edits: {} }; }
+constructor(props) { super(props); this.state = { edits: {}, f: 'all' }; }
 renderVals() {
 const data = [
-  ['Femi Ogunleye', 'No click', 'A', 'Auto: no Join click'],
-  ['Chidinma Eze', 'No click', 'A', 'Auto: no Join click'],
-  ['Aisha Bello', '6:58 PM', 'P', 'Auto: Join click'],
-  ['Ngozi Okafor', '6:52 PM', 'P', 'Auto: Join click'],
-  ['Kunle Bakare', '7:01 PM', 'P', 'Auto: Join click'],
-  ['Zainab Lawal', 'No click', 'P', 'Ibrahim Musa (TA), 4 Dec: phone dial-in'],
-  ['Seun Adebayo', '7:12 PM', 'P', 'Auto: Join click'],
-  ['Emeka Nwosu', 'No click', 'A', 'Auto: no Join click']
+  ['Femi Ogunleye', null, 'A', 70, null],
+  ['Chidinma Eze', null, 'A', 50, null],
+  ['Aisha Bello', '6:58 PM', 'P', 60, null],
+  ['Ngozi Okafor', '6:52 PM', 'P', 90, null],
+  ['Kunle Bakare', '7:01 PM', 'P', 100, null],
+  ['Zainab Lawal', null, 'P', 80, 'Ibrahim Musa (TA), 4 Dec: phone dial-in'],
+  ['Seun Adebayo', '7:12 PM', 'P', 85, null],
+  ['Emeka Nwosu', null, 'A', 40, null]
 ];
-const seg = (on) => 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font: 600 13px Inter, sans-serif; cursor: pointer; ' + (on ? 'background: #0A0A0A; color: #FFFFFF' : 'background: transparent; color: #404040');
-const rows = data.map(([name, click, def, log], i) => {
+const seg = (on) => 'height: 32px; padding: 0 12px; border: 0; border-radius: 7px; font: 600 13px Inter, sans-serif; cursor: pointer; ' + (on ? 'background: #0A0A0A; color: #FFFFFF' : 'background: transparent; color: #525252');
+const tag = 'display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;';
+const all = data.map(([name, click, def, overall, note], i) => {
   const v = this.state.edits[i] ?? def;
   const changed = this.state.edits[i] !== undefined && this.state.edits[i] !== def;
-  return {
-    name, click, aria: 'Attendance for ' + name,
-    pOn: v === 'P' ? 'true' : 'false', aOn: v === 'A' ? 'true' : 'false',
-    pStyle: seg(v === 'P'), aStyle: seg(v === 'A'),
-    log: changed ? 'Tobi Adeyemi, just now' : log,
+  const manual = changed || !!note;
+  return { i, v, click,
+    name, initials: name.split(' ').map(w => w[0]).join(''), aria: 'Attendance for ' + name,
+    click: click || 'No Join click', clickColor: click ? '#171717' : '#737373',
+    pOn: String(v === 'P'), aOn: String(v === 'A'), pStyle: seg(v === 'P'), aStyle: seg(v === 'A'),
+    overall: overall + '%', risk: overall < 70, bar: 'display: block; height: 100%; width: ' + overall + '%; background: ' + (overall < 70 ? '#737373' : '#0A0A0A'),
+    src: manual ? 'Edited by hand' : (click ? 'Join click' : 'No click'), srcStyle: tag + (manual ? ' border: 1px solid #0A0A0A' : ' background: #F0F0F0; color: #404040'),
+    hasNote: manual, note: changed ? 'Tobi Adeyemi, just now' : (note || ''),
     setP: () => this.setState({ edits: { ...this.state.edits, [i]: 'P' } }),
-    setA: () => this.setState({ edits: { ...this.state.edits, [i]: 'A' } })
-  };
+    setA: () => this.setState({ edits: { ...this.state.edits, [i]: 'A' } }) };
 });
-return { rows };
+const f = this.state.f;
+const rows = all.filter(r => f === 'all' || (f === 'present' && r.v === 'P') || (f === 'absent' && r.v === 'A') || (f === 'noclick' && r.clickColor === '#737373'));
+const present = 66 - data.filter((d, i) => d[2] === 'P').length + all.filter(r => r.v === 'P').length;
+const fOn = 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); font: 600 13px Inter, sans-serif; color: #0A0A0A; cursor: pointer';
+const fOff = 'height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: 600 13px Inter, sans-serif; color: #404040; cursor: pointer';
+const filters = [['all', 'All', 85], ['present', 'Present', present], ['absent', 'Absent', 85 - present], ['noclick', 'No Join click', 21]].map(([k, l, n]) => ({ label: l, count: n, sel: String(f === k), style: f === k ? fOn : fOff, go: () => this.setState({ f: k }) }));
+const edited = all.filter(r => r.hasNote).length;
+return { rows, filters,
+  stats: [
+    { label: 'Present', value: present + ' of 85', note: Math.round(present / 85 * 100) + '% of the cohort' },
+    { label: 'Absent', value: String(85 - present), note: 'No Join click and not edited' },
+    { label: 'Edited by hand', value: String(edited), note: 'Logged with who and why' },
+    { label: 'Below 70% overall', value: '9', note: 'At risk for the certificate' }
+  ],
+  footer: '' };
 }
 }
 </script>

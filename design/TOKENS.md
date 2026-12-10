@@ -21,8 +21,11 @@ These values come from the Kohorts UI canvas. Use them until the brand design sy
 | `--color-bg` | `#F5F5F5` | App background, info boxes, fact lists |
 | `--color-bg-raised` | `#FAFAFA` | Upload drop zone, selected table row |
 | `--color-surface` | `#FFFFFF` | Cards, top bars, tab bar, inputs |
-| `--color-overlay` | `rgba(10, 10, 10, 0.4)` | Behind the phone menu and dialogs |
+| `--color-overlay` | `rgba(10, 10, 10, 0.4)` | Behind the phone menu, drawers and dialogs |
+| `--color-overlay-strong` | `rgba(10, 10, 10, 0.55)` | Behind a destructive confirm dialog (`CancelCohort`) |
+| `--color-ink-raised` | `#1C1C1C` | Raised item on a black surface: calendar chips and the selected-day card (`Classes`, `ClassesMobile`) |
 | `--shadow-segment` | `0 1px 2px rgba(0, 0, 0, 0.08)` | Selected item in a segmented control |
+| `--shadow-popover` | `0 8px 24px rgba(0, 0, 0, 0.08)` | Filter panels and other popovers that float over content |
 
 Map stray values to the nearest token: `#E9E9E9` to `--color-divider`, `#8A8A8A` to `--color-text-faint`, `#333333` to `--color-text-strong`.
 
@@ -85,8 +88,11 @@ Lucide only (`lucide-react`), stroke width 2, round caps and joins. Sizes: 18 px
 | Segmented filter | Grey track, white selected segment with `--shadow-segment` | `Submissions`, `Cohorts` |
 | Step bar | 4 bars of 4 px, ink when done or current, label under each | `Verification`, `VerifyPayout` |
 | Switch | 52 × 32 px track, 26 px knob; on is ink | `AccountSettings` |
+| List toolbar | Above a list: status segmented tabs left; search (40 px, icon inside), Filters button with active-count badge opening a 300 px popover (Clear all, Apply), Sort select on the right; active filters repeat as removable grey chips with Clear all | `Cohorts` |
+| Pagination | Bar under every table longer than one page: "Showing 1 to 8 of 85 learners" (13 px muted) left; Previous, page numbers with "…", Next on the right; 36 px buttons, current page ink fill, disabled Previous greyed | `Learners`, `CohortDetail`, `CohortAttendance`, `Submissions`, `Earnings`, `TutorCertificates` |
 | Stat card | White card, 13 px label, 24 px value | `TutorRecord`, `AIReports` |
-| Side panel | Right column card with 1 px ink border | `Submissions`, `CohortSchedule` |
-| Phone sheet | Full screen, top bar with close and position, sticky action footer | `SubmissionsMobile` |
+| Attention box | 1 px ink border card listing items that need action, each with a black button | `CohortSchedule` |
+| Phone sheet | Full screen, top bar with title and close, no tab bar | `SubmissionsMobile`, `AssignmentPage`, `Notifications` |
+| Drawer (desktop) | 560 px from the right, overlay `--color-overlay`, white 64 px header (eyebrow label, 18/600 title, close), `--color-bg` body that scrolls | `ClassEditor`, `LearnerDetail`, `Integrations`, `TutorRecord`, `AssignmentPageDesktop`, `NotificationsDesktop`, `Submissions` (with a sticky footer) |
 | Phone menu | Sheet from the top over an overlay | `PhoneMenu` |
 | Empty or state card | Centred card: badge, title, body, actions | `Edge…` boards |

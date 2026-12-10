@@ -21,10 +21,13 @@ export interface CohortListRow {
   status: CohortBadgeLabel;
   week: string;
   seats: string;
+  paidSeatsCount: number;
+  capacity: number;
   pct: number;
   att: string;
   rev: string;
   next: string;
+  needsAttention: boolean;
   action: "Open" | "Edit";
   href: string;
   groups: readonly CohortFilterGroup[];
@@ -62,6 +65,10 @@ const VIDEO_TOOL_LABELS: Record<VideoTool, string> = {
   ZOOM: "Zoom",
   TEAMS: "Microsoft Teams",
 };
+
+function formatShortDateWat(date: Date): string {
+  return FMT_DATE.format(date).replace("Sept", "Sep");
+}
 
 function formatTimeRangeWat(startsAt: Date, durationMinutes: number): string {
   const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
@@ -232,8 +239,10 @@ function getNextLabel(
   nextStart: Date | undefined
 ): string {
   if (badge === "Ended") return "Cohort ended";
-  if (nextStart)
-    return `${FMT_WEEKDAY_DATE.format(nextStart)}, ${FMT_TIME.format(nextStart)}`;
+  if (nextStart) {
+    const dayDate = FMT_WEEKDAY_DATE.format(nextStart).replace(",", "");
+    return `${dayDate}, ${FMT_TIME.format(nextStart)}`;
+  }
   return badge === "Draft" ? "Add a class schedule" : "No upcoming class";
 }
 
@@ -251,8 +260,8 @@ function mapCohortRow(
     id: cohort.id,
     title: cohort.title,
     dates: isDraft
-      ? `Starts ${FMT_DATE.format(cohort.startsAt)}`
-      : `${FMT_DATE.format(cohort.startsAt)} to ${FMT_DATE.format(cohort.endsAt)}`,
+      ? `Starts ${formatShortDateWat(cohort.startsAt)}`
+      : `${formatShortDateWat(cohort.startsAt)} to ${formatShortDateWat(cohort.endsAt)}`,
     startsAtIso: cohort.startsAt.toISOString(),
     status: badge,
     week: getCohortProgressLabel(
@@ -262,10 +271,13 @@ function mapCohortRow(
       now
     ),
     seats: `${cohort.paidSeatsCount} of ${cohort.capacity}`,
+    paidSeatsCount: cohort.paidSeatsCount,
+    capacity: cohort.capacity,
     pct: getSeatFillPercent(cohort.paidSeatsCount, cohort.capacity),
     att: isDraft ? "Not started" : "—",
     rev: isDraft ? "Not started" : "—",
     next: getNextLabel(badge, cohort.classes[0]?.startsAt),
+    needsAttention: cohort.paidSeatsCount > cohort.capacity,
     action: isDraft ? "Edit" : "Open",
     href: isDraft
       ? `/dashboard/cohorts/${cohort.id}/edit`

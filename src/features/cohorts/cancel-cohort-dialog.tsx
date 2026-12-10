@@ -8,7 +8,7 @@ import {
   calculateCancellationRefund,
   type CancellationRefundBreakdown,
 } from "./cancel-math";
-import { formatNairaFromKobo } from "./format";
+import { formatNaira } from "./format";
 
 export type CohortDangerStatus =
   "DRAFT" | "OPEN" | "CLOSED" | "PAUSED" | "CANCELLED";
@@ -32,7 +32,7 @@ function RefundSummaryBox({
       <div className="flex justify-between gap-3">
         <span>Refund per learner</span>
         <strong className="text-ink">
-          {formatNairaFromKobo(summary.refundPerLearnerKobo)}
+          {formatNaira(summary.refundPerLearner)}
         </strong>
       </div>
       <div className="flex justify-between gap-3">
@@ -41,17 +41,15 @@ function RefundSummaryBox({
       </div>
       <div className="flex justify-between gap-3 border-t border-line pt-2.5">
         <span>Total refunded</span>
-        <strong className="text-ink">
-          {formatNairaFromKobo(summary.totalRefundKobo)}
-        </strong>
+        <strong className="text-ink">{formatNaira(summary.totalRefund)}</strong>
       </div>
       <div className="flex justify-between gap-3 text-secondary">
         <span>Kohorts returns its 6.5% fee share</span>
-        <span>{formatNairaFromKobo(summary.kohortsFeeShareKobo)}</span>
+        <span>{formatNaira(summary.kohortsFeeShare)}</span>
       </div>
       <div className="flex justify-between gap-3 text-secondary">
         <span>Your share</span>
-        <span>{formatNairaFromKobo(summary.tutorShareKobo)}</span>
+        <span>{formatNaira(summary.tutorShare)}</span>
       </div>
     </div>
   );
@@ -233,7 +231,7 @@ export function CohortDangerZone({
   cohortId,
   title,
   status,
-  priceKobo,
+  price,
   paidSeats,
   classesHeld,
   classesScheduled,
@@ -241,7 +239,7 @@ export function CohortDangerZone({
   cohortId: string;
   title: string;
   status: CohortDangerStatus;
-  priceKobo: number;
+  price: number;
   paidSeats: number;
   classesHeld: number;
   classesScheduled: number;
@@ -253,7 +251,7 @@ export function CohortDangerZone({
   if (status === "CANCELLED") return null;
   const isDraft = status === "DRAFT";
   const summary = calculateCancellationRefund({
-    priceKobo,
+    price,
     paidSeats,
     classesHeld,
     classesScheduled,

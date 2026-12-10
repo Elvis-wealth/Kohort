@@ -11,31 +11,27 @@ import {
   PenLine,
   Plus,
   Search,
-  SlidersHorizontal,
   Unlock,
-  Users,
   type LucideIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-  ResponsiveTable,
-  type ResponsiveTableColumn,
-} from "@/components/ui/responsive-table";
+  CohortsFilterChips,
+  CohortsFiltersButton,
+} from "./cohorts-filters-popover";
 import {
-  COHORT_SEAT_FILTERS,
+  applyCohortFilters,
+  COHORTS_PAGE_SIZE,
   COHORT_SORTS,
-  filterCohortsBySeats,
+  DEFAULT_COHORT_FILTERS,
+  getPageCount,
+  paginate,
   searchCohorts,
   sortCohorts,
-  type CohortSeatFilter,
+  type CohortFilters,
   type CohortSort,
 } from "./cohorts-list-logic";
-import type {
-  CohortBadgeLabel,
-  CohortFilterGroup,
-  CohortListRow,
-} from "./tutor-overview-query";
+import { CohortsTable } from "./cohorts-table";
+import type { CohortFilterGroup, CohortListRow } from "./tutor-overview-query";
 
 export type CohortFilterTab = "all" | CohortFilterGroup;
 
@@ -46,20 +42,10 @@ const TAB_DEFS: ReadonlyArray<{
 }> = [
   { id: "all", label: "All", icon: LayoutGrid },
   { id: "running", label: "Running", icon: Activity },
-  { id: "open", label: "Open", icon: Unlock },
+  { id: "open", label: "Enrolment open", icon: Unlock },
   { id: "draft", label: "Draft", icon: PenLine },
   { id: "ended", label: "Ended", icon: Flag },
 ];
-
-const STATUS_BADGE_VARIANT = {
-  "Enrolment closed": "grey",
-  "Enrolment open": "solid",
-  Draft: "dashed",
-  Ended: "outline",
-} as const satisfies Record<
-  CohortBadgeLabel,
-  "grey" | "solid" | "dashed" | "outline"
->;
 
 export function filterCohortsByTab(
   rows: readonly CohortListRow[],
@@ -81,112 +67,6 @@ export function getCohortTabCounts(
   };
 }
 
-const COHORT_TABLE_COLUMNS: readonly ResponsiveTableColumn<CohortListRow>[] = [
-  {
-    header: "Cohort",
-    headerClassName: "px-5 py-3.5 font-medium",
-    cellClassName: "px-5 py-4",
-    cell: (row) => (
-      <Link
-        href={row.href}
-        className="flex min-w-0 max-w-[280px] flex-col gap-0.5 text-text hover:text-secondary"
-      >
-        <span className="truncate text-body font-semibold text-ink">
-          {row.title}
-        </span>
-        <span className="truncate text-label text-muted">{row.dates}</span>
-      </Link>
-    ),
-  },
-  {
-    header: "Status",
-    cell: (row) => (
-      <Badge variant={STATUS_BADGE_VARIANT[row.status]}>{row.status}</Badge>
-    ),
-  },
-  {
-    header: "Progress",
-    cellClassName: "px-3 py-4 text-secondary",
-    cell: (row) => row.week,
-  },
-  {
-    header: "Seats paid",
-    cell: (row) => (
-      <div className="flex min-w-[110px] flex-col gap-1.5">
-        <span className="font-semibold text-ink">{row.seats}</span>
-        <div
-          className="h-1 w-full overflow-hidden rounded-full bg-divider"
-          aria-hidden="true"
-        >
-          <div
-            className="h-full rounded-full bg-ink"
-            style={{ width: `${row.pct}%` }}
-          />
-        </div>
-      </div>
-    ),
-  },
-  {
-    header: "Avg attendance",
-    cellClassName: "px-3 py-4 text-text",
-    cell: (row) => row.att,
-  },
-  {
-    header: "Avg reviewed",
-    cellClassName: "px-3 py-4 text-text",
-    cell: (row) => row.rev,
-  },
-  {
-    header: "Next",
-    cellClassName: "px-3 py-4 text-secondary",
-    cell: (row) => row.next,
-  },
-  {
-    header: <span className="sr-only">Actions</span>,
-    headerClassName: "relative px-5 py-3.5",
-    cellClassName: "px-5 py-4 text-right",
-    cell: (row) => (
-      <Button
-        href={row.href}
-        variant="secondary"
-        size="sm"
-        className="min-h-11 rounded-[8px]"
-      >
-        {row.action}
-      </Button>
-    ),
-  },
-];
-
-function renderCohortCard(row: CohortListRow) {
-  return (
-    <Link
-      href={row.href}
-      className="flex flex-col gap-3 px-5 py-4 text-text transition-colors hover:bg-bg"
-    >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-body-lg font-semibold text-ink">
-          {row.title}
-        </span>
-        <span className="truncate text-label text-muted">{row.dates}</span>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <Badge variant={STATUS_BADGE_VARIANT[row.status]}>{row.status}</Badge>
-        <span className="text-label font-semibold text-ink">{row.seats}</span>
-      </div>
-      <div
-        className="h-1 w-full overflow-hidden rounded-full bg-divider"
-        aria-hidden="true"
-      >
-        <div
-          className="h-full rounded-full bg-ink"
-          style={{ width: `${row.pct}%` }}
-        />
-      </div>
-    </Link>
-  );
-}
-
 function CohortsTabDropdown({
   activeTab,
   counts,
@@ -198,7 +78,6 @@ function CohortsTabDropdown({
 }>) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
   const activeDef = TAB_DEFS.find((t) => t.id === activeTab) ?? TAB_DEFS[0];
   const ActiveIcon = activeDef.icon;
 
@@ -209,31 +88,30 @@ function CohortsTabDropdown({
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    document.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   return (
-    <div ref={menuRef} className="relative min-w-0 flex-1 sm:flex-none">
+    <div ref={menuRef} className="relative w-full">
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-3 text-body-sm font-semibold text-ink sm:w-72"
+        className="box-border flex h-[44px] w-full items-center justify-between gap-[8px] rounded-[10px] border border-line bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink"
       >
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-[8px]">
           <ActiveIcon
             size={16}
+            strokeWidth={2}
             className="shrink-0 text-muted"
             aria-hidden="true"
           />
@@ -241,6 +119,7 @@ function CohortsTabDropdown({
         </span>
         <ChevronDown
           size={16}
+          strokeWidth={2}
           className={`shrink-0 text-muted transition-transform ${
             open ? "rotate-180" : ""
           }`}
@@ -251,7 +130,7 @@ function CohortsTabDropdown({
         <ul
           role="listbox"
           aria-label="Filter cohorts"
-          className="absolute top-full right-0 left-0 z-20 mt-1 flex flex-col gap-0.5 rounded-[12px] border border-line-subtle bg-surface p-1.5 shadow-sm"
+          className="absolute top-[48px] right-0 left-0 z-[5] box-border flex flex-col gap-[4px] rounded-[12px] border border-line-subtle bg-surface p-[8px] shadow-popover"
         >
           {TAB_DEFS.map((t) => {
             const selected = t.id === activeTab;
@@ -266,19 +145,22 @@ function CohortsTabDropdown({
                     onSelect(t.id);
                     setOpen(false);
                   }}
-                  className={`flex h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-body-sm ${
+                  className={`flex h-[40px] w-full items-center gap-[8px] rounded-[8px] px-[12px] text-left text-[14px] leading-[normal] ${
                     selected
                       ? "bg-fill font-semibold text-ink"
-                      : "font-medium text-secondary hover:bg-bg"
+                      : "font-medium text-secondary"
                   }`}
                 >
                   <Icon
                     size={16}
+                    strokeWidth={2}
                     className="shrink-0 text-muted"
                     aria-hidden="true"
                   />
-                  <span className="flex-1 text-left">{t.label}</span>
-                  <span className="text-label text-muted">{counts[t.id]}</span>
+                  <span className="flex-1">{t.label}</span>
+                  <span className="text-[13px] text-subtle">
+                    {counts[t.id]}
+                  </span>
                 </button>
               </li>
             );
@@ -289,12 +171,46 @@ function CohortsTabDropdown({
   );
 }
 
-function SortMenu({
-  sortBy,
-  onSelect,
+function SearchField({
+  query,
+  onChange,
+  fullWidth = false,
 }: Readonly<{
-  sortBy: CohortSort;
-  onSelect: (sort: CohortSort) => void;
+  query: string;
+  onChange: (value: string) => void;
+  fullWidth?: boolean;
+}>) {
+  return (
+    <label
+      className={`relative inline-flex items-center ${fullWidth ? "w-full" : ""}`}
+    >
+      <span className="pointer-events-none absolute left-[12px] inline-flex text-faint">
+        <Search size={16} strokeWidth={2} aria-hidden="true" />
+      </span>
+      <span className="sr-only">Search cohorts</span>
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Search cohorts"
+        className={`box-border h-[40px] rounded-[10px] border border-line bg-surface pr-[12px] pl-[36px] text-[14px] leading-[normal] font-normal text-text ${
+          fullWidth ? "w-full" : "w-[240px]"
+        }`}
+      />
+    </label>
+  );
+}
+
+function SortDropdown({
+  value,
+  onChange,
+  fullWidth = false,
+  iconOnly = false,
+}: Readonly<{
+  value: CohortSort;
+  onChange: (value: CohortSort) => void;
+  fullWidth?: boolean;
+  iconOnly?: boolean;
 }>) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -306,154 +222,65 @@ function SortMenu({
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    document.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   return (
     <div ref={menuRef} className="relative">
       <button
         type="button"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-all duration-150 hover:border-ink hover:bg-ink hover:text-surface active:scale-95"
-        aria-label="Sort"
+        aria-label={iconOnly ? "Sort" : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
+        className={`box-border inline-flex h-[40px] cursor-pointer items-center rounded-[10px] border border-line bg-surface text-[14px] leading-[normal] font-semibold text-text ${
+          iconOnly
+            ? "w-[40px] justify-center px-0"
+            : `gap-[8px] px-[12px] ${fullWidth ? "w-full" : ""}`
+        }`}
       >
-        <ArrowUpDown size={16} aria-hidden="true" />
+        <ArrowUpDown size={16} strokeWidth={2} aria-hidden="true" />
+        {iconOnly ? null : "Sort"}
       </button>
       {open ? (
         <ul
           role="menu"
           aria-label="Sort cohorts"
-          className="absolute top-full right-0 z-20 mt-1 flex min-w-[160px] flex-col gap-0.5 rounded-[12px] border border-line-subtle bg-surface p-1.5 shadow-sm"
+          className="absolute top-[48px] right-0 z-[5] box-border flex min-w-[220px] flex-col gap-[4px] rounded-[12px] border border-line-subtle bg-surface p-[8px] shadow-popover"
         >
-          {COHORT_SORTS.map((s) => {
-            const selected = s.id === sortBy;
+          {COHORT_SORTS.map((opt) => {
+            const selected = opt.id === value;
             return (
-              <li key={s.id}>
+              <li key={opt.id}>
                 <button
                   type="button"
                   role="menuitemradio"
                   aria-checked={selected}
                   onClick={() => {
-                    onSelect(s.id);
+                    onChange(opt.id);
                     setOpen(false);
                   }}
-                  className={`flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-body-sm ${
+                  className={`flex h-[36px] w-full items-center rounded-[8px] px-[12px] text-left text-[13px] leading-[normal] ${
                     selected
                       ? "bg-fill font-semibold text-ink"
-                      : "font-medium text-secondary hover:bg-bg"
+                      : "font-medium text-secondary"
                   }`}
                 >
-                  {s.label}
+                  {opt.label}
                 </button>
               </li>
             );
           })}
         </ul>
       ) : null}
-    </div>
-  );
-}
-
-function FilterMenu({
-  seatFilter,
-  onSelect,
-}: Readonly<{
-  seatFilter: CohortSeatFilter;
-  onSelect: (filter: CohortSeatFilter) => void;
-}>) {
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: globalThis.MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
-  return (
-    <div ref={menuRef} className="relative">
-      <button
-        type="button"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-all duration-150 hover:border-ink hover:bg-ink hover:text-surface active:scale-95"
-        aria-label="Filter"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <SlidersHorizontal size={16} aria-hidden="true" />
-      </button>
-      {open ? (
-        <ul
-          role="menu"
-          aria-label="Filter cohorts by seats"
-          className="absolute top-full right-0 z-20 mt-1 flex min-w-[160px] flex-col gap-0.5 rounded-[12px] border border-line-subtle bg-surface p-1.5 shadow-sm"
-        >
-          {COHORT_SEAT_FILTERS.map((f) => {
-            const selected = f.id === seatFilter;
-            return (
-              <li key={f.id}>
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    onSelect(f.id);
-                    setOpen(false);
-                  }}
-                  className={`flex h-9 w-full items-center rounded-[8px] px-2.5 text-left text-body-sm ${
-                    selected
-                      ? "bg-fill font-semibold text-ink"
-                      : "font-medium text-secondary hover:bg-bg"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
-function CohortsEmptyNoCohorts() {
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-muted">
-        <Users size={24} aria-hidden="true" />
-      </div>
-      <p className="text-body font-semibold text-ink">No cohort created yet</p>
-      <Button href="/dashboard/cohorts/new" variant="primary" size="md">
-        <Plus size={16} aria-hidden="true" />
-        Create new Cohort
-      </Button>
     </div>
   );
 }
@@ -464,92 +291,216 @@ export function CohortsList({
   const [tab, setTab] = useState<CohortFilterTab>("all");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<CohortSort>("newest");
-  const [seatFilter, setSeatFilter] = useState<CohortSeatFilter>("all");
+  const [filters, setFilters] = useState<CohortFilters>(DEFAULT_COHORT_FILTERS);
+  const [page, setPage] = useState(1);
+
   const counts = getCohortTabCounts(rows);
-  const tabbedRows = filterCohortsByTab(rows, tab);
   const visibleRows = sortCohorts(
-    searchCohorts(filterCohortsBySeats(tabbedRows, seatFilter), query),
+    searchCohorts(
+      applyCohortFilters(filterCohortsByTab(rows, tab), filters),
+      query
+    ),
     sortBy
   );
-  const emptyState =
-    rows.length === 0 ? (
-      <CohortsEmptyNoCohorts />
-    ) : (
-      <p className="text-muted">No cohorts match your filters.</p>
-    );
+  const totalPages = getPageCount(visibleRows.length, COHORTS_PAGE_SIZE);
+  const safePage = Math.min(page, totalPages);
+  const pageRows = paginate(visibleRows, safePage, COHORTS_PAGE_SIZE);
+  const rangeStart =
+    visibleRows.length === 0 ? 0 : (safePage - 1) * COHORTS_PAGE_SIZE + 1;
+  const rangeEnd = Math.min(safePage * COHORTS_PAGE_SIZE, visibleRows.length);
+
+  const handleTabChange = (next: CohortFilterTab) => {
+    setTab(next);
+    setPage(1);
+  };
+  const handleQueryChange = (next: string) => {
+    setQuery(next);
+    setPage(1);
+  };
+  const handleSortChange = (next: CohortSort) => {
+    setSortBy(next);
+    setPage(1);
+  };
+  const handleFiltersChange = (next: CohortFilters) => {
+    setFilters(next);
+    setPage(1);
+  };
+  const handleClearFilters = () => {
+    setFilters(DEFAULT_COHORT_FILTERS);
+    setPage(1);
+  };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 px-[clamp(16px,3vw,40px)] pt-6 pb-12">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[36px] leading-[1.2] tracking-[-0.01em] font-bold text-ink">
+    <div className="box-border flex min-h-[960px] flex-col gap-[24px] px-[clamp(16px,3vw,40px)] pt-[24px] pb-[48px] tracking-[-0.0075em] text-text">
+      <div className="flex flex-wrap items-end justify-between gap-[12px]">
+        <div className="flex flex-col gap-[8px]">
+          <h1 className="m-0 text-[clamp(28px,5vw,36px)] leading-[normal] font-bold tracking-[-0.01em] text-ink">
             Cohorts
           </h1>
-          <p className="text-body text-muted">
-            Overview of every cohort you have running{" "}
-            <br className="sm:hidden" />
-            or have run
+          <p className="m-0 text-[15px] leading-[normal] text-muted">
+            Every cohort you have run or are running
           </p>
         </div>
-        <Button
+        <Link
           href="/dashboard/cohorts/new"
-          variant="primary"
-          size="md"
-          className="w-full sm:w-auto"
+          className="box-border inline-flex h-[44px] w-full items-center justify-center gap-[8px] rounded-[10px] bg-ink px-[18px] text-[15px] leading-[normal] font-semibold text-surface no-underline xl:w-auto"
         >
-          <Plus size={16} aria-hidden="true" />
-          Create cohort
-        </Button>
+          <Plus size={16} strokeWidth={2} aria-hidden="true" />
+          Create New Cohort
+        </Link>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-[12px]">
+        <div className="hidden items-center justify-between gap-[12px] xl:flex">
+          <div
+            role="tablist"
+            aria-label="Filter cohorts"
+            className="inline-flex max-w-full gap-[4px] rounded-[12px] bg-bg-inset p-[4px]"
+          >
+            {TAB_DEFS.map((t) => {
+              const selected = tab === t.id;
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => handleTabChange(t.id)}
+                  className={
+                    selected
+                      ? "inline-flex h-[36px] cursor-pointer items-center gap-[8px] rounded-[8px] border-0 bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink shadow-segment"
+                      : "inline-flex h-[36px] cursor-pointer items-center gap-[8px] rounded-[8px] border-0 bg-transparent px-[14px] text-[14px] leading-[normal] font-medium text-muted"
+                  }
+                >
+                  <Icon
+                    size={16}
+                    strokeWidth={2}
+                    className={selected ? "text-ink" : "text-muted"}
+                    aria-hidden="true"
+                  />
+                  {t.label}
+                  <span className="ml-[4px] font-medium text-subtle">
+                    {counts[t.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-[8px]">
+            <SearchField query={query} onChange={handleQueryChange} />
+            <CohortsFiltersButton
+              filters={filters}
+              onApply={handleFiltersChange}
+              onClearAll={handleClearFilters}
+            />
+            <SortDropdown value={sortBy} onChange={handleSortChange} />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-[12px] md:hidden">
           <CohortsTabDropdown
             activeTab={tab}
             counts={counts}
-            onSelect={setTab}
+            onSelect={handleTabChange}
           />
-          <div className="flex items-center gap-2 sm:hidden">
-            <FilterMenu seatFilter={seatFilter} onSelect={setSeatFilter} />
-            <SortMenu sortBy={sortBy} onSelect={setSortBy} />
+          <div className="flex items-center gap-[8px]">
+            <div className="min-w-0 flex-1">
+              <CohortsFiltersButton
+                filters={filters}
+                onApply={handleFiltersChange}
+                onClearAll={handleClearFilters}
+                fullWidth
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <SortDropdown
+                value={sortBy}
+                onChange={handleSortChange}
+                fullWidth
+              />
+            </div>
+          </div>
+          <SearchField query={query} onChange={handleQueryChange} fullWidth />
+        </div>
+
+        <div className="hidden flex-col gap-[12px] md:flex xl:hidden">
+          <CohortsTabDropdown
+            activeTab={tab}
+            counts={counts}
+            onSelect={handleTabChange}
+          />
+          <div className="flex items-center gap-[8px]">
+            <div className="min-w-0 flex-1">
+              <SearchField
+                query={query}
+                onChange={handleQueryChange}
+                fullWidth
+              />
+            </div>
+            <CohortsFiltersButton
+              filters={filters}
+              onApply={handleFiltersChange}
+              onClearAll={handleClearFilters}
+              iconOnly
+            />
+            <SortDropdown value={sortBy} onChange={handleSortChange} iconOnly />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:flex-none">
-            <Search
-              size={16}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search cohorts"
-              aria-label="Search cohorts"
-              className="h-10 w-full rounded-[10px] bg-surface pl-9 pr-3 text-body-sm text-ink placeholder:text-subtle sm:w-72"
-            />
-          </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <FilterMenu seatFilter={seatFilter} onSelect={setSeatFilter} />
-            <SortMenu sortBy={sortBy} onSelect={setSortBy} />
-          </div>
-        </div>
+
+        <CohortsFilterChips
+          filters={filters}
+          onChange={handleFiltersChange}
+          onClearAll={handleClearFilters}
+        />
       </div>
 
-      <ResponsiveTable
-        items={visibleRows}
-        columns={COHORT_TABLE_COLUMNS}
-        renderCard={renderCohortCard}
-        getKey={(row) => row.id}
-        emptyState={emptyState}
-        minWidth="880px"
-      />
+      <CohortsTable totalCount={rows.length} rows={pageRows} />
 
-      <p className="text-label text-muted">
-        Averages use the PRD 3.2 rules: attendance = classes attended ÷ classes
-        held; reviewed = assignments reviewed ÷ assignments posted.
-      </p>
+      {totalPages > 1 ? (
+        <nav
+          aria-label="Pagination"
+          className="flex flex-wrap items-center justify-between gap-[12px]"
+        >
+          <p className="m-0 text-[13px] leading-[normal] text-subtle">
+            Showing {rangeStart}–{rangeEnd} of {visibleRows.length}
+          </p>
+          <div className="flex flex-wrap items-center gap-[4px]">
+            <button
+              type="button"
+              onClick={() => setPage(safePage - 1)}
+              disabled={safePage === 1}
+              className="box-border h-[36px] cursor-pointer rounded-[8px] border border-line bg-surface px-[12px] text-[14px] leading-[normal] font-semibold text-text disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Prev
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-current={n === safePage ? "page" : undefined}
+                onClick={() => setPage(n)}
+                className={
+                  n === safePage
+                    ? "box-border h-[36px] min-w-[36px] cursor-pointer rounded-[8px] border-0 bg-ink px-[10px] text-[14px] leading-[normal] font-semibold text-surface"
+                    : "box-border h-[36px] min-w-[36px] cursor-pointer rounded-[8px] border border-line bg-surface px-[10px] text-[14px] leading-[normal] font-semibold text-text"
+                }
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setPage(safePage + 1)}
+              disabled={safePage === totalPages}
+              className="box-border h-[36px] cursor-pointer rounded-[8px] border border-line bg-surface px-[12px] text-[14px] leading-[normal] font-semibold text-text disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }

@@ -1,17 +1,28 @@
 import type { CohortListRow } from "./tutor-overview-query";
 
-export type CohortSort =
-  "newest" | "oldest" | "title-asc" | "title-desc" | "seats-desc";
+export type CohortSort = "newest" | "oldest" | "learners" | "name-asc";
 
 export const COHORT_SORTS: ReadonlyArray<{ id: CohortSort; label: string }> = [
-  { id: "newest", label: "Newest" },
-  { id: "oldest", label: "Oldest" },
-  { id: "title-asc", label: "Title A–Z" },
-  { id: "title-desc", label: "Title Z–A" },
-  { id: "seats-desc", label: "Most seats" },
+  { id: "newest", label: "Start date, newest first" },
+  { id: "oldest", label: "Start date, oldest first" },
+  { id: "learners", label: "Most learners" },
+  { id: "name-asc", label: "Name, A to Z" },
 ];
 
-/** Lowercase, strip diacritics and non-alphanumerics for fuzzy matching. */
+export type CohortStartsFilter = "any" | "next-3-months" | "started";
+
+export interface CohortFilters {
+  starts: CohortStartsFilter;
+  openSeats: boolean;
+  needsAttention: boolean;
+}
+
+export const DEFAULT_COHORT_FILTERS: CohortFilters = {
+  starts: "any",
+  openSeats: false,
+  needsAttention: false,
+};
+
 function normalizeForSearch(text: string): string {
   return text
     .toLowerCase()
@@ -20,7 +31,6 @@ function normalizeForSearch(text: string): string {
     .replace(/[^a-z0-9]+/g, "");
 }
 
-/** True when every character of `query` appears in `target` in order. */
 function isSubsequence(query: string, target: string): boolean {
   let i = 0;
   for (const char of target) {
@@ -30,11 +40,6 @@ function isSubsequence(query: string, target: string): boolean {
   return i === query.length;
 }
 
-/**
- * Fuzzy match: an empty query matches everything; otherwise a match requires
- * the normalized query to be a substring of the normalized text, or a
- * subsequence of it (tolerating typos and omitted characters, e.g. "uix" → "UI/UX").
- */
 export function fuzzyMatch(query: string, text: string): boolean {
   const q = normalizeForSearch(query);
   if (!q) return true;
@@ -70,43 +75,64 @@ export function sortCohorts(
   switch (sortBy) {
     case "oldest":
       return sorted.sort((a, b) => byDate(a.startsAtIso, b.startsAtIso));
-    case "title-asc":
+    case "name-asc":
       return sorted.sort((a, b) => byString(a.title, b.title));
-    case "title-desc":
-      return sorted.sort((a, b) => byString(b.title, a.title));
-    case "seats-desc":
-      return sorted.sort((a, b) => b.pct - a.pct);
+    case "learners":
+      return sorted.sort((a, b) => b.paidSeatsCount - a.paidSeatsCount);
     case "newest":
     default:
       return sorted.sort((a, b) => byDate(b.startsAtIso, a.startsAtIso));
   }
 }
 
-export type CohortSeatFilter = "all" | "full" | "near" | "space";
+export const COHORTS_PAGE_SIZE = 5;
 
-export const COHORT_SEAT_FILTERS: ReadonlyArray<{
-  id: CohortSeatFilter;
-  label: string;
-}> = [
-  { id: "all", label: "All cohorts" },
-  { id: "full", label: "Full" },
-  { id: "near", label: "Near capacity" },
-  { id: "space", label: "Has space" },
-];
+export function paginate<T>(
+  items: readonly T[],
+  page: number,
+  pageSize: number
+): T[] {
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * pageSize;
+  return items.slice(start, start + pageSize);
+}
 
-export function filterCohortsBySeats(
+export function getPageCount(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
+export function countActiveFilters(filters: CohortFilters): number {
+  let count = 0;
+  if (filters.starts !== "any") count += 1;
+  if (filters.openSeats) count += 1;
+  if (filters.needsAttention) count += 1;
+  return count;
+}
+
+export function applyCohortFilters(
   rows: readonly CohortListRow[],
-  filter: CohortSeatFilter
+  filters: CohortFilters,
+  now: Date = new Date()
 ): CohortListRow[] {
-  switch (filter) {
-    case "full":
-      return rows.filter((r) => r.pct >= 100);
-    case "near":
-      return rows.filter((r) => r.pct >= 80 && r.pct < 100);
-    case "space":
-      return rows.filter((r) => r.pct < 80);
-    case "all":
-    default:
-      return [...rows];
-  }
+  const nowMs = now.getTime();
+  const threeMonthsMs = nowMs + 90 * 24 * 60 * 60 * 1000;
+  return rows.filter((row) => {
+    const startMs = Date.parse(row.startsAtIso);
+    if (
+      filters.starts === "next-3-months" &&
+      !(startMs > nowMs && startMs <= threeMonthsMs)
+    ) {
+      return false;
+    }
+    if (filters.starts === "started" && !(startMs <= nowMs)) {
+      return false;
+    }
+    if (filters.openSeats && !(row.paidSeatsCount < row.capacity)) {
+      return false;
+    }
+    if (filters.needsAttention && !row.needsAttention) {
+      return false;
+    }
+    return true;
+  });
 }

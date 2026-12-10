@@ -50,7 +50,7 @@ export default async function EditCohortPage({
         title: cohort.title,
         description: cohort.description,
         curriculumOutline: cohort.curriculumOutline,
-        priceNaira: String(Math.round(cohort.priceKobo / 100)),
+        priceNaira: String(cohort.price),
         capacity: String(cohort.capacity),
         startsAt: toDateInputValue(cohort.startsAt),
         endsAt: toDateInputValue(cohort.endsAt),

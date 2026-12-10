@@ -14,7 +14,8 @@ Items marked **(v1.4)** changed in this version; **(v1.3)**, **(v1.2)** and **(v
 4. 4.2: Platform is an installable PWA from launch (D14).
 5. 4.3: Design files and Design system rows filled with the `design/` folder and the canvas link.
 6. 5.2: added E26 to E32 for unhappy paths drawn on the canvas.
-7. 5.3: added decisions D13 to D17 and open questions OQ11 and OQ12.
+7. 5.3: added decisions D13 to D18 and open questions OQ11 and OQ12.
+8. 3.4 (9 Dec): six screens became drawers (D18); screen 41 is a month calendar with a phone version.
 
 ## Changelog v1.2 to v1.3
 
@@ -448,8 +449,10 @@ The Kohorts UI canvas is the visual spec for every screen (D15). Each row names 
 | --- | --- | --- |
 | Public screens 1 to 8, 36 | Logo and Sign in at the top. No menu. | Same, wider layout |
 | Learner screens 9 to 15, 37 to 39 | Top bar (`PhoneBar`): logo on main tabs, back arrow and page title on inner screens, hamburger on the right with a dot when notifications are unread. Bottom tab bar (`PhoneTabBar`) on every signed-in learner screen: Bootcamps, Recordings, Assignments, Certificates, Settings. Hamburger opens the Menu (39). | Top bar (`LearnerTopBar`): logo, My Bootcamps, Certificates, Help, notifications bell, avatar to Settings. No bottom tabs. |
-| Tutor screens 16 to 31, 40 to 44 | Drawn for phone: the review queue (`SubmissionsMobile`) and the Classes calendar (`ClassesMobile`). Other tutor screens: see OQ11. | Sidebar (`Sidebar`): Dashboard; Teach: Cohorts, Classes, Submissions, Announcements, Certificates; People: Learners, Team; Money: Earnings, Integrations; Help; profile card to Tutor profile. Inside one cohort, the tabs in `CohortHeader`: Schedule, Learners, Attendance, Assignments, Review, Announcements. |
-| Admin screens 32 to 35 | Not drawn; desktop only | Black sidebar (`AdminSidebar`): Approvals, Tutors, Disputes, AI reports |
+| Tutor screens 16 to 31, 40 to 44 | Drawn for phone: the review queue (`SubmissionsMobile`) and the Classes calendar (`ClassesMobile`). Other tutor screens: see OQ11. | Sidebar (`Sidebar`): Dashboard; Teach: Cohorts, Classes, Submissions, Announcements, Certificates; People: Learners, Team; Money: Earnings; Help; profile card to Tutor profile, which holds Connected apps (D18). Inside one cohort, the tabs in `CohortHeader`: Schedule, Learners, Attendance, Assignments, Review, Announcements. |
+| Admin screens 32 to 35 | Not drawn; desktop only | Black sidebar (`AdminSidebar`): Approvals, Disputes, AI reports. Tutors are found with the search on Approvals and open in the Tutor drawer (D18) |
+
+Drawers (v1.4, D18): six screens open as drawers over the page they belong to, so they have no page of their own. On desktop a drawer is 560 px wide, slides in from the right over a 40% black overlay, and has a header with a small label, the title and a close button. On phone the learner drawers open as full-screen sheets with a close button and no tab bar. Each drawer keeps a shareable link as a query on its parent route (for example `/tutor/learners?learner=femi-ogunleye`). Opening the link loads the parent with the drawer open; closing it returns to the parent with its scroll and filters kept. Esc and the overlay close it; focus is trapped inside and returns to what opened it.
 
 Rules for every screen (v1.4):
 - Colour: only the neutral tokens in `design/TOKENS.md` until the brand design system replaces them. The F38 warning highlight shows as a grey highlight with bold text until then.
@@ -477,9 +480,9 @@ Rules for every screen (v1.4):
 | 9 | My Bootcamps | `MyBootcamps`, `MyBootcampsDesktop` | `/learn` | Next class with Join class, next assignment due, current cohorts with progress and the community link, past cohorts | Learner | Join class, join community, open cohort | Cohort home, Class page |
 | 10 | Cohort home | `CohortHome`, `CohortHomeDesktop` | `/learn/[cohortId]` | Tabs: Classes, Recordings, Assignments, Updates, Progress. Join class and Community buttons under the title. Desktop shows Progress, Class and community, and Your tutor in a side column. | Enrolled learner | Join class, join community, open class, recording or assignment | Class page, Assignment page |
 | 11 | Class page | `ClassPage`, `ClassPageDesktop` (Tweak: join open, before join, past) | `/learn/[cohortId]/classes/[classId]` | Join (F18), Check in (F24), Link not working (E10), recording player (F19, F20) | Enrolled learner | Join, Check in, Report link, Watch | External meeting |
-| 12 | Assignment page | `AssignmentPage`, `AssignmentPageDesktop` (Tweak: submit, reviewed) | `/learn/[cohortId]/assignments/[assignmentId]` | Instructions, submission (F26), tutor comment | Enrolled learner | Submit, edit until reviewed | Assignments |
+| 12 (v1.4) | Assignment drawer | `AssignmentPage` (phone sheet), `AssignmentPageDesktop` (desktop drawer) (Tweak: submit, reviewed) | `?assignment=[id]` on `/learn/[cohortId]` or `/learn/assignments` | Instructions, submission (F26), tutor comment | Enrolled learner | Submit, edit until reviewed | Assignments |
 | 13 | Certificates | `LearnerCertificates`, `LearnerCertificatesDesktop` | `/learn/certificates` | Earned certificates and progress on current cohorts | Learner | Download PDF, share link, add to LinkedIn | Certificate verification |
-| 14 | Notifications | `Notifications`, `NotificationsDesktop` | `/notifications` | In-app alerts, unread in bold | Any signed-in user | Open alert, mark all read | Linked screen |
+| 14 (v1.4) | Notifications drawer | `Notifications` (phone sheet), `NotificationsDesktop` (desktop drawer) | `?panel=notifications` on any signed-in route | In-app alerts, unread in bold | Any signed-in user | Open alert, mark all read | Linked screen |
 | 15 | Account settings | `AccountSettings`, `AccountSettingsDesktop` | `/settings` | Name, phone, email (read only), class reminder switch, delete account | Any signed-in user | Save, delete | Sign in (after deletion) |
 | 37 (v1.4) | Recordings, all cohorts | `LearnerRecordings` | `/learn/recordings` | Every recording across cohorts with a cohort filter and New, Not watched, Watched or Waiting status | Learner | Filter, play | Class page |
 | 38 (v1.4) | Assignments, all cohorts | `LearnerAssignments` | `/learn/assignments` | Every assignment across cohorts, filters To do, Submitted, Reviewed | Learner | Filter, open | Assignment page |
@@ -495,17 +498,17 @@ Rules for every screen (v1.4):
 | 18 | Tutor dashboard | `Overview` | `/tutor` | Alerts (F46 backlog, F21 recordings, E4 over capacity, F11 disputes), next classes, cohorts | Tutor, TA | Open alert, open cohort, create cohort | Cohort screens |
 | 19 | Cohort editor | `CohortEditor` | `/tutor/cohorts/new`, `/tutor/cohorts/[id]/edit` | All F4 fields, default class link (F17), community link (F7), AI writing helper (F38), what blocks Publish | Tutor | Save draft, Draft with AI, Publish | Kohort Page |
 | 20 (v1.4) | Cohort admin | `CohortHeader` tabs over screens 20 to 27 | `/tutor/cohorts/[id]/…` | Cohort title, status, Edit cohort, Add class, Cancel cohort, tab bar | Tutor; TA sees tabs within F36 | Switch tab, edit, add class, cancel | Tab screens |
-| 20a | Schedule and recordings | `CohortSchedule` | `/tutor/cohorts/[id]/schedule` | Classes with recording status (Attached, Link pasted, Missing, Unavailable, Upcoming); attach panel (Google connected, pick from Drive, confirm sharing) | Tutor, TA | Attach recording, paste link | Class editor |
-| 21 | Class editor | `ClassEditor` | `/tutor/cohorts/[id]/classes/[classId]` | Date, time, duration, class link override, Form check-in link (F24), recording | Tutor; TA check-in link only | Save, pick recording | Schedule |
+| 20a | Schedule and recordings | `CohortSchedule` | `/tutor/cohorts/[id]/schedule` | Summary cards, a "recordings need you" list, classes grouped by week with attendance and recording status (Attached, Link pasted, Missing, Unavailable, Upcoming); a recording drawer (Google connected, pick from Drive, confirm sharing) | Tutor, TA | Attach recording, paste link | Class editor |
+| 21 (v1.4) | Class editor drawer | `ClassEditor` | `?class=[classId]` or `?class=new` on `/tutor/cohorts/[id]/schedule` or `/tutor/classes` | Date, time, duration, class link override, Form check-in link (F24), recording | Tutor; TA check-in link only | Save, pick recording | Schedule |
 | 22 | Learners, one cohort | `CohortDetail` | `/tutor/cohorts/[id]/learners` | Roster with certificate status (On track, Near threshold, Below 70%) | Tutor, TA | Open learner | Learner detail |
-| 23 | Learner detail | `LearnerDetail` | `/tutor/learners/[learnerId]` | One learner across cohorts: submissions with comments, attendance by class, payment | Tutor all fields; TA per F36 | Switch cohort, edit attendance | Learners |
+| 23 (v1.4) | Learner drawer | `LearnerDetail` | `?learner=[learnerId]` on `/tutor/learners` or `/tutor/cohorts/[id]/learners` | One learner across cohorts: submissions with comments, attendance by class, payment | Tutor all fields; TA per F36 | Switch cohort, edit attendance | Learners |
 | 24 | Attendance register | `CohortAttendance` | `/tutor/cohorts/[id]/attendance` | Present and Absent per class, change log (F23) | Tutor, TA | Switch status | Schedule |
 | 25 | Assignments manager | `CohortAssignments` | `/tutor/cohorts/[id]/assignments` | Assignments with submitted, reviewed and late counts | Tutor | Post assignment, open review | Review queue |
-| 26 | Review queue | `Submissions` (desktop side panel), `SubmissionsMobile` (phone full-screen sheet) | `/tutor/submissions` | One queue across cohorts, filter by cohort, comment, mark reviewed, bulk up to 50 (F27) | Tutor, TA | Mark reviewed, next, skip | Next submission |
+| 26 | Review queue | `Submissions` (desktop: review drawer over the queue, with previous and next), `SubmissionsMobile` (phone full-screen sheet) | `/tutor/submissions` | One queue across cohorts, filter by cohort, comment, mark reviewed, bulk up to 50 (F27) | Tutor, TA | Mark reviewed, next, skip | Next submission |
 | 27 | Announcements | `CohortAnnouncements` | `/tutor/cohorts/[id]/announcements` | Post and list (F29), Draft with AI (F38) | Tutor, TA | Post | Cohort home for learners |
 | 28 | Earnings | `Earnings` | `/tutor/earnings` | Payment record; tutor share labelled "In your bank"; not a wallet | Tutor | Filter, export CSV | None |
 | 29 | Team | `Team` | `/tutor/team` | Invite and remove TAs (F35, F37) | Tutor | Invite, remove | None |
-| 30 | Integrations | `Integrations` | `/tutor/integrations` | Google connection for recordings; default links | Tutor | Connect, disconnect | None |
+| 30 (v1.4) | Connected apps drawer | `Integrations` | `?panel=connected-apps` on `/tutor/profile` | Google connection for recordings; default links | Tutor | Connect, disconnect | None |
 | 31 | Tutor profile | `TutorProfile` | `/tutor/profile` | Photo, bio, links (F3), bank account, account deletion (E22) | Tutor | Save, delete | None |
 | 40 (v1.4) | Cohorts, all | `Cohorts` | `/tutor/cohorts` | Every cohort with status filter (Draft, Enrolment open, Enrolment closed, Paused, Cancelled, Ended) | Tutor | Filter, open, create | Cohort screens |
 | 41 (v1.4) | Classes calendar | `Classes` (desktop), `ClassesMobile` (phone: compact month grid, selected-day card, Coming up list) | `/tutor/classes` | Month calendar of classes across cohorts: cohort filter, status dot per class (today, upcoming, held, recording missing), detail panel for the selected class | Tutor, TA | Open class | Class editor |
@@ -520,7 +523,7 @@ Rules for every screen (v1.4):
 | # | Screen | Board | Route | Purpose | Access | Key actions | Leads to |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 32 | Admin approvals | `AdminApprovals` | `/admin/approvals` | Pending tutors with work link and name check; decide within 2 working days (F39) | Admin | Approve, ask for info, reject | Tutor record |
-| 33 | Tutor record | `TutorRecord` | `/admin/tutors/[id]` | Cohorts, flags, fees, payout details, admin log | Admin | Suspend, reinstate | Admin approvals |
+| 33 (v1.4) | Tutor drawer | `TutorRecord` | `?tutor=[tutorId]` on `/admin/approvals`, `/admin/disputes` or `/admin/ai-reports` | Cohorts, flags, fees, payout details, admin log | Admin | Suspend, reinstate | Admin approvals |
 | 34 | Disputes and refunds | `AdminDisputes` | `/admin/disputes` | Disputes with 72-hour deadline and evidence pack (F11) | Admin | Download evidence | Tutor record |
 | 35 | AI reports | `AIReports` | `/admin/ai-reports` | Drafts reported with "Report this draft" (3.3); review within 5 working days | Admin | Add phrase to list, close report | Tutor record |
 
@@ -547,7 +550,7 @@ Each `Edge…` board is one state of a screen above. Build each as a state of th
 3. **Learner enrolment:** Kohort Page > Checkout > Flutterwave > Payment result, success (signed in) > My Bootcamps
 4. **Attend a class:** My Bootcamps > Join class (from the next-class card) or Cohort home > Class page > Join > External meeting
 5. **Recording:** Schedule > Attach recording > Pick from Drive (Google Picker) > Confirm sharing > Class page and Recordings show it
-6. **Submit and review:** Assignment page > Submit > Review queue (side panel on desktop, sheet on phone) > Mark reviewed, next > Learner sees Reviewed and the comment
+6. **Submit and review:** Assignment drawer > Submit > Review queue (drawer on desktop, sheet on phone) > Mark reviewed, next > Learner sees Reviewed and the comment
 7. **Certificate:** Backlog alerts at 7 and 2 days > Cohort end date > 70/70 check > Email > Certificates > Download or share > Certificate verification
 8. **TA setup:** Team > Invite TA > TA signs in > Review queue
 9. **Cohort cancellation:** Cohort admin > Cancel cohort > Refund summary > Confirm > Learner emails > Disputes and refunds (admin)
@@ -741,6 +744,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | D14 (v1.4) | Kohorts is an installable PWA from launch. Learners on phones get an app layout: top bar with hamburger menu and a bottom tab bar (Bootcamps, Recordings, Assignments, Certificates, Settings) | 6 Dec 2026 |
 | D15 (v1.4) | The Kohorts UI canvas and its export in `design/` are the visual spec; neutral tokens until the brand design system is ready | 6 Dec 2026 |
 | D16 (v1.4) | Tutors get cross-cohort pages (Cohorts, Classes, Learners, Certificates) and a phone review sheet (screens 26, 40 to 43) | 6 Dec 2026 |
+| D18 (v1.4) | Six screens become drawers with no page of their own, and the review panel on screen 26 becomes a drawer too: Assignment (12), Notifications (14), Class editor (21), Learner (23), Connected apps (30, moved under Tutor profile; Integrations leaves the sidebar) and Tutor (33, Tutors leaves the admin sidebar). Cancel cohort (44) stays a dialog | 9 Dec 2026 |
 | D17 (v1.4) | Kohorts sets no expiry on recordings; a recording plays while the file stays in the tutor's Drive (E24 covers removal) | 6 Dec 2026 |
 
 **Open questions**

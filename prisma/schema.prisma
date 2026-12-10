@@ -16,6 +16,8 @@ enum Role {
 model User {
   id    String  @id @default(cuid())
   email String  @unique
+  /// F5: unique URL handle for kohorts.app/[tutor]/[cohort].
+  slug  String? @unique
   name  String?
   phone String?
   role  Role
@@ -56,8 +58,8 @@ model Cohort {
   description       String
   curriculumOutline String
 
-  /// F4 / AGENTS 3.1: stored in whole kobo (never float naira).
-  priceKobo      Int
+  /// F4: stored in whole naira (base currency unit).
+  price          Int
   capacity       Int
   paidSeatsCount Int @default(0)
 

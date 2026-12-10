@@ -14,13 +14,18 @@ body{margin:0}
 a{color:#0A0A0A}
 </style>
 </helmet>
-<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1040px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717">
-<dc-import name="LearnerTopBar" active="bootcamps" hint-size="100%,64px"></dc-import>
-<main style="max-width: 1200px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 16px">
-<a href="CohortHomeDesktop.dc.html" style="font-size: 14px; font-weight: 600">← Back</a>
+<div style="letter-spacing: -0.0075em; position: relative; width: 100%; min-height: 1040px; overflow: hidden; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717">
+<div aria-hidden="true" style="pointer-events: none"><dc-import name="CohortHomeDesktop" hint-size="100%,1000px"></dc-import></div>
+<div style="position: absolute; inset: 0; background: rgba(10, 10, 10, 0.4)"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); box-sizing: border-box; background: #F5F5F5; border-left: 1px solid #E5E5E5; display: flex; flex-direction: column">
+<header style="height: 64px; flex: none; box-sizing: border-box; padding: 0 12px 0 24px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6B6B">Assignment</span><h2 id="drawer-title" style="margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Wireframe the onboarding flow</h2></div>
+<a href="CohortHomeDesktop.dc.html" aria-label="Close" style="width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #0A0A0A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+</header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <div style="flex: 999 1 520px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; border: 1px dashed #737373; font-size: 12px; font-weight: 600">{{ status }}</span><h1 style="margin: 0; font-size: 22px; font-weight: 700">Wireframe the onboarding flow</h1><span style="font-size: 14px; color: #404040">Due Thu 10 Dec, 11:59 PM WAT · Late work accepted</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; border: 1px dashed #737373; font-size: 12px; font-weight: 600">{{ status }}</span><span style="font-size: 14px; color: #404040">Due Thu 10 Dec, 11:59 PM WAT · Late work accepted</span></div>
 <p style="margin: 0; font-size: 15px; line-height: 1.6">Sketch 3 to 5 onboarding screens for the bank app from week 3. Share a Figma link or upload photos of paper sketches.</p>
 <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
 <form style="padding: 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 14px">
@@ -46,7 +51,8 @@ a{color:#0A0A0A}
 </div>
 <aside style="flex: 1 1 280px; max-width: 360px; padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 10px"><strong style="font-size: 15px">How reviews count</strong><span style="font-size: 14px; line-height: 1.5; color: #404040">Your certificate needs 70% of assignments reviewed. You have 2 of 3 reviewed. This one takes you to 3 of 4.</span><span style="font-size: 14px; line-height: 1.5; color: #404040">Late work is accepted here but marked Late.</span></aside>
 </div>
-</main>
+</div>
+</aside>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["submit","reviewed"],"default":"submit"},"$preview":{"width":1440,"height":1040}}'>

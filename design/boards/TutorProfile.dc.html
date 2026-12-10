@@ -14,7 +14,7 @@ body{margin:0}
 a{color:#0A0A0A}
 </style>
 </helmet>
-<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1120px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1160px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
 <div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="none" hint-size="100%,960px"></dc-import></div>
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 36px; font-weight: 700; color: #0A0A0A">Profile and settings</h1><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font: 600 15px Inter, sans-serif">Save</button></div>
@@ -38,6 +38,11 @@ a{color:#0A0A0A}
 </div>
 
 <section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Connected apps</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Google Drive</strong><span style="color: #525252">Connected · for class recordings</span></span><a href="Integrations.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Manage</a></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-top: 14px; border-top: 1px solid #EDEDED"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Payout account and class links</strong><span style="color: #525252">GTBank ••••4821 · links for 3 cohorts</span></span><a href="Integrations.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border: 1px solid #D4D4D4; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">Manage</a></div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Account</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center"><div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #525252">Sign-in email</span><span style="font-size: 15px; font-weight: 600">tobi@example.com</span></div><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Change email</button></div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid #EDEDED"><span style="font-size: 15px">Sign out of Kohorts on this device</span><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #0A0A0A">Sign out</button></div>
@@ -46,7 +51,7 @@ a{color:#0A0A0A}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

@@ -25,19 +25,10 @@ function toDate(value: Date | string): Date {
   return typeof value === "string" ? new Date(value) : value;
 }
 
-export function formatNairaFromKobo(kobo: number): string {
-  const rounded = Math.round(kobo);
+export function formatNaira(naira: number): string {
+  const rounded = Math.round(naira);
   const sign = rounded < 0 ? "-" : "";
-  const abs = Math.abs(rounded);
-  const naira = Math.trunc(abs / 100);
-  const remainder = abs % 100;
-  const whole = naira.toLocaleString("en-NG");
-
-  if (remainder === 0) {
-    return `${sign}₦${whole}`;
-  }
-
-  return `${sign}₦${whole}.${String(remainder).padStart(2, "0")}`;
+  return `${sign}₦${Math.abs(rounded).toLocaleString("en-NG")}`;
 }
 
 export function formatWatDateTime(utcDate: Date | string): string {

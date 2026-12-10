@@ -2,6 +2,98 @@
 
 Newest entries appear at the top.
 
+## 2026-12-10 — Screen 2 Public `KohortPage` + `User.slug` (`F5` / `F6`, Piece 9a)
+
+- **Feature ID:** Screen 2 (`design/html/KohortPage.html`, `design/html/KohortPageDesktop.html`, all 5 `EdgeKohortPage*.html` boards, `F5`, `F6`, PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `prisma/schema.prisma` (added `User.slug String? @unique`), `src/features/cohorts/kohort-page-query.ts`, `src/features/cohorts/kohort-page-query.test.ts`, `src/features/cohorts/kohort-page-edge.tsx`, `src/features/cohorts/kohort-page.tsx`, `src/app/[tutor]/[cohort]/page.tsx`, `prisma/seed-design.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm prisma validate` & `pnpm prisma format` & `pnpm prisma generate`: passed
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 20 passed (20)`, `Tests 83 passed (83)`
+  - `pnpm build` (`next build`): `Compiled successfully in 5.3s`, `Finished TypeScript in 11.5s`, `◐ /[tutor]/[cohort]`
+- **Done when statements covered:**
+  - `F5`: public Kohort Page at `/[tutor]/[cohort]` with mobile (`< 1024 px`) and desktop (`>= 1024 px`) layouts, title, curriculum outline, schedule, price in ₦, seats left, tutor card, no-refund terms, Help link, and OpenGraph/Twitter card metadata for WhatsApp previews. Strict `select` allow-list guarantees no meeting links, recording links, community links, or tutor contact info leak publicly.
+  - `F6`: live capacity & status resolution (`open`, `sold-out`, `closed`, `paused`, `cancelled`, `not-found` for drafts/unknown links) matching all 5 `EdgeKohortPage*` boards.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Owner migration needed before live DB queries & Playwright e2e / `design-diff` on `/[tutor]/[cohort]`: `pnpm prisma migrate dev --name add-tutor-slug`.
+- **Next piece proposed:** After running `pnpm prisma migrate dev --name add-tutor-slug`, Piece 9b — wire **Publish** and **Close/Reopen enrolment** actions (`F5`/`F6`) on `CohortEditor` & `CohortHeader`, plus Playwright e2e + `design-diff` on `KohortPage` and `KohortPageDesktop`.
+
+## 2026-12-10 — Screen 20 / 20a `CohortHeader` + `CohortSchedule` (`F15` / `F17` / `F19`–`F20`, Piece 7)
+
+- **Feature ID:** Screen 20 / 20a (`design/html/CohortHeader.html`, `design/html/CohortSchedule.html`, `F15`, `F17`, `F19`–`F20` UI, PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/components/layout/cohort-header.tsx`, `src/features/classes/schedule-query.ts`, `src/features/classes/schedule-query.test.ts`, `src/features/classes/recording-drawer.tsx`, `src/features/classes/cohort-schedule.tsx`, `src/features/classes/actions.ts`, `src/app/dashboard/cohorts/[id]/page.tsx`, `prisma/seed-design.ts`, `tests/e2e/F15-cohort-schedule.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 19 passed (19)`, `Tests 80 passed (80)`
+  - `pnpm build` (`next build`): `Compiled successfully in 4.7s`, `Finished TypeScript in 10.8s`, `◐ /dashboard/cohorts/[id]`
+  - `pnpm exec playwright test tests/e2e/F15-cohort-schedule.spec.ts --project=width-1440`: `5 passed (10.7s)` across `1440×900`, `768×1024`, `390×844`, `360×800` (live schedule, filter tabs, RecordingDrawer open/Esc close, non-owner 404 isolation, zero horizontal overflow, zero axe violations)
+  - `node design/tools/design-diff.mjs CohortSchedule http://localhost:3000/dashboard/cohorts/<cohort4>`: `mismatchPercent: 2.03`, `heightDiff: 0` (`1368x1763` vs `1369x1763`, `design-diff/CohortSchedule/side-by-side.png`)
+- **Done when statements covered:**
+  - Shared `CohortHeader` ported from `design/html/CohortHeader.html` (breadcrumb, title + status badge, meta line, `Edit cohort` / `Add class` / `Cancel cohort` links, 6 section tabs).
+  - `/dashboard/cohorts/[id]` enforces tutor role + cohort ownership (`where: { id, tutorId }`), denying non-owners with 404.
+  - `CohortSchedule` ported from `design/html/CohortSchedule.html`: 4 stat cards, conditional `"N recordings need you"` attention box, filter tabs (`All`, `Held`, `Upcoming`, `Needs recording`), week-grouped class rows, footnote, and 520 px `RecordingDrawer`.
+  - Visible differences from `design/screens/CohortSchedule.png`: (1) `Average attendance` shows `—` and per-class attendance bars are omitted until Attendance tables exist; (2) Drive file availability (`Unavailable` / `Re-attach`) and live Google Drive Picker (`F19`) remain deferred pending open checks `C1`/`C2`/`C13`; (3) sticky top bar and dev overlay pill appear in `next dev` capture.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `F19` Google Drive Picker & Drive sharing check depend on PRD 5.1 checks `C1`, `C2`, `C13`; `F20` paste-a-recording-link server action can be wired once desired.
+- **Next piece proposed:** Week 2 gate — `F5` Publish Kohort Page + `F6` Close enrolment (Screen 2: `KohortPage` / `KohortPageDesktop` at `/[tutor]/[cohort]`, plus enabling Publish on `CohortEditor`).
+
+## 2026-12-09 — F4/F44: store money in naira (base unit) instead of kobo (Piece 8)
+
+- **Feature ID:** F4 (cohort price), F44 (cancel/refund math) — money unit change
+- **Files changed:** `prisma/schema.prisma` (`priceKobo Int` → `price Int`), `src/features/cohorts/schemas.ts`, `format.ts`, `cancel-math.ts`, `cancel-cohort-dialog.tsx`, `cohort-editor.tsx`, `src/app/dashboard/cohorts/[id]/edit/page.tsx`, `schemas.test.ts`, `actions.test.ts`, `format.test.ts`, `cancel-math.test.ts`, `prisma/seed-design.ts`, `tests/e2e/F4-cohorts-list.spec.ts`, `tests/e2e/F15-class-editor.spec.ts`, `tests/e2e/F44-cancel-delete-cohort.spec.ts`
+- **Commands and results:** `pnpm typecheck` pass · `pnpm lint` pass · `pnpm format:check` pass · `pnpm test` 18/78 pass · `pnpm build` pass · `pnpm prisma generate` ok
+- **Done when statements covered:** price stored as whole naira (`₦150,000` → `150000`); decimals rejected ("Price must be a whole number of naira"); refund math and display in naira.
+- **Open issues:**
+  - Owner must run: `pnpm prisma migrate dev --name store_price_in_naira`. Existing `priceKobo` rows are still in kobo and need `÷100` (or a dev DB reset).
+  - AGENTS.md 3.1.9 still says "store money as whole kobo" — proposed update to "whole naira (base unit)" pending owner approval.
+
+## 2026-12-09 — Screen 40 / `Cohorts`: responsive + pagination + fuzzy search (Piece 7)
+
+- **Feature ID:** Screen 40 (`Cohorts`), F4 (cohorts list), PRD 4.1 Accessibility & Responsiveness
+- **Files changed:** `src/features/cohorts/cohorts-list.tsx`, `src/features/cohorts/cohorts-table.tsx`, `src/features/cohorts/cohorts-list-logic.ts`, `src/features/cohorts/cohorts-list-logic.test.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck`: passed (0 errors)
+  - `pnpm lint`: passed (0 errors, 0 warnings)
+  - `pnpm format:check`: `All matched files use Prettier code style!`
+  - `pnpm test`: 18 files / 78 tests passed
+  - `pnpm build`: compiled successfully (14 routes)
+- **Done when statements covered:**
+  - H1 responsive via `clamp(28px,5vw,36px)`; description wraps with an 8px gap below the H1.
+  - Create button reads `+ Create New Cohort` and is full-width on mobile/tablet (`w-full lg:w-auto`).
+  - Tabs wrap full-width on mobile/tablet (`w-full lg:w-auto`), no horizontal scroll.
+  - Table renders phone/tablet cards (cohort title as the hero element) via the shared `ResponsiveTable`; the desktop 8-column table is unchanged.
+  - Pagination: 5 cohorts per page (client-side over the server-fetched rows, per owner's choice), resets to page 1 on tab/search/sort/filter change; "Showing X–Y of Z" + Prev/Next/page numbers.
+  - Fuzzy search retained (substring + subsequence matching).
+- **Open issues:** Pagination is client-side (all rows fetched once from the server; fine at tutor cohort scale). PRD 4.1 Speed: manual check.
+- **Next piece proposed:** Screen 20/20a (`CohortHeader` + `CohortSchedule` at `/dashboard/cohorts/[id]`).
+
+## 2026-12-09 — Screen 21 / `ClassEditor` (`F15` / `F17` / `E8`, Piece 6)
+
+- **Feature ID:** Screen 21 (`design/boards/ClassEditor.dc.html`, `design/screens/ClassEditor.png`, `F15`, `F17`, `E8`, PRD 4.1 Accessibility & Responsiveness)
+- **Files changed:** `src/features/classes/links.ts`, `src/features/classes/links.test.ts`, `src/features/classes/actions.ts`, `src/features/classes/class-editor.tsx`, `src/app/dashboard/cohorts/[id]/classes/new/page.tsx`, `src/app/dashboard/cohorts/[id]/classes/[classId]/page.tsx`, `tests/e2e/F15-class-editor.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 18 passed (18)`, `Tests 83 passed (83)`
+  - `pnpm build` (`next build`, proxy env cleared): `Compiled successfully in 4.0s`, `Finished TypeScript in 9.2s`, `◐ /dashboard/cohorts/[id]/classes/new`, `◐ /dashboard/cohorts/[id]/classes/[classId]`
+  - `pnpm exec playwright test tests/e2e/F15-class-editor.spec.ts --project=width-1440`: `1 passed (15.0s)` (validates missing fields, creates class in WAT stored as UTC, displays live in WAT on `/dashboard`, soft-deletes via `cancelledAt`, zero horizontal overflow and zero axe violations)
+- **Done when statements covered:**
+  - `F15`: tutor creates and edits classes with WAT date/time and duration (`parseWatDateTimeToUtc` stores UTC; displays in WAT on `/dashboard`).
+  - `F17`: radio toggle between cohort's default class link and per-class override validated with exact-hostname checks (`meet.google.com`, `zoom.us`, `teams.microsoft.com`), inferring `VideoTool` automatically.
+  - `E8`: **Delete class** soft-cancels the class (`cancelledAt = new Date()`) so it disappears from upcoming classes and stops counting toward attendance.
+  - Visible differences from `design/screens/ClassEditor.png`: (1) optional `Check-in form` Google Form link card (`F24`) deferred until `checkInFormUrl` is added to `ClassSession`; (2) uses updated `DashboardHeader` + collapsed icon rail chrome.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `CohortSchedule` (`/dashboard/cohorts/[id]`, Screen 20a) is the next route needed so tutors can view all scheduled classes for a cohort and click directly into `ClassEditor`.
+- **Next piece proposed:** Piece 7 — Build Screen 20 / 20a (`CohortHeader` + `CohortSchedule` at `/dashboard/cohorts/[id]`, matching `design/boards/CohortHeader.dc.html` and `CohortSchedule.dc.html`).
+
 ## 2026-12-09 — `F4` / `F44` Server Actions: Wire `deleteCohortDraftAction` and `cancelCohortAction` (Piece 5b)
 
 - **Feature ID:** `F4` (delete draft), `F44` / Screen 44 (`CancelCohort` DB status transition; Flutterwave split-refund API & learner emails remain deferred pending open check `C6` and Payments `F8`–`F10`)

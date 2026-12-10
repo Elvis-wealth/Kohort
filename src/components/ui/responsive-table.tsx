@@ -20,7 +20,7 @@ const DEFAULT_HEADER_CLASS = "px-3 py-3.5 font-medium";
 const DEFAULT_CELL_CLASS = "px-3 py-4";
 
 /**
- * A table that renders as full columns on desktop (`lg`, 1024px and up) and as
+ * A table that renders as full columns on desktop (`xl`, 1280px and up) and as
  * a stacked card list below that (phones and tablets), so it never scrolls
  * horizontally on phones or tablets.
  */
@@ -36,7 +36,7 @@ export function ResponsiveTable<T>({
 
   return (
     <section className="w-full min-w-0 overflow-hidden rounded-[16px] border border-line-subtle bg-surface">
-      <div className="lg:hidden">
+      <div className="xl:hidden">
         {showEmpty ? (
           <div className="px-5 py-16 text-center">{emptyState}</div>
         ) : (
@@ -48,7 +48,7 @@ export function ResponsiveTable<T>({
         )}
       </div>
 
-      <div className="hidden w-full overflow-x-auto lg:block">
+      <div className="hidden w-full overflow-x-auto xl:block">
         <table
           className="w-full border-collapse text-body-sm"
           style={{ minWidth }}

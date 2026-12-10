@@ -26,7 +26,7 @@ body{margin:0}
 class Component extends DCLogic {
 renderVals() {
 const active = this.props.active ?? 'approvals';
-const defs = [['approvals', 'Tutor approvals', 'AdminApprovals.dc.html', '3'], ['tutors', 'Tutors', 'TutorRecord.dc.html', '48'], ['disputes', 'Disputes and refunds', 'AdminDisputes.dc.html', '2'], ['ai', 'AI reports', 'AIReports.dc.html', '1']];
+const defs = [['approvals', 'Tutor approvals', 'AdminApprovals.dc.html', '3'], ['disputes', 'Disputes and refunds', 'AdminDisputes.dc.html', '2'], ['ai', 'AI reports', 'AIReports.dc.html', '1']];
 const items = defs.map(([id, label, href, count]) => ({
   label, href, count, cur: id === active ? 'page' : undefined,
   style: 'display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; ' + (id === active ? 'background: #262626; color: #FFFFFF; font-weight: 600' : 'color: #D4D4D4')

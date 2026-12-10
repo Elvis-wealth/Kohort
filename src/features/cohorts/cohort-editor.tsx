@@ -19,7 +19,7 @@ import {
   type FieldChangeHandler,
 } from "./cohort-editor-fields";
 import {
-  parseNairaToKobo,
+  parseNaira,
   validateCohortFormValues,
   type CohortFieldErrors,
   type CohortFormRawInput,
@@ -270,7 +270,7 @@ export function CohortEditor({
           cohortId={values.id}
           title={values.title.trim() || "this cohort"}
           status={values.status ?? "DRAFT"}
-          priceKobo={parseNairaToKobo(values.priceNaira) || 0}
+          price={parseNaira(values.priceNaira) || 0}
           paidSeats={values.paidSeatsCount ?? 0}
           classesHeld={values.classesHeld ?? 0}
           classesScheduled={values.classesCount}

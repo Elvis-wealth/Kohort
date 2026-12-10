@@ -18,16 +18,30 @@ export function canAccessDashboard(
 
 export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   const secret = process.env.AUTH_SECRET;
-  if (!secret) return null;
+  if (secret) {
+    try {
+      const userId = await readSessionUserId(secret);
+      if (userId) {
+        return prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, email: true, role: true },
+        });
+      }
+    } catch {
+      return null;
+    }
+  }
 
-  try {
-    const userId = await readSessionUserId(secret);
-    if (!userId) return null;
+  const previewEmail =
+    process.env.NODE_ENV !== "production"
+      ? process.env.DESIGN_PREVIEW_EMAIL?.trim()
+      : undefined;
+  if (previewEmail) {
     return prisma.user.findUnique({
-      where: { id: userId },
+      where: { email: previewEmail },
       select: { id: true, email: true, role: true },
     });
-  } catch {
-    return null;
   }
+
+  return null;
 }

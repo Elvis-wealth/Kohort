@@ -55,7 +55,9 @@ export default async function DashboardLayout({
             learners: 126,
           }}
         />
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1">
+          <div className="w-full max-w-[1360px]">{children}</div>
+        </main>
       </div>
     </div>
   );

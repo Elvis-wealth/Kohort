@@ -15,16 +15,20 @@ body{margin:0}
 a{color:#0A0A0A}a:hover{color:#404040}
 </style>
 </helmet>
-<div style="letter-spacing: -0.0075em; width: 100%; min-height: 1280px; box-sizing: border-box; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717; display: flex; flex-wrap: wrap; align-items: stretch">
-<div style="flex: 1 1 248px; max-width: 280px; display: flex"><dc-import name="Sidebar" active="learners" hint-size="100%,960px"></dc-import></div>
+<div style="letter-spacing: -0.0075em; position: relative; width: 100%; min-height: 1280px; overflow: hidden; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #171717">
+<div aria-hidden="true" style="pointer-events: none"><dc-import name="Learners" hint-size="100%,1040px"></dc-import></div>
+<div style="position: absolute; inset: 0; background: rgba(10, 10, 10, 0.4)"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); box-sizing: border-box; background: #F5F5F5; border-left: 1px solid #E5E5E5; display: flex; flex-direction: column">
+<header style="height: 64px; flex: none; box-sizing: border-box; padding: 0 12px 0 24px; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6B6B">Learner</span><h2 id="drawer-title" style="margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Femi Ogunleye</h2></div>
+<a href="Learners.dc.html" aria-label="Close" style="width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #0A0A0A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+</header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px">
 
-<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
-
-<nav aria-label="Breadcrumb" style="font-size: 14px; color: #525252; display: flex; gap: 8px"><a href="Learners.dc.html" style="color: #525252">Learners</a><span aria-hidden="true">/</span><span style="color: #0A0A0A; font-weight: 600">Femi Ogunleye</span></nav>
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
 <span style="width: 64px; height: 64px; border-radius: 50%; background: #E5E5E5; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">FO</span>
-<div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; color: #0A0A0A">Femi Ogunleye</h1><p style="margin: 0; font-size: 14px; color: #525252">femi.o@example.com · 0803 555 0142 · learner since 28 Aug</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 14px; color: #525252">femi.o@example.com · 0803 555 0142 · learner since 28 Aug</p></div>
 </div>
 
 <div role="tablist" aria-label="Cohort" style="display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #E9E9E9; align-self: flex-start">
@@ -60,7 +64,8 @@ a{color:#0A0A0A}a:hover{color:#404040}
 </div>
 </section>
 
-</main>
+</div>
+</aside>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>

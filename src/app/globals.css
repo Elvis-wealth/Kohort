@@ -27,6 +27,7 @@
   --color-primary: var(--kohorts-ink);
   --color-on-primary: var(--kohorts-surface);
   --shadow-segment: var(--kohorts-shadow-segment);
+  --shadow-popover: var(--kohorts-shadow-popover);
 
   /* Text styles: size + line-height + em letter-spacing (design/TOKENS.md) */
   --text-display: var(--kohorts-text-display);

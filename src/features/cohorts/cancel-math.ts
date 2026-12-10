@@ -5,7 +5,7 @@
 export const KOHORTS_PLATFORM_FEE_RATE = 0.065;
 
 export interface CancellationRefundInput {
-  priceKobo: number;
+  price: number;
   paidSeats: number;
   classesHeld: number;
   classesScheduled: number;
@@ -16,16 +16,16 @@ export interface CancellationRefundBreakdown {
   classesScheduled: number;
   classesNotHeld: number;
   paidSeats: number;
-  refundPerLearnerKobo: number;
-  totalRefundKobo: number;
-  kohortsFeeShareKobo: number;
-  tutorShareKobo: number;
+  refundPerLearner: number;
+  totalRefund: number;
+  kohortsFeeShare: number;
+  tutorShare: number;
 }
 
 export function calculateCancellationRefund(
   input: CancellationRefundInput
 ): CancellationRefundBreakdown {
-  const priceKobo = Math.max(0, Math.round(input.priceKobo));
+  const price = Math.max(0, Math.round(input.price));
   const paidSeats = Math.max(0, Math.round(input.paidSeats));
   const classesScheduled = Math.max(0, Math.round(input.classesScheduled));
   const classesHeld = Math.min(
@@ -34,27 +34,23 @@ export function calculateCancellationRefund(
   );
   const classesNotHeld = Math.max(0, classesScheduled - classesHeld);
 
-  let refundPerLearnerKobo = priceKobo;
+  let refundPerLearner = price;
   if (classesHeld > 0 && classesScheduled > 0) {
-    refundPerLearnerKobo = Math.round(
-      (priceKobo * classesNotHeld) / classesScheduled
-    );
+    refundPerLearner = Math.round((price * classesNotHeld) / classesScheduled);
   }
 
-  const totalRefundKobo = refundPerLearnerKobo * paidSeats;
-  const kohortsFeeShareKobo = Math.round(
-    totalRefundKobo * KOHORTS_PLATFORM_FEE_RATE
-  );
-  const tutorShareKobo = totalRefundKobo - kohortsFeeShareKobo;
+  const totalRefund = refundPerLearner * paidSeats;
+  const kohortsFeeShare = Math.round(totalRefund * KOHORTS_PLATFORM_FEE_RATE);
+  const tutorShare = totalRefund - kohortsFeeShare;
 
   return {
     classesHeld,
     classesScheduled,
     classesNotHeld,
     paidSeats,
-    refundPerLearnerKobo,
-    totalRefundKobo,
-    kohortsFeeShareKobo,
-    tutorShareKobo,
+    refundPerLearner,
+    totalRefund,
+    kohortsFeeShare,
+    tutorShare,
   };
 }

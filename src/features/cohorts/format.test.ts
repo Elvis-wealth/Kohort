@@ -1,21 +1,15 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatNairaFromKobo,
-  formatWatDate,
-  formatWatDateTime,
-} from "./format";
+import { formatNaira, formatWatDate, formatWatDateTime } from "./format";
 
 describe("F4/F15 Tutor dashboard formatting", () => {
-  it("formats whole kobo amounts as Naira without decimals", () => {
-    expect(formatNairaFromKobo(0)).toBe("₦0");
-    expect(formatNairaFromKobo(8000000)).toBe("₦80,000");
-    expect(formatNairaFromKobo(15000000)).toBe("₦150,000");
+  it("formats whole naira amounts with thousand separators", () => {
+    expect(formatNaira(0)).toBe("₦0");
+    expect(formatNaira(80000)).toBe("₦80,000");
+    expect(formatNaira(150000)).toBe("₦150,000");
   });
 
-  it("preserves non-zero kobo digits and handles negative amounts", () => {
-    expect(formatNairaFromKobo(15000050)).toBe("₦150,000.50");
-    expect(formatNairaFromKobo(9905)).toBe("₦99.05");
-    expect(formatNairaFromKobo(-650000)).toBe("-₦6,500");
+  it("handles negative amounts", () => {
+    expect(formatNaira(-6500)).toBe("-₦6,500");
   });
 
   it("formats UTC timestamps in WAT (UTC+1)", () => {
