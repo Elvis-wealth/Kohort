@@ -120,4 +120,18 @@ describe("F15 CohortSchedule view model and filters", () => {
     });
     expect(weeks[0].items).toHaveLength(2);
   });
+
+  it("shows 'Not Started | Not Published' for a draft cohort", () => {
+    const vm = buildCohortScheduleViewModel(
+      {
+        ...SAMPLE_INPUT,
+        cohort: { ...SAMPLE_INPUT.cohort, status: "DRAFT" },
+        classes: [],
+      },
+      FIXED_NOW
+    );
+    expect(vm.status).toBe("Draft");
+    expect(vm.metaLine).toBe("Not Started | Not Published");
+    expect(vm.showCancelButton).toBe(false);
+  });
 });

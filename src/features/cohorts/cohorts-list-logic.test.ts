@@ -38,10 +38,10 @@ const ROWS: CohortListRow[] = [
     startsAtIso: "2026-11-24T12:00:00.000Z",
     status: "Enrolment open",
     week: "Week 2 of 10",
-    seats: "41 of 40",
-    paidSeatsCount: 41,
+    seats: "38 of 40",
+    paidSeatsCount: 38,
     capacity: 40,
-    pct: 100,
+    pct: 95,
     att: "—",
     rev: "—",
     next: "Sat 12 Dec, 10:00 AM",
@@ -166,7 +166,7 @@ describe("F4 CohortsList search, sort, and filters", () => {
         { starts: "started", openSeats: true, needsAttention: false },
         FIXED_NOW
       ).map((r) => r.id)
-    ).toEqual(["c1", "c4"]);
+    ).toEqual(["c1", "c2", "c4"]);
 
     expect(
       applyCohortFilters(

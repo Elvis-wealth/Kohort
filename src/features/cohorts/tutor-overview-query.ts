@@ -2,7 +2,6 @@ import type { Cohort, CohortStatus, VideoTool } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   getSeatFillPercent,
-  type OverviewAlert,
   type OverviewClassItem,
   type OverviewCohortItem,
   type OverviewCohortStatus,
@@ -141,30 +140,6 @@ function mapClassToOverviewItem(
   };
 }
 
-function buildOverviewAlerts(
-  cohorts: readonly {
-    id: string;
-    title: string;
-    paidSeatsCount: number;
-    capacity: number;
-  }[]
-): OverviewAlert[] {
-  return cohorts
-    .filter((c) => c.paidSeatsCount > c.capacity)
-    .map((c) => {
-      const over = c.paidSeatsCount - c.capacity;
-      const noun = over === 1 ? "learner" : "learners";
-      return {
-        id: `over-capacity-${c.id}`,
-        kind: "capacity" as const,
-        title: `${over} ${noun} over capacity`,
-        detail: `${c.title}: paid seats (${c.paidSeatsCount}) exceed capacity (${c.capacity})`,
-        actionLabel: "Learners",
-        href: "/dashboard/learners",
-      };
-    });
-}
-
 export async function getTutorOverviewData(
   tutorId: string
 ): Promise<TutorOverviewData> {
@@ -192,7 +167,7 @@ export async function getTutorOverviewData(
     cohortsCount: cohorts.length,
     learnersCount,
     unreadNotifications: 0,
-    alerts: buildOverviewAlerts(cohorts),
+    alerts: [],
     nextClasses: upcomingClasses.map((item, idx) =>
       mapClassToOverviewItem(item, idx === 0)
     ),
@@ -277,7 +252,7 @@ function mapCohortRow(
     att: isDraft ? "Not started" : "—",
     rev: isDraft ? "Not started" : "—",
     next: getNextLabel(badge, cohort.classes[0]?.startsAt),
-    needsAttention: cohort.paidSeatsCount > cohort.capacity,
+    needsAttention: false,
     action: isDraft ? "Edit" : "Open",
     href: isDraft
       ? `/dashboard/cohorts/${cohort.id}/edit`

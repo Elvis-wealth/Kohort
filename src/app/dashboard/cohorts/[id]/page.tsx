@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 import { CohortSchedule } from "@/features/classes/cohort-schedule";
 import { getCohortScheduleData } from "@/features/classes/schedule-query";
 import { canAccessDashboard, getCurrentUser } from "@/lib/auth/guard";
@@ -25,5 +26,9 @@ export default async function CohortSchedulePage({
     notFound();
   }
 
-  return <CohortSchedule data={data} />;
+  return (
+    <Suspense fallback={null}>
+      <CohortSchedule data={data} />
+    </Suspense>
+  );
 }

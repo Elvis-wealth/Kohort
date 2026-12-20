@@ -1,6 +1,7 @@
 import type { CohortStatus, VideoTool } from "@prisma/client";
 import type { CohortBadgeLabel } from "@/features/cohorts/tutor-overview-query";
 import { prisma } from "@/lib/prisma";
+import { formatUtcToWatDateInput, formatUtcToWatTimeInput } from "./links";
 
 export type RecordingStatus =
   "Attached" | "Link pasted" | "Missing" | "Unavailable" | "Upcoming";
@@ -12,6 +13,11 @@ export interface ScheduleClassItem {
   dayNumber: string;
   dateShort: string;
   title: string;
+  rawTitle: string;
+  dateWat: string;
+  timeWat: string;
+  durationMinutes: string;
+  meetingLink: string | null;
   timeLabel: string;
   whenRange: string;
   held: boolean;
@@ -50,6 +56,7 @@ export interface CohortScheduleData {
   title: string;
   status: CohortBadgeLabel;
   metaLine: string;
+  cohortDefaultLink: string | null;
   learnersCount: number;
   showCancelButton: boolean;
   stats: readonly ScheduleStatCard[];
@@ -190,6 +197,7 @@ export interface RawScheduleInput {
     startsAt: Date;
     durationMinutes: number;
     videoTool: VideoTool;
+    meetingLink?: string | null;
     driveFileId: string | null;
     recordingUrl: string | null;
   }[];
@@ -225,6 +233,11 @@ export function buildCohortScheduleViewModel(
       dayNumber,
       dateShort,
       title: cleanTitle,
+      rawTitle: cls.title,
+      dateWat: formatUtcToWatDateInput(cls.startsAt),
+      timeWat: formatUtcToWatTimeInput(cls.startsAt),
+      durationMinutes: String(cls.durationMinutes),
+      meetingLink: cls.meetingLink ?? null,
       timeLabel: `${dateShort}, ${FMT_TIME.format(cls.startsAt)}`,
       whenRange: formatWhenRange(cls.startsAt, cls.durationMinutes),
       held: status !== "Upcoming",
@@ -241,7 +254,7 @@ export function buildCohortScheduleViewModel(
       sharingLabel: isLink
         ? `Set in ${toolLabel}`
         : "Anyone with the link can view",
-      editHref: `/dashboard/cohorts/${cohort.id}/classes/${cls.id}`,
+      editHref: `/dashboard/cohorts/${cohort.id}?class=${cls.id}`,
     };
   });
 
@@ -261,7 +274,7 @@ export function buildCohortScheduleViewModel(
     why:
       c.status === "Unavailable"
         ? `${c.timeLabel} · the file was moved or deleted in your Drive`
-        : `${c.timeLabel} · learners who missed it cannot catch up yet`,
+        : c.timeLabel,
     action: c.status === "Unavailable" ? "Re-attach" : "Attach recording",
   }));
 
@@ -316,11 +329,17 @@ export function buildCohortScheduleViewModel(
     inferCommunityFromUrl(cohort.communityLink),
   ].filter((p): p is string => Boolean(p));
 
+  const metaLine =
+    cohort.status === "DRAFT"
+      ? "Not Started | Not Published"
+      : metaParts.join(" · ");
+
   return {
     cohortId: cohort.id,
     title: cohort.title,
     status: getBadgeLabel(cohort.status, cohort.endsAt, now),
-    metaLine: metaParts.join(" · "),
+    metaLine,
+    cohortDefaultLink: cohort.defaultClassLink,
     learnersCount: cohort.paidSeatsCount,
     showCancelButton:
       cohort.status !== "DRAFT" && cohort.status !== "CANCELLED",
@@ -386,6 +405,7 @@ export async function getCohortScheduleData(
           startsAt: true,
           durationMinutes: true,
           videoTool: true,
+          meetingLink: true,
           driveFileId: true,
           recordingUrl: true,
         },

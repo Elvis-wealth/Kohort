@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { canAccessDashboard, getCurrentUser } from "@/lib/auth/guard";
 import { prisma } from "@/lib/prisma";
 import {
@@ -13,6 +12,7 @@ import {
 export interface ClassActionState {
   status: "idle" | "error" | "saved";
   message?: string;
+  savedClassId?: string;
   fieldErrors?: ClassFieldErrors;
 }
 
@@ -88,10 +88,11 @@ export async function saveClassSessionAction(
   revalidatePath("/dashboard/cohorts");
   revalidatePath(`/dashboard/cohorts/${cohort.id}`);
   revalidatePath(`/dashboard/cohorts/${cohort.id}/edit`);
-  if (!classId && savedId) {
-    redirect(`/dashboard/cohorts/${cohort.id}/classes/${savedId}`);
-  }
-  return { status: "saved", message: "Class saved." };
+  return {
+    status: "saved",
+    message: "Class saved.",
+    savedClassId: savedId ?? undefined,
+  };
 }
 
 export async function deleteClassSessionAction(
@@ -129,5 +130,5 @@ export async function deleteClassSessionAction(
   revalidatePath("/dashboard/cohorts");
   revalidatePath(`/dashboard/cohorts/${cohortId}`);
   revalidatePath(`/dashboard/cohorts/${cohortId}/edit`);
-  redirect(`/dashboard/cohorts/${cohortId}/edit`);
+  return { ok: true };
 }

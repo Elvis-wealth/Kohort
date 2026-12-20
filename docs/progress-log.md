@@ -2,6 +2,76 @@
 
 Newest entries appear at the top.
 
+## 2026-12-20 — Align codebase with `D19` strict capacity (`F6`, `E4`, Screen 18)
+
+- **Feature ID:** `D19`, `F6`, `E4`, Screen 18 (`Overview`), Screen 40 (`Cohorts`)
+- **Files changed:** `src/features/cohorts/tutor-overview-query.ts`, `src/features/cohorts/tutor-overview-data.ts`, `src/features/cohorts/tutor-overview-sections.tsx`, `src/features/cohorts/tutor-overview-data.test.ts`, `src/features/cohorts/cohorts-list.test.ts`, `src/features/cohorts/cohorts-list-logic.test.ts`, `prisma/seed-design.ts`, `tests/e2e/F4-cohorts-list.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 22 passed (22)`, `Tests 90 passed (90)`
+  - `pnpm build`: running / reported in turn summary
+- **Done when statements covered:**
+  - Removed the `over-capacity` tutor alert from `tutor-overview-query.ts`, `tutor-overview-data.ts`, and `tutor-overview-sections.tsx` (`OverviewAlertKind` no longer includes `"capacity"`).
+  - Updated `needsAttention` in `tutor-overview-query.ts` to stop flagging `paidSeatsCount > capacity`.
+  - Updated sample/seed/test data from `41 of 40` to `38 of 40` (and `learnersCount` from `126` to `123`) to match the updated `Overview.html` and `Cohorts.html` boards.
+  - Per owner instruction, `Cohort.price` remains stored in **whole naira**.
+- **Open issues:**
+  - `AGENTS.md` rule 3.1.9 still says "whole kobo"; awaiting owner approval if they want that line updated to match the codebase ("whole naira").
+  - `EdgeCheckoutCohortFilled` (screen 5, state of `/pay/[reference]`) and the `SELECT ... FOR UPDATE` transaction + concurrency tests will be implemented with Payments (`F8`–`F10`, `F6`).
+- **Next piece proposed:** `F47` Help page (Screen 36, `/help`) or `F2` Tutor verification & payout setup (Screen 17).
+
+## 2026-12-12 — Screens 30 & 31: `TutorProfile` settings + `Integrations` drawer (`F3` / `F43`, Piece 11)
+
+- **Feature ID:** Screen 31 (`TutorProfile`, `/dashboard/profile`), Screen 30 (`Integrations`, `?panel=connected-apps` drawer), sidebar update (removed `Integrations` link)
+- **Files changed:** `src/components/layout/tutor-sidebar-data.ts`, `tests/e2e/F18-tutor-sidebar.spec.ts`, `src/features/privacy/tutor-profile-query.ts`, `src/features/privacy/tutor-profile-query.test.ts`, `src/features/privacy/actions.ts`, `src/features/privacy/integrations-drawer.tsx`, `src/features/privacy/tutor-profile.tsx`, `src/app/dashboard/profile/page.tsx`, `tests/e2e/F3-tutor-profile.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 22 passed (22)`, `Tests 90 passed (90)`
+  - `pnpm build` (`next build`): `Compiled successfully in 12.0s`, `Finished TypeScript in 29.8s`, `ƒ /dashboard/profile`
+  - `pnpm exec playwright test tests/e2e/F3-tutor-profile.spec.ts --project=width-1440`: `5 passed` across `1440×900`, `768×1024`, `390×844`, `360×800` (verifies `Integrations` removed from sidebar, profile name persistence to PostgreSQL, `Integrations` drawer open/Esc close with live cohort class/community links, zero horizontal overflow, zero axe violations)
+- **Done when statements covered:**
+  - Removed `Integrations` from `TUTOR_TAIL_ITEMS` in the tutor sidebar.
+  - Built `/dashboard/profile` (`TutorProfile`) ported from `design/html/TutorProfile.html`: Public profile form with live Kohort Page preview card, `Connected apps` section with `Manage` links, and `Account` section (sign-in email, live `Sign out` button, active-cohort-aware `Delete account` row).
+  - Built 560 px right-side `IntegrationsDrawer` (`?panel=connected-apps`) ported from `design/html/Integrations.html` showing Google Drive, Payout account (Flutterwave), and live per-cohort class & community links with `Edit` links.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - Photo upload (`F3` avatar), bio/social DB columns, Google Drive OAuth (`F19`, pending `C1`/`C2`/`C13`), Flutterwave payout setup (`F2`), email change, and account deletion job (`F43`) will wire into these controls in their dedicated pieces.
+- **Next piece proposed:** `F47` Help page (Screen 36, `/help`) or `F2` Tutor verification & payout setup (Screen 17).
+
+## 2026-12-11 — `F5` cohort cover image upload (Piece 10)
+
+- **Feature ID:** F5 (Kohort Page cover image), PRD 4.1 Speed (1,200 px resize)
+- **Files changed:** `src/lib/blob.ts` (new), `src/lib/blob.test.ts` (new), `package.json`/`pnpm-lock.yaml` (added `@vercel/blob` + `sharp`), `.env.example` (`BLOB_READ_WRITE_TOKEN`), `src/features/cohorts/actions.ts`, `schemas.ts`, `cohort-editor-fields.tsx`, `cohort-editor.tsx`, `kohort-page-query.ts`, `kohort-page.tsx`, `src/app/dashboard/cohorts/new/page.tsx`, `src/app/dashboard/cohorts/[id]/edit/page.tsx`, `actions.test.ts`
+- **Commands and results:** `pnpm format:check` pass · `pnpm lint` pass · `pnpm typecheck` pass · `pnpm test` 21/87 pass · `pnpm build` pass
+- **Done when statements covered:** tutor uploads JPEG/PNG/WebP cover in the cohort editor → validated by content (magic bytes, not extension), resized to 1200 px, stored in Vercel Blob (public), URL saved to `Cohort.coverImageKey`, rendered on the public Kohort Page.
+- **Open issues:**
+  - Owner must set `BLOB_READ_WRITE_TOKEN` (Vercel Blob) in `.env.local` / Vercel.
+  - "Remove"/"Change image" clears the field but does not delete the old blob yet (orphaned blob) — delete-on-remove action not wired.
+  - PRD 4.1 Speed (LCP / image weight) remains a manual check.
+
+## 2026-12-10 — `F5` Publish Kohort Page + `F6` Close/Reopen enrolment (Piece 9b)
+
+- **Feature ID:** `F5`, `F6`, Screen 19 (`CohortEditor`), Screen 2 (`KohortPage` / `KohortPageDesktop`, `EdgeKohortPageEnrolmentClosed`)
+- **Files changed:** `src/features/cohorts/actions.ts`, `src/features/cohorts/cohort-editor-fields.tsx`, `src/features/cohorts/cohort-editor.tsx`, `src/app/dashboard/cohorts/[id]/edit/page.tsx`, `src/features/cohorts/kohort-page.tsx`, `src/app/[tutor]/[cohort]/page.tsx`, `tests/e2e/F5-publish-kohort-page.spec.ts`, `docs/progress-log.md`
+- **Commands and results:**
+  - `pnpm typecheck` (`tsc --noEmit`): passed (0 errors)
+  - `pnpm lint` (`eslint .`): passed (0 errors, 0 warnings)
+  - `pnpm format:check` (`prettier --check .`): `All matched files use Prettier code style!`
+  - `pnpm test` (`vitest run`): `Test Files 20 passed (20)`, `Tests 84 passed (84)`
+  - `pnpm build` (`next build`): `Compiled successfully in 13.6s`, `Finished TypeScript in 24.2s`
+  - `pnpm exec playwright test tests/e2e/F5-publish-kohort-page.spec.ts --project=width-1440`: `1 passed (23.7s)` (publishes draft cohort, generates tutor slug, verifies signed-out public Kohort Page at 1440 px and 360 px with OG title/price metadata, zero horizontal overflow, zero axe violations, closes enrolment → `Enrolment has closed`, reopens enrolment → `Enrolment open`)
+- **Done when statements covered:**
+  - `F5`: active **Publish** button on saved draft cohorts validates fields, auto-generates `User.slug` if missing, sets `status: "OPEN"`, and links directly to `/[tutor]/[cohort]`.
+  - `F6`: **Close enrolment** / **Reopen enrolment** toggles `OPEN` ↔ `CLOSED` and updates `/[tutor]/[cohort]` immediately.
+  - PRD 4.1 Speed: manual check (pending owner-confirmed command).
+- **Open issues:**
+  - `F2` tutor verification gate (`"Awaiting verification"`) and `F38` AI risky-phrase warning gate will hook into `publishCohortAction` once those features are built.
+- **Next piece proposed:** Week 2 remaining Must-haves — `F47` Help page (Screen 36, `/help`) or `F2` Tutor verification & payout setup (Screen 17).
+
 ## 2026-12-10 — Screen 2 Public `KohortPage` + `User.slug` (`F5` / `F6`, Piece 9a)
 
 - **Feature ID:** Screen 2 (`design/html/KohortPage.html`, `design/html/KohortPageDesktop.html`, all 5 `EdgeKohortPage*.html` boards, `F5`, `F6`, PRD 4.1 Accessibility & Responsiveness)

@@ -99,7 +99,7 @@ kohorts/
 6. Unit test files sit next to the code: `<name>.test.ts`.
 7. Coverage of 70% or more on `src/features/payments`, `src/features/onboarding` and certificate code in `src/features/notifications`.
 8. UI uses only the components in `src/components/ui/` and the tokens in `src/styles/tokens.css`, built from `design/TOKENS.md`. No hex colour values outside the token file. No new UI library.
-9. Store money as whole naira (the base currency unit) and times in UTC. Display formats follow PRD F4, F13 and F15.
+9. Store money as whole kobo and times in UTC. Display formats follow PRD F4, F13 and F15.
 
 ## 3.2 Security and secrets
 Apply PRD 4.1 Security and Privacy to every feature. In addition:

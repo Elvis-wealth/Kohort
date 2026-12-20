@@ -42,6 +42,13 @@ export const createCohortSchema = z
     startsAt: z.date(),
     endsAt: z.date(),
     communityLink: communityLinkSchema.optional(),
+    coverImageKey: z
+      .string()
+      .refine(
+        (value) => /^https?:\/\//.test(value) || value.startsWith("/uploads/"),
+        "Cover image must be a valid URL"
+      )
+      .optional(),
   })
   .refine((data) => data.endsAt > data.startsAt, {
     path: ["endsAt"],
@@ -60,6 +67,7 @@ export interface CohortFormRawInput {
   endsAt: string;
   defaultClassLink: string;
   communityLink: string;
+  coverImageKey: string;
 }
 
 export type CohortFieldErrors = Partial<
@@ -135,6 +143,7 @@ export function validateCohortFormValues(raw: CohortFormRawInput) {
     startsAt: pre.startsAt ?? new Date(0),
     endsAt: pre.endsAt ?? new Date(0),
     communityLink: raw.communityLink.trim() || undefined,
+    coverImageKey: raw.coverImageKey.trim() || undefined,
   });
 
   if (!parsed.success) {
@@ -155,6 +164,7 @@ export function validateCohortFormValues(raw: CohortFormRawInput) {
       ...parsed.data,
       defaultClassLink: pre.defaultClassLink || null,
       communityLink: parsed.data.communityLink ?? null,
+      coverImageKey: parsed.data.coverImageKey ?? null,
     },
   };
 }

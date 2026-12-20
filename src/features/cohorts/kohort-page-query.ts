@@ -22,6 +22,7 @@ export interface PublicKohortPageData {
   cohortSlug: string;
   title: string;
   description: string;
+  coverImageUrl: string | null;
   priceFormatted: string;
   seatsLeftLabel: string;
   datesLabel: string;
@@ -136,6 +137,7 @@ export async function getPublicKohortPageData(
       slug: true,
       title: true,
       description: true,
+      coverImageKey: true,
       curriculumOutline: true,
       price: true,
       capacity: true,
@@ -200,6 +202,7 @@ export async function getPublicKohortPageData(
     cohortSlug: cohort.slug,
     title: cohort.title,
     description: cohort.description,
+    coverImageUrl: cohort.coverImageKey,
     priceFormatted: formatNaira(cohort.price),
     seatsLeftLabel: `${seatsLeft} of ${cohort.capacity}`,
     datesLabel: `${fmtDate(cohort.startsAt)} to ${fmtDate(cohort.endsAt)}`,

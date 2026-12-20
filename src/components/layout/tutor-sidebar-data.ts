@@ -3,7 +3,6 @@ import {
   Award,
   CircleHelp,
   House,
-  Link as LinkIcon,
   Megaphone,
   MonitorPlay,
   PenLine,
@@ -23,7 +22,6 @@ export type TutorSidebarActive =
   | "learners"
   | "team"
   | "earnings"
-  | "integrations"
   | "help"
   | "none";
 
@@ -113,12 +111,6 @@ export const TUTOR_NAV_SECTIONS: readonly {
 ];
 
 export const TUTOR_TAIL_ITEMS: readonly TutorNavItem[] = [
-  {
-    key: "integrations",
-    label: "Integrations",
-    href: "/dashboard/integrations",
-    icon: LinkIcon,
-  },
   { key: "help", label: "Help", href: "/help", icon: CircleHelp },
 ];
 

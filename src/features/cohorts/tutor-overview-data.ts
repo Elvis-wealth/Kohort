@@ -1,5 +1,4 @@
-export type OverviewAlertKind =
-  "submissions" | "recording" | "capacity" | "dispute";
+export type OverviewAlertKind = "submissions" | "recording" | "dispute";
 
 export interface OverviewAlert {
   id: string;
@@ -53,7 +52,7 @@ export function getSeatFillPercent(
 
 export const SAMPLE_OVERVIEW_DATA: TutorOverviewData = {
   cohortsCount: 4,
-  learnersCount: 126,
+  learnersCount: 123,
   unreadNotifications: 4,
   alerts: [
     {
@@ -72,15 +71,6 @@ export const SAMPLE_OVERVIEW_DATA: TutorOverviewData = {
       detail: "Cohort 4, Week 5 class on Thu 3 Dec",
       actionLabel: "Attach",
       href: "/dashboard/classes",
-    },
-    {
-      id: "alert-3",
-      kind: "capacity",
-      title: "1 learner over capacity",
-      detail:
-        "Product Design, Cohort 2: a bank transfer cleared after its seat hold ended",
-      actionLabel: "Learners",
-      href: "/dashboard/learners",
     },
     {
       id: "alert-4",
@@ -136,7 +126,7 @@ export const SAMPLE_OVERVIEW_DATA: TutorOverviewData = {
       title: "Product Design, Cohort 2",
       status: "open",
       meta: "24 Nov to 2 Feb · Week 2 of 10",
-      paidSeats: 41,
+      paidSeats: 38,
       capacity: 40,
       href: "/dashboard/cohorts",
     },

@@ -27,6 +27,7 @@ export default async function EditCohortPage({
   const cohort = await prisma.cohort.findFirst({
     where: { id, tutorId: user.id },
     include: {
+      tutor: { select: { slug: true } },
       classes: {
         where: { cancelledAt: null },
         select: { startsAt: true },
@@ -45,6 +46,10 @@ export default async function EditCohortPage({
       initial={{
         id: cohort.id,
         status: cohort.status,
+        publicUrl:
+          cohort.status !== "DRAFT" && cohort.tutor.slug
+            ? `/${cohort.tutor.slug}/${cohort.slug}`
+            : null,
         paidSeatsCount: cohort.paidSeatsCount,
         classesHeld,
         title: cohort.title,
@@ -56,6 +61,7 @@ export default async function EditCohortPage({
         endsAt: toDateInputValue(cohort.endsAt),
         defaultClassLink: cohort.defaultClassLink ?? "",
         communityLink: cohort.communityLink ?? "",
+        coverImageKey: cohort.coverImageKey ?? "",
         classesCount: cohort.classes.length,
       }}
     />

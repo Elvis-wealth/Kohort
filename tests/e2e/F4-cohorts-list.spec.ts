@@ -90,7 +90,7 @@ test.describe("F4 Cohorts list screen and live dashboard data", () => {
         curriculumOutline: "Week 1 to 10",
         price: 200_000,
         capacity: 40,
-        paidSeatsCount: 41,
+        paidSeatsCount: 38,
         startsAt: new Date(now - 10 * day),
         endsAt: new Date(now + 60 * day),
         status: "OPEN",

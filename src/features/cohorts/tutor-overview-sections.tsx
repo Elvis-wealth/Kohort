@@ -5,7 +5,6 @@ import {
   PenLine,
   Plus,
   Receipt,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +20,6 @@ import {
 const ALERT_ICONS: Record<OverviewAlertKind, LucideIcon> = {
   submissions: PenLine,
   recording: MonitorPlay,
-  capacity: Users,
   dispute: Receipt,
 };
 

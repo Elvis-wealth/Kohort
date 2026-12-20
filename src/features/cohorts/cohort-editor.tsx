@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { saveCohortDraftAction, type CohortDraftActionState } from "./actions";
-import { CohortDangerZone } from "./cancel-cohort-dialog";
+import {
+  publishCohortAction,
+  saveCohortDraftAction,
+  setCohortEnrolmentStatusAction,
+  type CohortDraftActionState,
+} from "./actions";
+import {
+  CohortDangerZone,
+  type CohortDangerStatus,
+} from "./cancel-cohort-dialog";
 import {
   CohortLinksFields,
   CohortPricingGrid,
   CohortScheduleBox,
+  CoverImageField,
   FieldError,
   WritingHelperAside,
   inputClass,
@@ -100,15 +110,41 @@ function CohortTextFields({
   );
 }
 
+const STATUS_BADGE: Record<
+  CohortDangerStatus,
+  { label: string; variant: "dashed" | "solid" | "grey" | "outline" }
+> = {
+  DRAFT: { label: "Draft", variant: "dashed" },
+  OPEN: { label: "Enrolment open", variant: "solid" },
+  CLOSED: { label: "Enrolment closed", variant: "grey" },
+  PAUSED: { label: "Paused", variant: "dashed" },
+  CANCELLED: { label: "Cancelled", variant: "outline" },
+};
+
 function CohortEditorTopBar({
   mode,
+  status,
+  publicUrl,
   crumbTitle,
   pending,
+  publishing,
+  togglingEnrolment,
+  onPublish,
+  onToggleEnrolment,
 }: Readonly<{
   mode: "create" | "edit";
+  status: CohortDangerStatus;
+  publicUrl: string | null;
   crumbTitle: string;
   pending: boolean;
+  publishing: boolean;
+  togglingEnrolment: boolean;
+  onPublish: () => void;
+  onToggleEnrolment: () => void;
 }>) {
+  const badge = STATUS_BADGE[status];
+  const busy = pending || publishing || togglingEnrolment;
+
   return (
     <>
       <nav
@@ -130,27 +166,60 @@ function CohortEditorTopBar({
           <h1 className="text-[32px] leading-[1.2] tracking-[-0.01em] font-bold text-ink">
             {mode === "create" ? "Create cohort" : "Edit cohort"}
           </h1>
-          <Badge variant="dashed">Draft</Badge>
+          <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Button
             type="submit"
             variant="secondary"
             size="md"
-            disabled={pending}
+            disabled={busy}
             className="w-full sm:w-auto"
           >
-            {pending ? "Saving..." : "Save draft"}
+            {pending
+              ? "Saving..."
+              : status === "DRAFT"
+                ? "Save draft"
+                : "Save changes"}
           </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            disabled
-            className="w-full sm:w-auto"
-          >
-            Publish
-          </Button>
+          {status === "DRAFT" ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              disabled={mode === "create" || busy}
+              onClick={onPublish}
+              className="w-full sm:w-auto"
+            >
+              {publishing ? "Publishing..." : "Publish"}
+            </Button>
+          ) : null}
+          {publicUrl && status !== "DRAFT" ? (
+            <Button
+              href={publicUrl}
+              variant="secondary"
+              size="md"
+              className="w-full sm:w-auto"
+            >
+              View Kohort Page
+            </Button>
+          ) : null}
+          {status === "OPEN" || status === "CLOSED" ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              disabled={busy}
+              onClick={onToggleEnrolment}
+              className="w-full sm:w-auto"
+            >
+              {togglingEnrolment
+                ? "Updating..."
+                : status === "OPEN"
+                  ? "Close enrolment"
+                  : "Reopen enrolment"}
+            </Button>
+          ) : null}
         </div>
       </div>
     </>
@@ -169,6 +238,7 @@ function buildFormData(values: CohortEditorValues): FormData {
   fd.set("endsAt", values.endsAt);
   fd.set("defaultClassLink", values.defaultClassLink);
   fd.set("communityLink", values.communityLink);
+  fd.set("coverImageKey", values.coverImageKey);
   return fd;
 }
 
@@ -176,9 +246,18 @@ export function CohortEditor({
   mode,
   initial,
 }: Readonly<{ mode: "create" | "edit"; initial: CohortEditorValues }>) {
+  const router = useRouter();
   const [values, setValues] = useState<CohortEditorValues>(initial);
+  const [status, setStatus] = useState<CohortDangerStatus>(
+    initial.status ?? "DRAFT"
+  );
+  const [publicUrl, setPublicUrl] = useState<string | null>(
+    initial.publicUrl ?? null
+  );
   const [state, setState] = useState<CohortDraftActionState>(INITIAL_STATE);
   const [pending, startTransition] = useTransition();
+  const [publishing, startPublish] = useTransition();
+  const [togglingEnrolment, startToggle] = useTransition();
 
   const handleFieldChange: FieldChangeHandler = <
     K extends keyof CohortFormRawInput,
@@ -212,6 +291,49 @@ export function CohortEditor({
     });
   };
 
+  const handlePublish = () => {
+    if (!values.id) return;
+    const check = validateCohortFormValues(values);
+    if (!check.ok) {
+      setState({
+        status: "error",
+        message: "Please fix the highlighted fields before publishing.",
+        fieldErrors: check.fieldErrors,
+      });
+      return;
+    }
+    startPublish(async () => {
+      const res = await publishCohortAction(values.id!, buildFormData(values));
+      if (!res.ok) {
+        setState({
+          status: "error",
+          message: res.message,
+          fieldErrors: res.fieldErrors,
+        });
+        return;
+      }
+      setStatus("OPEN");
+      if (res.publicUrl) setPublicUrl(res.publicUrl);
+      setState({ status: "saved", message: res.message });
+      router.refresh();
+    });
+  };
+
+  const handleToggleEnrolment = () => {
+    if (!values.id || (status !== "OPEN" && status !== "CLOSED")) return;
+    const nextStatus = status === "OPEN" ? "CLOSED" : "OPEN";
+    startToggle(async () => {
+      const res = await setCohortEnrolmentStatusAction(values.id!, nextStatus);
+      if (!res.ok) {
+        setState({ status: "error", message: res.message });
+        return;
+      }
+      setStatus(nextStatus);
+      setState({ status: "saved", message: res.message });
+      router.refresh();
+    });
+  };
+
   const crumbTitle = values.title.trim() || "New cohort";
   return (
     <form
@@ -221,8 +343,14 @@ export function CohortEditor({
     >
       <CohortEditorTopBar
         mode={mode}
+        status={status}
+        publicUrl={publicUrl}
         crumbTitle={crumbTitle}
         pending={pending}
+        publishing={publishing}
+        togglingEnrolment={togglingEnrolment}
+        onPublish={handlePublish}
+        onToggleEnrolment={handleToggleEnrolment}
       />
 
       {state.message ? (
@@ -231,17 +359,29 @@ export function CohortEditor({
           className="rounded-[10px] border border-ink bg-surface px-4 py-3 text-body-sm text-ink"
         >
           {state.message}
+          {publicUrl && status !== "DRAFT" ? (
+            <>
+              {" "}
+              <Link href={publicUrl} className="font-semibold underline">
+                Open {publicUrl}
+              </Link>
+            </>
+          ) : null}
         </p>
-      ) : (
+      ) : mode === "create" ? (
         <p className="rounded-[12px] bg-surface-alt p-4 text-label text-muted">
-          Publish turns on when required fields are saved and{" "}
-          <strong>a class schedule is added</strong>.
+          Save a draft first, then tap <strong>Publish</strong> to make the
+          public Kohort Page live.
         </p>
-      )}
+      ) : null}
 
       <div className="flex flex-wrap items-start gap-4">
         <section className="flex min-w-0 flex-[3_1_480px] flex-col gap-4.5 rounded-[16px] border border-line-subtle bg-surface p-6">
           <h2 className="text-title font-semibold text-ink">Cohort details</h2>
+          <CoverImageField
+            value={values.coverImageKey}
+            onChange={(url) => handleFieldChange("coverImageKey", url)}
+          />
           <CohortTextFields
             values={values}
             errors={state.fieldErrors}
@@ -269,7 +409,7 @@ export function CohortEditor({
         <CohortDangerZone
           cohortId={values.id}
           title={values.title.trim() || "this cohort"}
-          status={values.status ?? "DRAFT"}
+          status={status}
           price={parseNaira(values.priceNaira) || 0}
           paidSeats={values.paidSeatsCount ?? 0}
           classesHeld={values.classesHeld ?? 0}

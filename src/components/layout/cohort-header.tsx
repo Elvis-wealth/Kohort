@@ -108,23 +108,23 @@ export function CohortHeader({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-[8px]">
+        <div className="flex w-full flex-col gap-[8px] lg:w-auto lg:flex-row">
           <Link
             href={`/dashboard/cohorts/${cohortId}/edit`}
-            className="box-border inline-flex h-[40px] items-center rounded-[10px] border border-line bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink no-underline"
+            className="box-border inline-flex h-[40px] w-full items-center justify-center rounded-[10px] border border-line bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink no-underline lg:w-auto"
           >
             Edit cohort
           </Link>
           <Link
-            href={`/dashboard/cohorts/${cohortId}/classes/new`}
-            className="box-border inline-flex h-[40px] items-center rounded-[10px] bg-ink px-[14px] text-[14px] leading-[normal] font-semibold text-surface no-underline"
+            href={`/dashboard/cohorts/${cohortId}?class=new`}
+            className="box-border inline-flex h-[40px] w-full items-center justify-center rounded-[10px] bg-ink px-[14px] text-[14px] leading-[normal] font-semibold text-surface no-underline lg:w-auto"
           >
             Add class
           </Link>
           {showCancelButton ? (
             <Link
               href={`/dashboard/cohorts/${cohortId}/edit#danger-zone`}
-              className="box-border inline-flex h-[40px] items-center rounded-[10px] border border-line bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink no-underline"
+              className="box-border inline-flex h-[40px] w-full items-center justify-center rounded-[10px] border border-line bg-surface px-[14px] text-[14px] leading-[normal] font-semibold text-ink no-underline lg:w-auto"
             >
               Cancel cohort
             </Link>

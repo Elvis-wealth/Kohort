@@ -23,6 +23,9 @@
 # production
 /build
 
+# local uploads (cover images in dev)
+/public/uploads/
+
 # misc
 .DS_Store
 *.pem

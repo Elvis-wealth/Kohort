@@ -26,6 +26,7 @@ export default async function NewCohortPage() {
         endsAt: "",
         defaultClassLink: "",
         communityLink: "",
+        coverImageKey: "",
         classesCount: 0,
       }}
     />

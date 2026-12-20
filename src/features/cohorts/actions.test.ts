@@ -32,6 +32,7 @@ describe("F4 Cohort draft form validation helpers", () => {
       endsAt: "",
       defaultClassLink: "https://meet.google.com.evil.io/x",
       communityLink: "https://t.me/fake",
+      coverImageKey: "",
     });
     expect(invalid.ok).toBe(false);
     if (!invalid.ok) {
@@ -53,6 +54,7 @@ describe("F4 Cohort draft form validation helpers", () => {
       endsAt: "2027-02-20",
       defaultClassLink: "https://meet.google.com/abc-defg-hij",
       communityLink: "https://chat.whatsapp.com/AbCdEf123",
+      coverImageKey: "",
     });
     expect(valid.ok).toBe(true);
     if (valid.ok) {

@@ -2,6 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  COVER_MAX_BYTES,
+  detectImageType,
+  putCoverImage,
+  resizeCoverImage,
+} from "@/lib/blob";
 import { canAccessDashboard, getCurrentUser } from "@/lib/auth/guard";
 import { prisma } from "@/lib/prisma";
 import {
@@ -28,7 +34,43 @@ function readRawFromFormData(formData: FormData): CohortFormRawInput {
     endsAt: String(formData.get("endsAt") ?? ""),
     defaultClassLink: String(formData.get("defaultClassLink") ?? ""),
     communityLink: String(formData.get("communityLink") ?? ""),
+    coverImageKey: String(formData.get("coverImageKey") ?? ""),
   };
+}
+
+export type CoverImageUploadResult =
+  { ok: true; url: string } | { ok: false; message: string };
+
+export async function uploadCoverImageAction(
+  formData: FormData
+): Promise<CoverImageUploadResult> {
+  const user = await getCurrentUser();
+  if (!user || !canAccessDashboard(user, ["TUTOR"])) {
+    return { ok: false, message: "You must be signed in as a tutor." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { ok: false, message: "Choose an image to upload." };
+  }
+  if (file.size > COVER_MAX_BYTES) {
+    return { ok: false, message: "Image must be 5 MB or smaller." };
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!detectImageType(buffer)) {
+    return { ok: false, message: "Upload a JPEG, PNG or WebP image." };
+  }
+
+  try {
+    const resized = await resizeCoverImage(buffer);
+    const url = await putCoverImage(resized);
+    return { ok: true, url };
+  } catch (error) {
+    const reason =
+      error instanceof Error && error.message ? error.message : "unknown error";
+    return { ok: false, message: `Could not upload the image (${reason}).` };
+  }
 }
 
 async function createUniqueSlug(
@@ -107,6 +149,133 @@ export async function saveCohortDraftAction(
 export interface CohortMutationResult {
   ok: boolean;
   message?: string;
+}
+
+export interface CohortPublishResult {
+  ok: boolean;
+  message?: string;
+  publicUrl?: string;
+  fieldErrors?: CohortFieldErrors;
+}
+
+async function ensureTutorSlug(userId: string): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { slug: true, name: true, email: true },
+  });
+  if (user?.slug) return user.slug;
+  const seed = user?.name?.trim() || user?.email.split("@")[0] || "tutor";
+  const base = slugifyCohortTitle(seed);
+  const taken = await prisma.user.findUnique({
+    where: { slug: base },
+    select: { id: true },
+  });
+  const slug = taken
+    ? `${base}-${Math.random().toString(36).slice(2, 6)}`
+    : base;
+  await prisma.user.update({ where: { id: userId }, data: { slug } });
+  return slug;
+}
+
+export async function publishCohortAction(
+  cohortId: string,
+  formData: FormData
+): Promise<CohortPublishResult> {
+  const user = await getCurrentUser();
+  if (!user || !canAccessDashboard(user, ["TUTOR"])) {
+    return { ok: false, message: "You must be signed in as a tutor." };
+  }
+
+  const validated = validateCohortFormValues(readRawFromFormData(formData));
+  if (!validated.ok) {
+    return {
+      ok: false,
+      message: "Please fix the highlighted fields before publishing.",
+      fieldErrors: validated.fieldErrors,
+    };
+  }
+
+  const id = cohortId.trim();
+  const cohort = await prisma.cohort.findFirst({
+    where: { id, tutorId: user.id },
+    select: { id: true, slug: true, status: true },
+  });
+  if (!cohort) return { ok: false, message: "Cohort not found." };
+  if (cohort.status === "CANCELLED") {
+    return { ok: false, message: "Cancelled cohorts cannot be published." };
+  }
+
+  try {
+    const tutorSlug = await ensureTutorSlug(user.id);
+    await prisma.cohort.update({
+      where: { id: cohort.id },
+      data: { ...validated.data, status: "OPEN" },
+    });
+    const publicUrl = `/${tutorSlug}/${cohort.slug}`;
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/cohorts");
+    revalidatePath(`/dashboard/cohorts/${cohort.id}`);
+    revalidatePath(`/dashboard/cohorts/${cohort.id}/edit`);
+    revalidatePath(publicUrl);
+    return { ok: true, message: "Cohort published.", publicUrl };
+  } catch {
+    return {
+      ok: false,
+      message: "Could not publish cohort right now. Please try again.",
+    };
+  }
+}
+
+export async function setCohortEnrolmentStatusAction(
+  cohortId: string,
+  nextStatus: "OPEN" | "CLOSED"
+): Promise<CohortMutationResult> {
+  const user = await getCurrentUser();
+  if (!user || !canAccessDashboard(user, ["TUTOR"])) {
+    return { ok: false, message: "You must be signed in as a tutor." };
+  }
+
+  const id = cohortId.trim();
+  const cohort = await prisma.cohort.findFirst({
+    where: { id, tutorId: user.id },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      tutor: { select: { slug: true } },
+    },
+  });
+  if (!cohort) return { ok: false, message: "Cohort not found." };
+  if (cohort.status === "DRAFT" || cohort.status === "CANCELLED") {
+    return {
+      ok: false,
+      message: "Only published cohorts can change enrolment status.",
+    };
+  }
+
+  try {
+    await prisma.cohort.update({
+      where: { id: cohort.id },
+      data: { status: nextStatus },
+    });
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/cohorts");
+    revalidatePath(`/dashboard/cohorts/${cohort.id}`);
+    revalidatePath(`/dashboard/cohorts/${cohort.id}/edit`);
+    if (cohort.tutor.slug) {
+      revalidatePath(`/${cohort.tutor.slug}/${cohort.slug}`);
+    }
+    return {
+      ok: true,
+      message:
+        nextStatus === "CLOSED" ? "Enrolment closed." : "Enrolment reopened.",
+    };
+  } catch {
+    return {
+      ok: false,
+      message: "Could not update enrolment status right now.",
+    };
+  }
 }
 
 export async function deleteCohortDraftAction(

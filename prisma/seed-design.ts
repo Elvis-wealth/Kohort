@@ -150,7 +150,7 @@ async function seedDesign() {
           "Week 1 to 10: Discovery, Systems, Interaction Design, Capstone",
         price: 200_000,
         capacity: 40,
-        paidSeatsCount: 41,
+        paidSeatsCount: 38,
         startsAt: new Date("2026-11-24T12:00:00.000Z"),
         endsAt: new Date("2027-02-02T12:00:00.000Z"),
         status: "OPEN",

@@ -27,6 +27,7 @@ Move money through Flutterwave so that access is granted once, only for a verifi
    - Return 200 as soon as the result is saved. Hand emails to the notifications skill.
 6. Reconciliation job (jobs table, PRD 4.2 Background jobs): list payments still "Pending" or "Needs review", re-verify each with Flutterwave, and log every change.
 7. Seat holds: create the hold when checkout opens and store its expiry time in UTC. When counting seats, ignore holds past their expiry, so no job is needed to free them.
+   Strict capacity (PRD D19, F6, E4): paid enrolments never exceed capacity. Create the hold and grant access only inside a transaction that locks the cohort row (SELECT ... FOR UPDATE) and counts paid seats plus active holds. Reuse an active hold for the same learner and cohort. Set the Flutterwave payment to expire when the hold does (C15). A payment that clears after its hold ended enrols only if a seat is free; if the cohort is full, create no enrolment, mark the payment "Reversed: cohort full", run a full reversal through the refund records (step 8), and send one email. Never let a cohort go over capacity.
 8. Refunds and chargebacks: compute amounts with integer kobo only. Store each refund or dispute as its own record linked to the payment; never edit the original payment amount.
 9. Earnings view: read figures from stored payment records, not from live API calls on page load.
 
@@ -36,6 +37,7 @@ Move money through Flutterwave so that access is granted once, only for a verifi
 
 ## Done checklist
 - [ ] Unit tests: amount conversion, webhook check (valid, invalid, missing), duplicate webhook, verify mismatch, expired hold not counted.
+- [ ] Concurrency tests on a real test database: two holds for the last seat in parallel (one wins); a late payment into a full cohort (no enrolment, one reversal, one email); grantAccess twice in parallel (one enrolment).
 - [ ] No route grants access without the verify call.
 - [ ] Payment records stay unchanged after a refund or dispute.
 - [ ] Report lists the PRD 5.1 checks this code depends on and their status.

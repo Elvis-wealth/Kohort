@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { KohortPage } from "@/features/cohorts/kohort-page";
 import {
   KohortPageEdgeState,
@@ -13,6 +14,7 @@ export async function generateMetadata({
 }: Readonly<{
   params: Promise<{ tutor: string; cohort: string }>;
 }>): Promise<Metadata> {
+  await connection();
   const { tutor, cohort } = await params;
   const data = await getPublicKohortPageData(tutor, cohort);
   if (!data) {
@@ -43,6 +45,7 @@ export async function generateMetadata({
 export default async function PublicKohortPage({
   params,
 }: Readonly<{ params: Promise<{ tutor: string; cohort: string }> }>) {
+  await connection();
   const { tutor, cohort } = await params;
   const data = await getPublicKohortPageData(tutor, cohort);
 

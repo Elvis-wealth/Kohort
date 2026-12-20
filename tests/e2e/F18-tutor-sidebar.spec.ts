@@ -30,7 +30,6 @@ const ALL_NAV_LABELS = [
   "Learners",
   "Team",
   "Earnings",
-  "Integrations",
   "Help",
 ];
 

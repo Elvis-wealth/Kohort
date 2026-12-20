@@ -85,13 +85,13 @@ const tab = this.state.tab;
 const rows = (tab === 'now' ? now : past).map(([name, email, phone, cohorts, att, rev, cert, pay]) => ({
   name, email, phone, cohorts, att, rev, cert, pay, initials: name.split(' ').map((w) => w[0]).join('')
 }));
-const defs = [['now', 'Enrolled now', 126], ['past', 'Past learners', 92]];
+const defs = [['now', 'Enrolled now', 123], ['past', 'Past learners', 92]];
 const tabs = defs.map(([id, label, count]) => ({
   label, count, selected: tab === id ? 'true' : 'false',
   style: 'height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: 600 14px Inter, sans-serif; cursor: pointer; ' + (tab === id ? 'background: #FFFFFF; color: #0A0A0A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: #404040'),
   pick: () => this.setState({ tab: id })
 }));
-return { pgTotal: tab === 'now' ? 126 : 92, pgLast: tab === 'now' ? 16 : 12,  tabs, rows };
+return { pgTotal: tab === 'now' ? 123 : 92, pgLast: tab === 'now' ? 16 : 12,  tabs, rows };
 }
 }
 </script>

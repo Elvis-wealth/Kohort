@@ -1,11 +1,16 @@
+"use client";
+
+import { useRef, useState, type ChangeEvent } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { uploadCoverImageAction } from "./actions";
 import type { CohortDangerStatus } from "./cancel-cohort-dialog";
 import type { CohortFieldErrors, CohortFormRawInput } from "./schemas";
 
 export interface CohortEditorValues extends CohortFormRawInput {
   id?: string;
   status?: CohortDangerStatus;
+  publicUrl?: string | null;
   paidSeatsCount?: number;
   classesHeld?: number;
   classesCount: number;
@@ -246,5 +251,98 @@ export function WritingHelperAside() {
         Draft with AI (coming soon)
       </Button>
     </aside>
+  );
+}
+
+export function CoverImageField({
+  value,
+  onChange,
+}: Readonly<{
+  value: string;
+  onChange: (url: string) => void;
+}>) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | undefined>(undefined);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setError(undefined);
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const result = await uploadCoverImageAction(formData);
+      if (result.ok) {
+        onChange(result.url);
+      } else {
+        setError(result.message);
+      }
+    } catch {
+      setError("Could not upload the image. Try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor="cohort-cover"
+        className="text-body-sm font-medium text-ink"
+      >
+        Cover image
+      </label>
+      <input
+        ref={inputRef}
+        id="cohort-cover"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleFile}
+        className="hidden"
+        aria-label="Upload cover image"
+      />
+      <div className="flex h-[180px] w-full items-center justify-center overflow-hidden rounded-[12px] border border-line bg-bg">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element -- cover is a dynamic Vercel Blob URL
+          <img
+            src={value}
+            alt="Cover preview"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="text-label text-muted">No cover image yet</span>
+        )}
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+        >
+          {uploading ? "Uploading..." : value ? "Change image" : "Upload image"}
+        </Button>
+        {value ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={uploading}
+            onClick={() => onChange("")}
+          >
+            Remove
+          </Button>
+        ) : null}
+      </div>
+      {error ? (
+        <p role="alert" className="text-label font-medium text-ink">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

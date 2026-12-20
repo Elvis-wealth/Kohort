@@ -81,6 +81,7 @@ Screen numbers and routes are from PRD 3.4. A route that starts with `?` is a dr
 | `EdgeCheckoutEmailTypo` | Checkout errors: email typo | 390 | 3 | state of screen 3 | 3 |
 | `EdgeCheckoutAlreadyEnrolled` | Checkout errors: already enrolled | 390 | 3 | state of screen 3 | 3 |
 | `EdgeCheckoutSeatHoldExpired` | Checkout errors: seat hold expired | 390 | 3 | state of screen 3 | 3 |
+| `EdgeCheckoutCohortFilled` | Checkout errors: cohort filled, payment reversed (E4, D19) | 390 | 5 | state of `/pay/[reference]` | 3 |
 | `EdgeSignInWrongCode` | Sign-in errors: wrong code | 390 | 6 | state of screen 6 | 2 |
 | `EdgeSignInCodeExpired` | Sign-in errors: code expired | 390 | 6 | state of screen 6 | 2 |
 | `EdgeSignInTooManyTries` | Sign-in errors: too many tries | 390 | 6 | state of screen 6 | 2 |
@@ -115,7 +116,6 @@ Screen numbers and routes are from PRD 3.4. A route that starts with `?` is a dr
 | `EdgeTutorTeachingGoogleDisconnected` | Tutor teaching problems: google disconnected | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
 | `EdgeTutorTeachingDriveFileNotShared` | Tutor teaching problems: drive file not shared | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
 | `EdgeTutorTeachingPublishBlocked` | Tutor teaching problems: publish blocked | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
-| `EdgeTutorTeachingOverCapacity` | Tutor teaching problems: over capacity | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
 | `EdgeTutorTeachingBulkReviewOver50` | Tutor teaching problems: bulk review over 50 | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
 | `EdgeTutorTeachingNoLearnersYet` | Tutor teaching problems: no learners yet | 1440 | 18 to 26 | state of screen 18 to 26 | 5 |
 | `PhoneTabBar` | Learner bottom tab bar, phone (shared) | 390 | component | shared | 1 |

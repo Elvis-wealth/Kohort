@@ -147,7 +147,15 @@ test.describe("F15 CohortSchedule screen (Screen 20 / 20a)", () => {
         })
       ).toBeVisible();
       await expect(page.getByText("1 recording needs you")).toBeVisible();
-      await expect(page.getByText("Kickoff and research")).toBeVisible();
+      await expect(
+        page.getByText("Kickoff and research").filter({ visible: true })
+      ).toBeVisible();
+      await expect(
+        page.getByText("Recordings stay in your Google Drive.")
+      ).toHaveCount(0);
+      await expect(
+        page.getByText("learners who missed it cannot catch up yet")
+      ).toHaveCount(0);
 
       const overflow = await page.evaluate(() => {
         const cw = document.documentElement.clientWidth;
@@ -159,13 +167,23 @@ test.describe("F15 CohortSchedule screen (Screen 20 / 20a)", () => {
       const axe = await new AxeBuilder({ page }).analyze();
       expect(axe.violations).toEqual([]);
 
-      await page.getByRole("tab", { name: /^Upcoming/ }).click();
-      await expect(page.getByText("Usability testing")).toBeVisible();
-      await expect(page.getByText("Kickoff and research")).not.toBeVisible();
+      if (vp.width >= 1024) {
+        await page.getByRole("tab", { name: /^Upcoming/ }).click();
+      } else {
+        await page.getByRole("button", { name: /^All/ }).click();
+        await page.getByRole("option", { name: /^Upcoming/ }).click();
+      }
+      await expect(
+        page.getByText("Usability testing").filter({ visible: true })
+      ).toBeVisible();
+      await expect(
+        page.getByText("Kickoff and research").filter({ visible: true })
+      ).toHaveCount(0);
 
-      await page.getByRole("tab", { name: /^Needs recording/ }).click();
-      await page.getByRole("button", { name: /^Attach recording for/ }).click();
+      await page.getByRole("button", { name: "Attach recording" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
+      const axeDrawer = await new AxeBuilder({ page }).analyze();
+      expect(axeDrawer.violations).toEqual([]);
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).not.toBeVisible();
     });

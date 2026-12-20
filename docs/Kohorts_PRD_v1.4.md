@@ -16,6 +16,7 @@ Items marked **(v1.4)** changed in this version; **(v1.3)**, **(v1.2)** and **(v
 6. 5.2: added E26 to E32 for unhappy paths drawn on the canvas.
 7. 5.3: added decisions D13 to D18 and open questions OQ11 and OQ12.
 8. 3.4 (9 Dec): six screens became drawers (D18); screen 41 is a month calendar with a phone version.
+9. 17 Dec: strict capacity (D19). F6 and E4 rewritten: paid enrolments never exceed capacity; a payment that clears after its hold ended and finds the cohort full is reversed in full. The over-capacity tutor alert and its board are removed; a learner board `EdgeCheckoutCohortFilled` is added. New check C15.
 
 ## Changelog v1.2 to v1.3
 
@@ -313,7 +314,7 @@ Terms used below. **Attendance %** = classes attended ÷ classes held so far (ca
 | --- | --- | --- | --- | --- |
 | F4 | Create cohort | The tutor sets title, description, curriculum outline, price in naira, capacity (1 to 500), start and end dates, and the class schedule. | Must have | A tutor fills all required fields and saves a draft; a missing required field blocks saving and names the field; the draft appears in the tutor dashboard. |
 | F5 (v1.1) | Publish Kohort Page | A verified tutor publishes a public page with a unique link for the cohort. | Must have | A verified tutor taps Publish; the page goes live at kohorts.app/[tutor]/[cohort]; it shows title, outline, schedule, price, seats left, tutor profile and no-refund terms; it renders at 360 px width without horizontal scroll. Pasting the link into WhatsApp shows a preview card with the cohort title, price and a cover image. |
-| F6 (v1.1) | Close enrolment | Enrolment closes when paid seats plus held seats reach capacity, or when the tutor closes it. | Must have | When paid seats plus held seats equal capacity, or the tutor taps Close Enrolment, the Enrol button changes to "Enrolment closed" within 5 seconds and no new checkout can start. When a held seat expires unpaid, the Enrol button returns within 60 seconds if enrolment was closed only by capacity. |
+| F6 (v1.1) | Close enrolment | Enrolment closes when paid seats plus held seats reach capacity, or when the tutor closes it. | Must have | When paid seats plus held seats equal capacity, or the tutor taps Close Enrolment, the Enrol button changes to "Enrolment closed" within 5 seconds and no new checkout can start. When a held seat expires unpaid, the Enrol button returns within 60 seconds if enrolment was closed only by capacity. (v1.4, D19) Paid enrolments never exceed capacity: the seat count and the enrolment are written in one database transaction that locks the cohort, and no code path may skip it. Each Flutterwave payment expires when its seat hold does [CHECK C15]. |
 | F7 | Social links | The tutor adds one community link (WhatsApp or Discord) per cohort. | Must have | A tutor saves a link starting with chat.whatsapp.com or discord.gg; any other format is rejected with an error; the link shows only to enrolled learners. |
 
 **C. Payments**
@@ -495,7 +496,7 @@ Rules for every screen (v1.4):
 | 16 | Tutor sign-up | `TutorSignup` | `/tutor/signup` | Name, email, what they teach, Terms consent (F42) | Anyone | Create account | Email code |
 | 16a (v1.4) | Email code | `VerifyEmail` | `/tutor/signup/code` | Step 1 of 4: 6-digit code in 6 boxes; Send a new code; Use a different email | New tutor | Confirm email | Your details |
 | 17 (v1.4) | Verification | `Verification` (step 2), `VerifyPayout` (step 3, Tweak: name match, name mismatch), `VerifyReview` (step 4, Tweak: under review, approved) | `/tutor/verify/details`, `/tutor/verify/payout`, `/tutor/verify/status` | Step bar 1 to 4. Details: name as on bank account, phone, work link. Payout: bank, account number, F2 name check, take-home example. Review: what is done and the decision date | Tutor | Continue, submit, start building | Tutor dashboard |
-| 18 | Tutor dashboard | `Overview` | `/tutor` | Alerts (F46 backlog, F21 recordings, E4 over capacity, F11 disputes), next classes, cohorts | Tutor, TA | Open alert, open cohort, create cohort | Cohort screens |
+| 18 | Tutor dashboard | `Overview` | `/tutor` | Alerts (F46 backlog, F21 recordings, F11 disputes), next classes, cohorts | Tutor, TA | Open alert, open cohort, create cohort | Cohort screens |
 | 19 | Cohort editor | `CohortEditor` | `/tutor/cohorts/new`, `/tutor/cohorts/[id]/edit` | All F4 fields, default class link (F17), community link (F7), AI writing helper (F38), what blocks Publish | Tutor | Save draft, Draft with AI, Publish | Kohort Page |
 | 20 (v1.4) | Cohort admin | `CohortHeader` tabs over screens 20 to 27 | `/tutor/cohorts/[id]/…` | Cohort title, status, Edit cohort, Add class, Cancel cohort, tab bar | Tutor; TA sees tabs within F36 | Switch tab, edit, add class, cancel | Tab screens |
 | 20a | Schedule and recordings | `CohortSchedule` | `/tutor/cohorts/[id]/schedule` | Summary cards, a "recordings need you" list, classes grouped by week with attendance and recording status (Attached, Link pasted, Missing, Unavailable, Upcoming); a recording drawer (Google connected, pick from Drive, confirm sharing) | Tutor, TA | Attach recording, paste link | Class editor |
@@ -534,13 +535,13 @@ Each `Edge…` board is one state of a screen above. Build each as a state of th
 | Board prefix | State of | Covers |
 | --- | --- | --- |
 | `EdgeKohortPage…` | 2 | Enrolment closed, full right now (E3), paused (F40), cancelled (E21), link not found |
-| `EdgeCheckout…` | 3 | Consent missing (F42), email typo (E26), already enrolled (E6), seat hold expired |
+| `EdgeCheckout…` | 3 | Consent missing (F42), email typo (E26), already enrolled (E6), seat hold expired, cohort filled and payment reversed (E4) |
 | `EdgeSignIn…` | 6 | Wrong code, code expired, locked after 5 tries (F1), no account (E27), code not arriving |
 | `EdgeClass…` | 11 | No class link (E28), cancelled (E8), moved (E9), join closed, recording not ready, recording unavailable (E24), large video (E20) |
 | `EdgeAssignment…` | 12 | File too big, wrong type, too many files (F26), upload failed (E19), past due (late), reviewed so locked |
 | `EdgeLearnerCohort…` | 10 | Tutor cancelled (F44), certificate not earned (E12, F32), paused by Kohorts (E17) |
 | `EdgeTutorMoney…` | 17, 28 | Verification rejected (F39), payout rejected by bank (E29), chargeback deducted (F11), refunds owed with no payouts (F11, F44) |
-| `EdgeTutorTeaching…` | 18 to 26 | Google disconnected (E11), Drive sharing off (F19), Publish off (F2, F38), over capacity (E4), bulk review over 50 (F27), no learners 2 days before start (E30) |
+| `EdgeTutorTeaching…` | 18 to 26 | Google disconnected (E11), Drive sharing off (F19), Publish off (F2, F38), bulk review over 50 (F27), no learners 2 days before start (E30) |
 | `EdgeSystem…` | All screens | Page not found, offline (E31), server error (E32), signed out after 30 days (F12), no access (F14, F36), account deleted (F43) |
 
 **Core flows (v1.4)**
@@ -684,6 +685,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | C12 | VAT is added on top of the 6.5% platform fee and how it is filed | F9, F10, F45 | Accountant | 7 Dec 2026 |
 | C13 | Which Google plans allow Meet recording | R7, help articles | Google Workspace docs | Build week 1 |
 | C14 (v1.3) | Vercel Cron on the chosen paid plan can run every 5 minutes, and each run finishes within the plan's function time limit | 4.2 Background jobs | Vercel docs and a test | Build week 1 |
+| C15 (v1.4) | A Flutterwave payment, including a bank transfer account, can be set to expire at a chosen time (15 minutes for card and USSD, 2 hours for transfer) | F6, E4, D19 | Flutterwave docs or account manager | Build week 1 |
 
 ### 5.2 Edge cases (v1.1)
 
@@ -692,7 +694,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | E1 | Payments | Payment succeeds but the invite email fails | Account is still created; email retried 3 times over 30 minutes; failure logged for admin | Payment success screen, signed in, with a "Go to My Bootcamps" button |
 | E2 | Payments | Payment pending (bank transfer not confirmed) | Seat held for 2 hours; status checked every 5 minutes; seat released if not confirmed | "Payment pending. We'll email you when it clears." with a Check status button |
 | E3 (v1.1) | Payments | Last seat is held by another learner in checkout | Enrolment counts the held seat (F6); a new checkout cannot start | "This cohort is full right now. A seat may open in [minutes left on the hold]." with the tutor's other open cohorts |
-| E4 (v1.1) | Payments | A bank transfer clears after its 2-hour hold expired and the seat was sold | Access granted anyway; capacity exceeded by 1; tutor alerted | Learner: normal success. Tutor: "1 learner over capacity" alert |
+| E4 (v1.4, D19) | Payments | A payment clears after its seat hold ended | If a seat is free, the learner is enrolled as normal. If the cohort is full, no enrolment is created; the payment is marked "Reversed: cohort full" and reversed in full, tutor and Kohorts shares included, through the refund flow (a reversal, not a refund under the no-refund terms) [CHECK C6] | Learner: `EdgeCheckoutCohortFilled` on the payment result page and an email with the amount, where it goes back to and "within 5 working days". Tutor: nothing to do; the payment shows as Reversed in Earnings |
 | E5 | Payments | Tutor closes enrolment mid-checkout | Checkouts started before closing may complete for 30 minutes | Learner completes normally; new visitors see "Enrolment closed" |
 | E6 | Payments | Learner pays twice for the same cohort | Second payment flagged; admin reverses it through Flutterwave within 5 working days (duplicate, not a refund) | "You are already enrolled" on second attempt; email confirming the duplicate reversal |
 | E7 | Payments | Chargeback filed | Access removed; payment marked Disputed; amount deducted from tutor's next payout or invoiced (F11) | Learner loses access; tutor sees Disputed in Earnings |
@@ -746,6 +748,7 @@ All links are filled before build week 1 starts. This is a launch gate in 5.4.
 | D16 (v1.4) | Tutors get cross-cohort pages (Cohorts, Classes, Learners, Certificates) and a phone review sheet (screens 26, 40 to 43) | 6 Dec 2026 |
 | D18 (v1.4) | Six screens become drawers with no page of their own, and the review panel on screen 26 becomes a drawer too: Assignment (12), Notifications (14), Class editor (21), Learner (23), Connected apps (30, moved under Tutor profile; Integrations leaves the sidebar) and Tutor (33, Tutors leaves the admin sidebar). Cancel cohort (44) stays a dialog | 9 Dec 2026 |
 | D17 (v1.4) | Kohorts sets no expiry on recordings; a recording plays while the file stays in the tutor's Drive (E24 covers removal) | 6 Dec 2026 |
+| D19 (v1.4) | Strict capacity: a cohort never has more paid learners than its capacity. Payments expire with their seat hold; a late payment that finds the cohort full is reversed in full (E4, F6). Replaces the v1.1 rule that let capacity be exceeded by 1 | 17 Dec 2026 |
 
 **Open questions**
 

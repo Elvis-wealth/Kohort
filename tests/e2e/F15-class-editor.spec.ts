@@ -20,7 +20,7 @@ let testUserId = "";
 let sessionToken = "";
 let cohortId = "";
 
-test.describe("F15/F17 ClassEditor create, edit, and delete flow", () => {
+test.describe("F15/F17 ClassEditor drawer create, edit, and delete flow", () => {
   test.beforeAll(async () => {
     const connectionString = process.env.DATABASE_URL;
     const secret = process.env.AUTH_SECRET;
@@ -78,7 +78,7 @@ test.describe("F15/F17 ClassEditor create, edit, and delete flow", () => {
     }
   });
 
-  test("creates a class in WAT, shows it on /dashboard, and soft-deletes it", async ({
+  test("creates, edits, and soft-deletes a class inside the drawer over CohortSchedule", async ({
     context,
     page,
   }) => {
@@ -87,35 +87,46 @@ test.describe("F15/F17 ClassEditor create, edit, and delete flow", () => {
       { name: "session", value: sessionToken, url: "http://localhost:3100" },
     ]);
 
-    await page.goto(`/dashboard/cohorts/${cohortId}/classes/new`, {
+    await page.goto(`/dashboard/cohorts/${cohortId}`, {
       waitUntil: "networkidle",
     });
+    await page.getByRole("link", { name: "Add class" }).first().click();
 
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Add class", level: 1 })
+      dialog.getByRole("heading", { name: "Add class", level: 2 })
+    ).toBeVisible();
+    // Parent schedule remains mounted underneath
+    await expect(
+      page.getByRole("heading", { name: "UI/UX Bootcamp, Cohort 4", level: 1 })
     ).toBeVisible();
 
     // Validation blocks missing required fields
-    await page.getByRole("button", { name: "Save class" }).click();
-    await expect(page.getByText("Class title is required")).toBeVisible();
-    await expect(page.getByText("Date is required")).toBeVisible();
+    await dialog.getByRole("button", { name: "Save class" }).click();
+    await expect(dialog.getByText("Class title is required")).toBeVisible();
+    await expect(dialog.getByText("Date is required")).toBeVisible();
 
     // Fill valid class 5 days from now at 19:00 WAT (18:00 UTC)
     const futureDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
 
-    await page.getByLabel("Class title").fill("Week 6: Usability testing");
-    await page.getByLabel("Date").fill(futureDate);
-    await page.getByLabel("Starts (WAT)").fill("19:00");
-    await page.getByLabel("Length").selectOption("120");
-    await page.getByRole("button", { name: "Save class" }).click();
+    await dialog.getByLabel("Class title").fill("Week 6: Usability testing");
+    await dialog.getByLabel("Date").fill(futureDate);
+    await dialog.getByLabel("Starts (WAT)").fill("19:00");
+    await dialog.getByLabel("Length").selectOption("120");
+    await dialog.getByRole("button", { name: "Save class" }).click();
 
-    await page.waitForURL(
-      new RegExp(`/dashboard/cohorts/${cohortId}/classes/[^/]+$`)
-    );
+    // Drawer closes and class appears on CohortSchedule
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByText("Usability testing")).toBeVisible();
+
+    // Re-open in Edit mode via Edit button on the upcoming class row
+    await page.getByRole("link", { name: /^Edit recording for/ }).click();
+    await expect(dialog).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Edit class", level: 1 })
+      dialog.getByRole("heading", { name: "Edit class", level: 2 })
     ).toBeVisible();
 
     const axeDesktop = await new AxeBuilder({ page }).analyze();
@@ -139,16 +150,10 @@ test.describe("F15/F17 ClassEditor create, edit, and delete flow", () => {
       fullPage: true,
     });
 
-    // Verify class appears on /dashboard in WAT
+    // Delete class soft-cancels it (E8) and closes the drawer
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/dashboard", { waitUntil: "networkidle" });
-    await expect(page.getByText("Week 6: Usability testing")).toBeVisible();
-    await expect(page.getByText(/7:00 PM to 9:00 PM/)).toBeVisible();
-
-    // Delete class soft-cancels it (E8)
-    await page.goBack({ waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Delete class" }).click();
-    await page.waitForURL(new RegExp(`/dashboard/cohorts/${cohortId}/edit$`));
+    await dialog.getByRole("button", { name: "Delete class" }).click();
+    await expect(dialog).not.toBeVisible();
 
     const remaining = await prisma.classSession.count({
       where: { cohortId, cancelledAt: null },
